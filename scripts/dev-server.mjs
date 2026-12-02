@@ -1,5 +1,5 @@
-// Zero-dependency local stand-in for `wrangler pages dev`:
-// serves public/ and routes /api/* to the same handler the Pages Function uses,
+// Zero-dependency local stand-in for `wrangler dev`:
+// serves public/ and routes /api/* to the same handler the Worker uses,
 // with an in-memory KV. Reads PROFILE_SIGNING_JWK from .dev.vars (generated if missing).
 //   node scripts/dev-server.mjs [port]
 import { createServer } from 'node:http';

@@ -1,6 +1,6 @@
 # Checkers P2P
 
-Serverless checkers: moves travel browser-to-browser over a WebRTC data channel, and a tiny Cloudflare Pages Function signs player profiles so online records can't be edited in localStorage.
+Serverless checkers: moves travel browser-to-browser over a WebRTC data channel, and a tiny Cloudflare Worker signs player profiles so online records can't be edited in localStorage.
 
 - **Play:** 2 players on one device, vs computer (3 levels), or online peer-to-peer
 - **Online:** host and guest swap two codes (or an invite link) - no signalling server
@@ -26,24 +26,23 @@ node scripts/dev-server.mjs     # http://localhost:8788 - serves public/ + /api 
 node --test                     # engine, crypto and API tests
 ```
 
-No dependencies are needed for either. `npx wrangler pages dev public` also works if you prefer the real runtime (put the key in `.dev.vars`).
+No dependencies are needed for either. `npx wrangler dev` also works if you prefer the real runtime (put the key in `.dev.vars`).
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare Workers
 
-**Option A - Git integration (no tokens):**
+The app is one Worker with static assets (`wrangler.toml`): `/api/*` runs `src/worker.js`, everything else is served from `public/`. The KV namespaces `CHECKERS_PROFILES` (production) and `CHECKERS_PROFILES_preview` already exist and are bound as `PROFILES`.
 
-1. Cloudflare dashboard -> Workers & Pages -> Create -> Pages -> *Connect to Git* -> pick this repo.
-2. Build command: *(none)*, build output directory: `public`. Functions in `/functions` are picked up automatically.
-3. Settings -> Variables and Secrets -> add secret `PROFILE_SIGNING_JWK` with the output of `node scripts/gen-key.mjs --raw`.
-4. Optional: create a KV namespace, bind it as `PROFILES`.
-5. Optional: Custom domains -> e.g. `checkers.kubiklabs.eu`.
+**Option A - Workers Builds (Git integration, no tokens):**
+
+1. Cloudflare dashboard -> Workers & Pages -> Create -> *Import a repository* -> pick this repo. Deploy command: `npx wrangler deploy`, no build command.
+2. Worker -> Settings -> Variables and Secrets -> add secret `PROFILE_SIGNING_JWK` with the output of `node scripts/gen-key.mjs --raw`.
+3. Optional: Settings -> Domains & Routes -> custom domain, e.g. `checkers.kubiklabs.eu`.
 
 **Option B - GitHub Actions (`.github/workflows/deploy.yml`):**
 
-1. `npx wrangler pages project create checkers --production-branch main`
-2. Repo secrets: `CLOUDFLARE_API_TOKEN` (permission *Cloudflare Pages: Edit*), `CLOUDFLARE_ACCOUNT_ID`.
-3. Repo variable: `CF_PAGES_ENABLED=true` (deploy is skipped until it's set; tests always run).
-4. Set the `PROFILE_SIGNING_JWK` secret as in step 3 of option A.
+1. Repo secrets: `CLOUDFLARE_API_TOKEN` (template *Edit Cloudflare Workers*), `CLOUDFLARE_ACCOUNT_ID`.
+2. Repo variable: `CF_DEPLOY_ENABLED=true` (deploy is skipped until it's set; tests always run).
+3. Set the signing key once: `node scripts/gen-key.mjs --raw | npx wrangler secret put PROFILE_SIGNING_JWK`.
 
 Use one option, not both.
 
@@ -51,7 +50,8 @@ Use one option, not both.
 
 ```
 public/index.html          the whole game (engine, UI, WebRTC, client crypto)
-functions/api/[[route]].js Pages Function entry - routes /api/*
+public/_headers            security headers for static assets
+src/worker.js              Worker entry - /api/* to the signing service, rest to assets
 shared/server.js           profile signing service (register, rename, result)
 shared/crypto.js           canonical JSON + ECDSA helpers (inline copy in index.html)
 scripts/dev-server.mjs     zero-dependency local server

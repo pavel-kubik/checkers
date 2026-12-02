@@ -1,13 +1,21 @@
 name = "checkers"
-pages_build_output_dir = "public"
+main = "src/worker.js"
 compatibility_date = "2025-10-01"
 
-# Optional: enables rollback protection and GET /api/profile.
-# Create with: npx wrangler kv namespace create PROFILES
-# [[kv_namespaces]]
-# binding = "PROFILES"
-# id = "<namespace id>"
+[assets]
+directory = "public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
 
-# Secrets (not in this file):
-#   PROFILE_SIGNING_JWK - node scripts/gen-key.mjs --raw | npx wrangler pages secret put PROFILE_SIGNING_JWK --project-name checkers
+# Latest signed cert per player id (rollback protection + GET /api/profile)
+[[kv_namespaces]]
+binding = "PROFILES"
+id = "84a27c706cc04192b11371dfad5c80f0"          # CHECKERS_PROFILES
+preview_id = "13c8f19308bd4f4d92af78f7a7916ecc"  # CHECKERS_PROFILES_preview
+
+[observability]
+enabled = true
+
+# Secrets (never in this file):
+#   PROFILE_SIGNING_JWK - node scripts/gen-key.mjs --raw | npx wrangler secret put PROFILE_SIGNING_JWK
 #   PROFILE_KID         - optional, defaults to "k1"

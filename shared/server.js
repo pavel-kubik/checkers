@@ -1,5 +1,5 @@
 // Profile signing service. Pure functions of (env, request body) so they run
-// under Cloudflare Pages Functions and under the local Node dev server/tests.
+// under the Cloudflare Worker (src/worker.js) and under the local Node dev server/tests.
 //
 // env.PROFILE_SIGNING_JWK  - ECDSA P-256 private key (JWK JSON string), secret
 // env.PROFILE_KID          - key id, bump when rotating (default "k1")
@@ -129,7 +129,7 @@ export async function result(env, req) {
   return issue(env, k, { ...pick(me), stats, seq: me.seq + 1, last: R.gid });
 }
 
-// Router shared by Pages Functions and the dev server.
+// Router shared by the Worker and the dev server.
 export async function handle(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/api\/?/, '');
