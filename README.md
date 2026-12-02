@@ -38,6 +38,10 @@ Deploys run only through **Cloudflare Workers Builds**: every push to `main` bui
 - KV `CHECKERS_PROFILES` is bound as `PROFILES`
 - The secret `PROFILE_SIGNING_JWK` was generated inside Cloudflare and is kept across deploys. To rotate it: `node scripts/gen-key.mjs --raw | npx wrangler secret put PROFILE_SIGNING_JWK` (this invalidates every existing profile)
 
+## Roadmap
+
+See [docs/ROADMAP.md](docs/ROADMAP.md). An hourly agent works through it and opens PRs for review.
+
 ## Layout
 
 ```

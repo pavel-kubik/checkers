@@ -12,9 +12,10 @@ Serverless checkers: static page + one Cloudflare Worker (`src/worker.js`) that 
 - Local check: `node scripts/dev-server.mjs` serves the site and `/api` on http://localhost:8788.
 
 ## Hourly agent workflow (scheduled task)
-1. Count open PRs whose head branch starts with `agent/`. If 3 or more, stop without changes.
-2. Candidate issues: open, label `agent-queue`, lowest number first. Skip an issue if an open `agent/` PR already references it, or if its body says `Depends on: #N` and #N is still open.
-3. Work on exactly one issue per run, on branch `agent/<issue>-<slug>` from the latest `main`.
+The plan is `docs/ROADMAP.md` (product direction, milestones, tasks in priority order). GitHub issues are not used.
+1. Count open PRs whose head branch starts with `agent/`. If 3 or more, start no new task.
+2. Next task: the first task in ROADMAP.md order that has no merged or open `agent/<task-id>-*` PR and whose `Depends` tasks are merged. Closed-unmerged PRs mean rejected: skip and report.
+3. Work on exactly one task per run, on branch `agent/<task-id>-<slug>` (e.g. `agent/t1.3-invite-qr`) from the latest `main`.
 4. Implement, run `node --test`, and for UI work check the page in a headless browser at 360x640 and 1280x800.
-5. Open a PR (REST API) titled like the issue, body: what changed, how it was tested, screenshots if UI, anything left for Pavel, and `Closes #<issue>`.
-6. Leave it for Pavel's review: no merging, no auto-merge.
+5. Open a PR (REST API) titled `T<id>: <task title>`, body: what changed, how to test (phone steps first), tests, follow-ups, anything left for Pavel.
+6. Leave it for Pavel's review: no merging, no auto-merge. Do not edit ROADMAP.md in task PRs; plan changes go in a separate planning PR.

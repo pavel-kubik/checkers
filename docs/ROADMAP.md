@@ -1,0 +1,154 @@
+# Checkers roadmap
+
+Source of truth for the hourly agent (`checkers-hourly-pr`). Pavel edits this file to change direction; the agent never needs to ask.
+
+## Product direction (decided 2026-12-02)
+| Topic | Decision |
+|---|---|
+| Goal | A store app product for a **worldwide** audience |
+| Platforms | Web first (installable PWA); App Store / Google Play wrappers in a later milestone |
+| Language and rules | English UI and English checkers stay the default; add rule variants with the countries that play them |
+| Monetization | Undecided - research task M2.1 prepares options with expected results and acquisition costs |
+| Already live | https://checkers.kubiklabs.eu - every merge to `main` deploys (Workers Builds) |
+
+## How the agent uses this file
+- Tasks are worked **in the order listed** (milestone order = business priority). Take the first task that is not merged, has no open PR, and whose `Depends` tasks are all merged. A task waiting on an unmerged dependency is skipped, so later independent tasks can proceed while Pavel reviews.
+- Status is not written here. A task is **in review** when an open PR's branch is `agent/<task-id>-<slug>` (e.g. `agent/t1.3-invite-qr`), **done** when such a PR is merged, **rejected** when closed unmerged (skip it and mention it in every report until Pavel edits this file).
+- A task too big for one PR may be split: finish a coherent first part, list the rest under "Follow-ups" in the PR body.
+- When every task is done or blocked, open one planning PR that adds the next milestone to this file, based on this file's direction and the follow-ups in merged PRs.
+
+---
+
+## M1 - Easy online play and a clean app flow (Pavel's priority)
+Business value: the first-run experience and inviting a friend decide whether anyone plays a second game.
+
+### T1.1 Home -> setup -> game flow
+Depends: -
+- Home screen with three large choices: *2 players on this device*, *Play the computer*, *Play online*, plus the profile chip. No tab strip.
+- Setup per type (computer: difficulty and colour; online: Host / Join with the existing WebRTC code), then the game screen.
+- Hash routes (`#home`, `#setup-ai`, `#setup-online`, `#game`) so the phone back button works; `#join=...` links still open the join screen. Leaving a running game asks for confirmation in an in-page dialog.
+
+### T1.2 Clean game screen and game-over dialog
+Depends: T1.1
+- Board as large as the viewport allows; slim player bars (name, verified badge, pieces, turn); one menu button (Undo, Resign, New game, Home); move list behind a toggle.
+- Portrait: bars above and below the board; landscape: side by side. Short move animation (respects `prefers-reduced-motion`).
+- Game over: overlay with the result, the signed-result status for online games, *Rematch* and *Home*.
+
+### T1.3 Invite as a QR code
+Depends: T1.1
+- Host screen shows a QR code of the invite link (`<origin>/#join=<code>`); scanning with a stock phone camera opens the join screen with the code filled in.
+- Small QR encoder implemented or vendored in `public/vendor/` (byte mode, auto version, EC level L or M), with unit tests against known vectors. Keep *Copy link*, add *Share* via `navigator.share`.
+
+### T1.4 Answer back by QR and in-app scanner
+Depends: T1.3
+- Guest's answer shown as a QR; host taps *Scan answer*: camera via `getUserMedia`, decode with `BarcodeDetector` or a vendored decoder (e.g. jsQR, Apache-2.0). Paste stays as fallback; camera stops when leaving.
+
+### T1.5 Online lobby states
+Depends: T1.1
+- Visible steps *Invite -> Waiting for answer -> Connecting -> Connected*, Cancel at every step, timeouts with Retry, a plain-language NAT failure message, opponent name and verified record shown before the game starts.
+
+## M2 - Business decision and worldwide reach
+Business value: know how the app can earn before investing in stores; make connections work for players everywhere.
+
+### T2.1 Monetization options report
+Depends: -
+- Deliverable: `docs/monetization.md` (no code). 3-5 options suited to a worldwide casual board game (e.g. ads between games, one-time premium unlock, cosmetic packs, subscription for online features, donations).
+- For each: how it works in this app, expected revenue per 1,000 monthly active players with stated assumptions and public benchmark sources (eCPM by region, conversion rates), implementation and store-fee costs (note the Apple Small Business Program 15% rate: https://developer.apple.com/app-store/small-business-program/), effect on retention and reviews.
+- Acquisition: cost to bring new players per channel (app store ads, social ads by region, ASO/SEO, word of mouth via invites) with ranges and sources; a break-even table per option.
+- End with a recommendation and the experiments to run first. Cite every number.
+
+### T2.2 Relay (TURN) credentials from the Worker
+Depends: -
+- `GET /api/turn` mints short-lived Cloudflare Realtime TURN credentials from `TURN_KEY_ID` / `TURN_KEY_API_TOKEN`; without those secrets it returns 404 and the client stays STUN-only. Simple per-IP rate limit in KV. PR lists the secrets Pavel must add.
+
+### T2.3 Reconnect and resume
+Depends: T1.5
+- If the data channel drops mid-game, both sides keep the position; offer *Reconnect* (new code exchange) and resume from the agreed move list instead of starting over.
+
+## M3 - Installable, measurable web app
+Business value: home-screen install is the step before store wrappers; metrics tell which milestone pays off.
+
+### T3.1 PWA: install and offline
+Depends: T1.1
+- Manifest, icons generated in the repo, service worker caching the app shell with a versioned cache; local and computer games work offline; online mode says it needs a connection.
+
+### T3.2 Privacy-friendly analytics
+Depends: -
+- Cloudflare Web Analytics beacon loaded only on the hosted origin (never on `file://`), plus a few custom counters through the Worker (games started per mode, online connections succeeded / failed). No cookies, no personal data; documented in README.
+
+### T3.3 Localisation framework
+Depends: T1.1
+- All UI strings in one table with English as default; browser-language detection with a manual switch. Ship English plus one more language to prove it (choose the largest market from T2.1 if merged, otherwise Spanish).
+
+## M4 - Rule variants by country
+Business value: players worldwide expect their local rules; each variant opens a market. English checkers stays the default; setup offers the variant with the countries that play it, pre-selected from the browser locale.
+
+### T4.1 Variant engine
+Depends: -
+- Engine configured by a variant definition (board size, flying kings, men capturing backwards, mandatory maximum capture, promotion during a capture, first move colour). Move the engine to `shared/engine.js` with an inline copy and a parity test like `shared/crypto.js`. English checkers behaviour unchanged (existing tests pass). Online peers agree on the variant in `start`; signed results record it.
+
+### T4.2 Russian draughts (shashki) - Russia, CIS
+Depends: T4.1
+
+### T4.3 Brazilian draughts - Brazil, Portugal
+Depends: T4.1
+
+### T4.4 International draughts 10x10 - Netherlands, France, Belgium, West Africa
+Depends: T4.1
+- Needs a 10x10 board in the UI and AI tuned for the larger board.
+
+### T4.5 Pool checkers - USA (Southern states)
+Depends: T4.1
+
+### T4.6 Italian draughts - Italy
+Depends: T4.1
+
+### T4.7 Spanish draughts - Spain, Latin America
+Depends: T4.1
+
+### T4.8 Czech draughts (dáma) - Czechia, Slovakia
+Depends: T4.1
+
+### T4.9 Turkish draughts (dama) - Turkey, Middle East
+Depends: T4.1
+- Orthogonal movement; needs its own board rendering of pieces on all squares.
+
+Each variant task: rules from an authoritative federation source cited in the PR, engine tests for its distinctive captures and promotion, a variant card in setup (name, countries, 2-line rules summary).
+
+## M5 - Fair competitive play
+Business value: rankings drive retention for online players.
+
+### T5.1 Signed moves and server replay
+Depends: T4.1
+- Each move signed by its mover; at game end either player can submit the move list and the server replays it with `shared/engine.js` (so a quitter's loss still counts). The two-signature path keeps working.
+
+### T5.2 Elo rating per variant
+Depends: T5.1
+- Rating (start 1200, K=32) in the signed cert, per variant; damped gains against the same opponent after 3 games in 24 h (KV).
+
+### T5.3 Profile transfer to a new device
+Depends: -
+- Old device shows a QR with a signed transfer request; the server issues a cert for the new key with the same id and stats and retires the old key.
+
+### T5.4 Signing key rotation with grace period
+Depends: -
+- `PROFILE_PREV_JWK` / `PROFILE_PREV_KID` accepted and certs re-signed on next use; rotation steps in README.
+
+### T5.5 Relay-only privacy mode
+Depends: T2.2
+- Optional setting forcing `iceTransportPolicy: 'relay'` so opponents don't see each other's IP.
+
+## M6 - Store release
+Business value: store presence for discovery and installs. Starts after M3; monetization model from T2.1 must be decided by Pavel first (he edits this file).
+
+### T6.1 Android app (Trusted Web Activity)
+Depends: T3.1
+- Bubblewrap/TWA project in `android/`, app id `eu.kubiklabs.checkers`, Digital Asset Links file served by the Worker, build instructions; no signing keys in the repo.
+
+### T6.2 iOS app (Capacitor wrapper)
+Depends: T3.1
+- Capacitor project in `ios/` with the same app id, offline bundle of `public/`, build instructions. Note in the PR: enrol in the Apple Small Business Program before the first paid feature.
+
+### T6.3 Store listing kit
+Depends: T6.1
+- Privacy policy page, store descriptions in English (and the T3.3 language), screenshot generator script (Playwright) for phone and tablet sizes, feature graphic.
