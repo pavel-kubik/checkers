@@ -28,23 +28,15 @@ node --test                     # engine, crypto and API tests
 
 No dependencies are needed for either. `npx wrangler dev` also works if you prefer the real runtime (put the key in `.dev.vars`).
 
-## Deploy to Cloudflare Workers
+## Deployment
 
-The app is one Worker with static assets (`wrangler.toml`): `/api/*` runs `src/worker.js`, everything else is served from `public/`. The KV namespaces `CHECKERS_PROFILES` (production) and `CHECKERS_PROFILES_preview` already exist and are bound as `PROFILES`.
+Live at **https://checkers.kubiklabs.eu** (also `checkers.kup-584.workers.dev`).
 
-**Option A - Workers Builds (Git integration, no tokens):**
+Deploys run only through **Cloudflare Workers Builds**: every push to `main` builds and deploys the `checkers` Worker with `npx wrangler deploy`, using `wrangler.toml`. Pushes to other branches upload a preview version without touching production. GitHub Actions only runs the tests.
 
-1. Cloudflare dashboard -> Workers & Pages -> Create -> *Import a repository* -> pick this repo. Deploy command: `npx wrangler deploy`, no build command.
-2. Worker -> Settings -> Variables and Secrets -> add secret `PROFILE_SIGNING_JWK` with the output of `node scripts/gen-key.mjs --raw`.
-3. Optional: Settings -> Domains & Routes -> custom domain, e.g. `checkers.kubiklabs.eu`.
-
-**Option B - GitHub Actions (`.github/workflows/deploy.yml`):**
-
-1. Repo secrets: `CLOUDFLARE_API_TOKEN` (template *Edit Cloudflare Workers*), `CLOUDFLARE_ACCOUNT_ID`.
-2. Repo variable: `CF_DEPLOY_ENABLED=true` (deploy is skipped until it's set; tests always run).
-3. Set the signing key once: `node scripts/gen-key.mjs --raw | npx wrangler secret put PROFILE_SIGNING_JWK`.
-
-Use one option, not both.
+- `/api/*` runs `src/worker.js`; everything else is served from `public/`
+- KV `CHECKERS_PROFILES` is bound as `PROFILES`
+- The secret `PROFILE_SIGNING_JWK` was generated inside Cloudflare and is kept across deploys. To rotate it: `node scripts/gen-key.mjs --raw | npx wrangler secret put PROFILE_SIGNING_JWK` (this invalidates every existing profile)
 
 ## Layout
 
