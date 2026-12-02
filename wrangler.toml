@@ -2,7 +2,9 @@ name = "checkers"
 main = "src/worker.js"
 compatibility_date = "2025-10-01"
 workers_dev = true
-preview_urls = false
+# workers.dev URLs for Worker Previews (one per branch / PR). workers_dev is
+# already public, so this exposes nothing new; Cloudflare adds X-Robots-Tag: noindex.
+preview_urls = true
 
 # Custom domain (DNS record and certificate are managed by Cloudflare)
 routes = [
@@ -20,9 +22,18 @@ binding = "PROFILES"
 id = "84a27c706cc04192b11371dfad5c80f0"          # CHECKERS_PROFILES
 preview_id = "13c8f19308bd4f4d92af78f7a7916ecc"  # CHECKERS_PROFILES_preview
 
+# Worker Previews (`npx wrangler preview`, run by Workers Builds on every
+# non-main branch). Previews do not inherit production bindings, so point
+# them at the separate preview KV namespace.
+[[previews.kv_namespaces]]
+binding = "PROFILES"
+id = "13c8f19308bd4f4d92af78f7a7916ecc"  # CHECKERS_PROFILES_preview
+
 [observability]
 enabled = true
 
 # Secrets (never in this file):
 #   PROFILE_SIGNING_JWK - node scripts/gen-key.mjs --raw | npx wrangler secret put PROFILE_SIGNING_JWK
 #   PROFILE_KID         - optional, defaults to "k1"
+# Preview secret (separate test key, never the production one):
+#   node scripts/gen-key.mjs --raw | npx wrangler preview base-config secret put PROFILE_SIGNING_JWK
