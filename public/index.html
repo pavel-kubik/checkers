@@ -496,6 +496,24 @@ async function onOppCert(c){peer.oppCert=c;peer.oppVerified=await verifyCert(c);
 
 // ---------- WebRTC (manual signalling, no server) ----------
 const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
+// On the hosted origin ask the Worker for short-lived TURN relay credentials so
+// players behind strict NAT can still connect. 404 (not configured), errors,
+// timeouts and file:// all fall back to STUN-only.
+let turnCache=null;
+async function iceServers(){
+  if(turnCache&&turnCache.until>Date.now())return turnCache.list;
+  if(!/^https?:$/.test(location.protocol))return ICE;
+  try{
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),3000);
+    const r=await fetch('/api/turn',{signal:ctl.signal});clearTimeout(t);
+    if(!r.ok)return ICE;
+    const j=await r.json();
+    if(!Array.isArray(j.iceServers)||!j.iceServers.length)return ICE;
+    const list=[ICE[0],...j.iceServers];
+    turnCache={list,until:Date.now()+Math.max(60,(j.ttl|0)-3600)*1000};
+    return list;
+  }catch(e){return ICE;}
+}
 const b64u=u=>{let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0));};
 async function pack(o){
@@ -513,10 +531,10 @@ function setConn(txt,cls){$('conn').className='conn '+(cls||'');$('conn').lastEl
 function showPane(id){['onStart','onHost','onJoin','onLive'].forEach(p=>$(p).hidden=p!==id);}
 const hello=()=>({t:'hello',name:prof.name||'Player',color:prof.color,cert:SV.cert});
 function send(o){try{if(peer&&peer.dc&&peer.dc.readyState==='open')peer.dc.send(JSON.stringify(o));}catch(e){}}
-function makePC(host){
+async function makePC(host){
   if(!window.RTCPeerConnection){setConn('WebRTC not available here','bad');return null;}
-  closePeer();
-  const pc=new RTCPeerConnection({iceServers:ICE});
+  closePeer();setConn('Preparing connection...');
+  const pc=new RTCPeerConnection({iceServers:await iceServers()});
   peer={pc,dc:null,host,mySide:0,opp:null,live:false};
   pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='failed'){setConn('Connection failed (NAT?)','bad');}else if(s==='connecting')setConn('Connecting...');};
   return pc;
@@ -548,7 +566,7 @@ function onMsg(m){
 }
 function closePeer(){if(peer){try{peer.dc&&peer.dc.close();}catch(e){}try{peer.pc.close();}catch(e){}}peer=null;}
 $('hostBtn').onclick=async()=>{
-  const pc=makePC(true);if(!pc)return;
+  const pc=await makePC(true);if(!pc)return;
   wireDC(pc.createDataChannel('checkers'));
   showPane('onHost');$('offerOut').value='Gathering network info...';setConn('Waiting for answer');
   await pc.setLocalDescription(await pc.createOffer());await gathered(pc);
@@ -561,7 +579,7 @@ $('connectBtn').onclick=async()=>{
 $('joinBtn').onclick=()=>{showPane('onJoin');$('ansBox').hidden=true;};
 $('answerBtn').onclick=async()=>{
   let o;try{o=await unpack($('offerIn').value);if(o.t!=='o')throw 0;}catch(e){setConn('Invalid invite code','bad');return;}
-  const pc=makePC(false);if(!pc)return;
+  const pc=await makePC(false);if(!pc)return;
   pc.ondatachannel=e=>wireDC(e.channel);
   await pc.setRemoteDescription({type:'offer',sdp:o.sdp});
   await pc.setLocalDescription(await pc.createAnswer());

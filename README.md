@@ -36,6 +36,7 @@ Deploys run only through **Cloudflare Workers Builds**: every push to `main` bui
 
 - `/api/*` runs `src/worker.js`; everything else is served from `public/`
 - KV `CHECKERS_PROFILES` is bound as `PROFILES`
+- Optional relay: with the secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` (a Cloudflare Realtime TURN key, dashboard -> Realtime -> TURN) `GET /api/turn` returns short-lived TURN credentials (6 h) and the page adds them to its ICE servers. Rate limit: 20 requests per IP per 10 minutes, counted in `PROFILES` KV under a hashed key. Without the secrets the endpoint is 404 and clients stay STUN-only. Add them with `npx wrangler secret put TURN_KEY_ID` and `npx wrangler secret put TURN_KEY_API_TOKEN`, or in the dashboard (Worker -> Settings -> Variables and Secrets)
 - The secret `PROFILE_SIGNING_JWK` was generated inside Cloudflare and is kept across deploys. To rotate it: `node scripts/gen-key.mjs --raw | npx wrangler secret put PROFILE_SIGNING_JWK` (this invalidates every existing profile)
 
 ## Roadmap
@@ -48,7 +49,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md). An hourly agent works through it and ope
 public/index.html          the whole game (engine, UI, WebRTC, client crypto)
 public/_headers            security headers for static assets
 src/worker.js              Worker entry - /api/* to the signing service, rest to assets
-shared/server.js           profile signing service (register, rename, result)
+shared/server.js           profile signing service (register, rename, result) + TURN credentials
 shared/crypto.js           canonical JSON + ECDSA helpers (inline copy in index.html)
 scripts/dev-server.mjs     zero-dependency local server
 scripts/gen-key.mjs        server key generator
@@ -57,6 +58,6 @@ test/                      node --test suites
 
 ## Limits
 
-- No TURN server: players behind symmetric NAT can't connect. Add TURN credentials (e.g. Cloudflare Realtime TURN) to `ICE` in `index.html`.
+- Without the TURN secrets (below) players behind symmetric NAT can't connect; from `file://` the game is always STUN-only.
 - Codes are pasted by hand; a QR code or a Durable Object signalling room would remove that step.
 - Server key rotation: bump `PROFILE_KID` and re-issue certs (not automated yet).

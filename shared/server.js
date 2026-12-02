@@ -5,6 +5,9 @@
 // env.PROFILE_KID          - key id, bump when rotating (default "k1")
 // env.PROFILES             - optional KV namespace: latest cert per player id
 //                            (enables rollback protection + GET /api/profile)
+// env.TURN_KEY_ID          - optional Cloudflare Realtime TURN key id
+// env.TURN_KEY_API_TOKEN   - optional API token of that key, secret
+//                            (both set -> GET /api/turn mints relay credentials)
 
 import { importPriv, importPub, sign, verify, playerId } from './crypto.js';
 
@@ -129,6 +132,64 @@ export async function result(env, req) {
   return issue(env, k, { ...pick(me), stats, seq: me.seq + 1, last: R.gid });
 }
 
+// ---------- TURN relay credentials ----------
+// Players behind symmetric NAT can't connect with STUN alone. GET /api/turn mints
+// short-lived Cloudflare Realtime TURN credentials; the long-term key never leaves
+// the server. Without the two secrets the endpoint is 404 and clients stay STUN-only.
+export const TURN_TTL = 6 * 3600;           // credential lifetime, longer than any game
+export const TURN_LIMIT = 20;               // requests per IP per window
+export const TURN_WINDOW = 600;             // seconds
+const TURN_API = 'https://rtc.live.cloudflare.com/v1/turn/keys/';
+
+// Port 53 URLs are blocked by browsers and only cause timeouts (Cloudflare docs).
+const port53 = u => /:53(\?|$)/.test(u);
+export function cleanIceServers(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const s of list) {
+    if (!s || typeof s !== 'object') continue;
+    const urls = (Array.isArray(s.urls) ? s.urls : [s.urls])
+      .filter(u => typeof u === 'string' && /^(stun|turns?):/.test(u) && !port53(u));
+    if (!urls.length) continue;
+    const e = { urls };
+    if (typeof s.username === 'string') e.username = s.username;
+    if (typeof s.credential === 'string') e.credential = s.credential;
+    out.push(e);
+  }
+  return out;
+}
+
+// Simple fixed-window counter in KV. KV is eventually consistent, so a burst
+// across edge locations can slip a little over the limit - fine for abuse control.
+// The IP is stored only as a truncated hash and expires with the window.
+async function turnRateLimit(env, ip, now = Date.now()) {
+  if (!env.PROFILES) return;
+  const win = Math.floor(now / 1000 / TURN_WINDOW);
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('turn|' + (ip || '?'))));
+  const key = 'rl:turn:' + [...h.slice(0, 12)].map(b => b.toString(16).padStart(2, '0')).join('') + ':' + win;
+  const n = Number(await env.PROFILES.get(key)) || 0;
+  if (n >= TURN_LIMIT) bad(429, 'too many relay requests - try again in a few minutes');
+  await env.PROFILES.put(key, String(n + 1), { expirationTtl: TURN_WINDOW * 2 });
+}
+
+export async function turn(env, ip, fetchFn = fetch) {
+  if (!env.TURN_KEY_ID || !env.TURN_KEY_API_TOKEN) bad(404, 'relay not configured');
+  await turnRateLimit(env, ip);
+  let r;
+  try {
+    r = await fetchFn(TURN_API + encodeURIComponent(env.TURN_KEY_ID) + '/credentials/generate-ice-servers', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + env.TURN_KEY_API_TOKEN, 'content-type': 'application/json' },
+      body: JSON.stringify({ ttl: TURN_TTL }),
+    });
+  } catch { bad(502, 'relay service unreachable'); }
+  if (!r.ok) bad(502, 'relay service error ' + r.status);
+  const j = await r.json().catch(() => null);
+  const iceServers = cleanIceServers(j && j.iceServers);
+  if (!iceServers.some(s => s.urls.some(u => u.startsWith('turn')))) bad(502, 'relay service returned no TURN servers');
+  return { iceServers, ttl: TURN_TTL };
+}
+
 // Router shared by the Worker and the dev server.
 export async function handle(request, env) {
   const url = new URL(request.url);
@@ -138,6 +199,7 @@ export async function handle(request, env) {
   });
   try {
     if (request.method === 'GET' && path === 'key') return json(await getKey(env));
+    if (request.method === 'GET' && path === 'turn') return json(await turn(env, request.headers.get('cf-connecting-ip')));
     if (request.method === 'GET' && path === 'profile') return json(await getProfile(env, url.searchParams.get('id')));
     if (request.method === 'POST' && ['register', 'rename', 'result'].includes(path)) {
       const text = await request.text();
