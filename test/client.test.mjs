@@ -44,3 +44,34 @@ test('inline client crypto matches shared/crypto.js', async () => {
   assert.ok(await C.verify(pair.publicKey, o, await inline.signObj(pair.privateKey, o)));
   assert.ok(await inline.verifyObj(pair.publicKey, o, await C.sign(pair.privateKey, o)));
 });
+
+const router = new Function(block('/*ROUTER*/', '/*END ROUTER*/') + 'return {parseRoute,parentOf,gameRunning};')();
+
+test('hash routes map to screens, unknown hashes go home', () => {
+  assert.deepEqual(router.parseRoute(''), { screen: 'home', join: null });
+  assert.deepEqual(router.parseRoute('#'), { screen: 'home', join: null });
+  for (const s of ['home', 'setup-ai', 'setup-online', 'game']) assert.deepEqual(router.parseRoute('#' + s), { screen: s, join: null });
+  assert.deepEqual(router.parseRoute('#tabs'), { screen: 'home', join: null });
+});
+
+test('#join= links open the online setup with the code', () => {
+  assert.deepEqual(router.parseRoute('#join=zAbC-_9'), { screen: 'setup-online', join: 'zAbC-_9' });
+  assert.deepEqual(router.parseRoute('#join='), { screen: 'setup-online', join: '' });
+});
+
+test('in-page back goes to home from every other screen', () => {
+  assert.equal(router.parentOf('home'), null);
+  for (const s of ['setup-ai', 'setup-online', 'game']) assert.equal(router.parentOf(s), 'home');
+});
+
+test('leaving asks for confirmation only while a game is running', () => {
+  const r = (o) => router.gameRunning({ started: true, over: false, plies: 0, mode: 'local', live: false, ...o });
+  assert.equal(r({}), false, 'no move made yet');
+  assert.equal(r({ plies: 3 }), true);
+  assert.equal(r({ plies: 3, mode: 'ai' }), true);
+  assert.equal(r({ plies: 3, over: true }), false, 'finished game');
+  assert.equal(r({ plies: 3, started: false }), false, 'no game started');
+  assert.equal(r({ mode: 'online', live: true }), true, 'live online game even before the first move');
+  assert.equal(r({ mode: 'online', live: false, plies: 5 }), false, 'opponent already gone');
+  assert.equal(r({ mode: 'online', live: true, over: true }), false);
+});
