@@ -32,7 +32,7 @@ No dependencies are needed for either. `npx wrangler dev` also works if you pref
 
 Live at **https://checkers.kubiklabs.eu** (also `checkers.kup-584.workers.dev`).
 
-Deploys run only through **Cloudflare Workers Builds**: every push to `main` builds and deploys the `checkers` Worker with `npx wrangler deploy`, using `wrangler.toml`. Pushes to other branches upload a preview version without touching production. GitHub Actions only runs the tests.
+Deploys run only through **Cloudflare Workers Builds**: every push to `main` builds and deploys the `checkers` Worker with `npx wrangler deploy`, using `wrangler.toml`. Pushes to other branches run `npx wrangler preview`, which creates a Worker Preview per branch with its own workers.dev URL (posted on the PR) and the preview KV namespace from the `previews` block in `wrangler.toml`; production is untouched. Previews get secrets from the Previews base config, not from production. GitHub Actions only runs the tests.
 
 - `/api/*` runs `src/worker.js`; everything else is served from `public/`
 - KV `CHECKERS_PROFILES` is bound as `PROFILES`
