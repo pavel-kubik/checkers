@@ -1,0 +1,16 @@
+{
+  "name": "checkers",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Serverless peer-to-peer checkers over WebRTC with server-signed profiles on Cloudflare Pages",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "dev:wrangler": "wrangler pages dev public",
+    "test": "node --test",
+    "gen-key": "node scripts/gen-key.mjs",
+    "deploy": "wrangler pages deploy public --project-name checkers"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

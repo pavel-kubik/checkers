@@ -1,0 +1,13 @@
+name = "checkers"
+pages_build_output_dir = "public"
+compatibility_date = "2025-10-01"
+
+# Optional: enables rollback protection and GET /api/profile.
+# Create with: npx wrangler kv namespace create PROFILES
+# [[kv_namespaces]]
+# binding = "PROFILES"
+# id = "<namespace id>"
+
+# Secrets (not in this file):
+#   PROFILE_SIGNING_JWK - node scripts/gen-key.mjs --raw | npx wrangler pages secret put PROFILE_SIGNING_JWK --project-name checkers
+#   PROFILE_KID         - optional, defaults to "k1"
