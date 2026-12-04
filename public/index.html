@@ -15,8 +15,41 @@ header>.row{min-width:0}
 .chip{display:flex;align-items:center;gap:8px;background:#0006;border:1px solid #ffffff22;border-radius:99px;padding:4px 12px 4px 4px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px;white-space:nowrap;flex:none;max-width:55%;overflow:hidden}
 .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;flex:none}
 .screen{padding:0 max(4vw,14px) 24px;max-width:1200px;margin:auto}
-#scrGame{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px}
-@media(max-width:820px){#scrGame{grid-template-columns:minmax(0,1fr)}}
+/* Game screen: board as large as the viewport allows. --bs is the board size.
+   Portrait: bar, board, bar, info stacked. Landscape: board left, bars and info right. */
+body.ingame header{padding-top:6px;padding-bottom:6px}
+#scrGame{--hdr:56px;--side:0px;padding:0 12px 12px;display:grid;gap:8px;justify-content:center;
+  --bs:min(calc(100vw - 24px),calc(100vh - var(--hdr) - 228px));
+  grid-template-columns:var(--bs);grid-template-areas:"top" "board" "bot" "info"}
+@supports(height:100dvh){#scrGame{--bs:min(calc(100vw - 24px),calc(100dvh - var(--hdr) - 228px))}}
+#scrGame>.boardwrap{grid-area:board;width:var(--bs);margin:0}
+#barTop{grid-area:top}#barBot{grid-area:bot}#scrGame>.info{grid-area:info}
+@media(orientation:landscape) and (min-width:560px){
+  #scrGame{grid-template-columns:var(--bs) minmax(200px,320px);grid-template-rows:auto minmax(0,1fr) auto;
+    grid-template-areas:"board top" "board info" "board bot";
+    --bs:min(calc(100vh - var(--hdr) - 12px),calc(100vw - 24px - 8px - 220px))}
+  @supports(height:100dvh){#scrGame{--bs:min(calc(100dvh - var(--hdr) - 12px),calc(100vw - 24px - 8px - 220px))}}
+  #scrGame>.info{overflow:auto;max-height:calc(var(--bs) - 104px)}
+  #scrGame #moves{max-height:none}
+}
+.pbar{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:10px;background:#00000040;border:1px solid #ffffff14;transition:background .15s,box-shadow .15s}
+.pbar.turn{background:#ffffff1a;box-shadow:inset 0 0 0 2px var(--acc)}
+.pbar .pn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar .vf{font-size:12px;color:var(--ok);white-space:nowrap}.pbar .vf.no{color:var(--mut)}
+.pbar .tm{font-size:12px;font-weight:700;color:#2a1a05;background:var(--acc);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.pbar .cnt{margin-left:auto;display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+.pbar .cnt i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.info{display:flex;flex-direction:column;gap:6px}
+.info .st{font-size:16px;line-height:1.3}
+.iconbtn{display:grid;place-items:center;width:44px;height:44px;background:none;border:0;border-radius:10px;color:var(--ink);cursor:pointer;flex:none}
+.iconbtn svg{width:24px;height:24px;fill:currentColor}
+dialog.sheet{padding:12px 12px 16px}
+@media(max-width:699px){dialog.sheet{margin:auto auto 0;width:100%;max-width:100%;border-radius:16px 16px 0 0;border-bottom:0}}
+.mi{display:flex;align-items:center;width:100%;min-height:52px;padding:0 14px;background:none;border:0;border-radius:10px;color:var(--ink);font-weight:600;font-size:16px;line-height:1.2;font-family:inherit;text-align:left;cursor:pointer}
+.mi:hover:not(:disabled){background:#ffffff14}
+#overDlg{text-align:center}
+#overDlg::backdrop{background:#0007}
+#overTtl{margin:4px 0 2px;font-size:30px}
 .narrow{max-width:520px;display:flex;flex-direction:column;gap:12px}
 .big{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#00000040;border:1px solid #ffffff22;border-radius:14px;padding:16px;color:var(--ink);font:inherit;cursor:pointer;min-height:84px;transition:border-color .15s,background .15s}
 .big:hover{border-color:var(--acc);background:#00000055}
@@ -27,7 +60,7 @@ header>.row{min-width:0}
 .back{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;background:none;border:0;border-radius:10px;color:var(--ink);cursor:pointer;flex:none}
 .back svg{width:24px;height:24px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#0005;border-radius:10px;padding:4px}
-.seg button{display:flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;color:var(--mut);font:600 15px/1.2 inherit;font-family:inherit;padding:10px 6px;border-radius:8px;cursor:pointer;min-height:44px}
+.seg button{display:flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;color:var(--mut);font-weight:600;font-size:15px;line-height:1.2;font-family:inherit;padding:10px 6px;border-radius:8px;cursor:pointer;min-height:44px}
 .seg button[aria-checked=true]{background:var(--ink);color:var(--felt2)}
 .boardwrap{background:var(--wood);padding:clamp(8px,1.6vw,16px);border-radius:12px;box-shadow:0 20px 50px #0008,inset 0 0 0 2px #ffffff14;width:min(100%,78vh);margin:auto;align-self:start}
 #board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:4px;overflow:hidden;touch-action:manipulation}
@@ -46,25 +79,19 @@ header>.row{min-width:0}
 .pc.must{outline:3px solid var(--acc);outline-offset:2px}
 .pc.sel{transform:translateY(-4px) scale(1.06);outline:3px solid #fff;outline-offset:2px}
 .sq.path{box-shadow:inset 0 0 0 4px var(--acc)}
-aside{display:flex;flex-direction:column;gap:14px}
 .card{background:#00000040;border:1px solid #ffffff1a;border-radius:12px;padding:14px}
-button.b{background:var(--acc);color:#2a1a05;border:0;border-radius:8px;padding:10px 14px;font:600 15px inherit;font-family:inherit;cursor:pointer;min-height:44px}
+button.b{background:var(--acc);color:#2a1a05;border:0;border-radius:8px;padding:10px 14px;font-weight:600;font-size:15px;font-family:inherit;cursor:pointer;min-height:44px}
 button.g{background:#ffffff14;color:var(--ink)}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-textarea,input,select{width:100%;background:#0007;color:var(--ink);border:1px solid #ffffff2a;border-radius:8px;padding:10px;font:16px inherit;font-family:inherit}
+textarea,input,select{width:100%;background:#0007;color:var(--ink);border:1px solid #ffffff2a;border-radius:8px;padding:10px;font-size:16px;font-family:inherit}
 textarea{height:84px;font:12px/1.3 ui-monospace,Menlo,monospace;resize:vertical;word-break:break-all}
 .st{font-size:18px;font-weight:600}
 .small{font-size:13px;color:var(--mut)}
-.players{display:grid;gap:8px}
-.pl{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px}
-.pl.turn{background:#ffffff14;box-shadow:inset 3px 0 0 var(--acc)}
 .dot{width:16px;height:16px;border-radius:50%;flex:none}
-.dot.r{background:var(--red)}.dot.w{background:var(--ivory)}
-.pl .vf{font-size:12px;color:var(--ok)}.pl .vf.no{color:var(--mut)}
-.pl .cnt{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mut)}
-#moves{max-height:140px;overflow:auto;font:13px/1.6 ui-monospace,Menlo,monospace;color:var(--mut);display:grid;grid-template-columns:2.5em 1fr 1fr}
+.dot.r,.cnt i.r{background:var(--red)}.dot.w,.cnt i.w{background:var(--ivory)}
+#moves{max-height:160px;background:#00000030;border-radius:8px;padding:6px 10px;overflow:auto;font:13px/1.6 ui-monospace,Menlo,monospace;color:var(--mut);display:grid;grid-template-columns:2.5em 1fr 1fr}
 .conn{display:inline-flex;align-items:center;gap:6px;font-size:14px}
 .conn i{width:10px;height:10px;border-radius:50%;background:var(--mut)}
 .conn.ok i{background:var(--ok)}.conn.bad i{background:var(--bad)}
@@ -80,7 +107,7 @@ dialog::backdrop{background:#000a}
 .banner{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:var(--felt2);padding:10px 18px;border-radius:10px;font-weight:600;box-shadow:0 10px 30px #0008;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 .banner.on{opacity:1}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.pc,.big,.banner{transition:none}}
+@media(prefers-reduced-motion:reduce){.pc,.big,.banner,.pbar{transition:none}}
 </style>
 </head>
 <body>
@@ -90,6 +117,7 @@ dialog::backdrop{background:#000a}
     <h1 id="title">Checkers</h1>
   </div>
   <button class="chip" id="profBtn" aria-label="Profile"><span class="av" id="myAv"></span><span id="myName"></span></button>
+  <button class="iconbtn" id="menuBtn" aria-label="Game menu" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="2.4" rx="1.2"/><rect x="3" y="10.8" width="18" height="2.4" rx="1.2"/><rect x="3" y="16.6" width="18" height="2.4" rx="1.2"/></svg></button>
 </header>
 <main>
 <section id="scrHome" class="screen narrow" hidden>
@@ -139,27 +167,42 @@ dialog::backdrop{background:#000a}
 </section>
 
 <section id="scrGame" class="screen" hidden>
+  <div class="pbar" id="barTop"><span class="dot"></span><span class="pn"></span><span class="vf"></span><span class="tm" hidden>To move</span><span class="cnt"></span></div>
   <div class="boardwrap"><div id="board" role="grid" aria-label="Checkers board"></div></div>
-  <aside>
-    <div class="card">
-      <div class="st" id="status"></div>
-      <div class="players" style="margin-top:10px">
-        <div class="pl" id="plR"><span class="dot r"></span><span id="nmR"></span><span class="vf" id="vR"></span><span class="cnt" id="cR"></span></div>
-        <div class="pl" id="plW"><span class="dot w"></span><span id="nmW"></span><span class="vf" id="vW"></span><span class="cnt" id="cW"></span></div>
+  <div class="pbar" id="barBot"><span class="dot"></span><span class="pn"></span><span class="vf"></span><span class="tm" hidden>To move</span><span class="cnt"></span></div>
+  <div class="info">
+    <div class="row" style="flex-wrap:nowrap;justify-content:space-between">
+      <div class="st" id="status" aria-live="polite"></div>
+      <div class="row" style="flex-wrap:nowrap;flex:none">
+        <button class="b g" id="resultBtn" hidden>Result</button>
+        <button class="b g" id="movesBtn" aria-expanded="false" aria-controls="moves">Moves</button>
       </div>
-      <div class="row" style="margin-top:12px">
-        <button class="b" id="newBtn">New game</button>
-        <button class="b g" id="undoBtn">Undo</button>
-        <button class="b g" id="resignBtn">Resign</button>
-        <button class="b g" id="homeBtn">Home</button>
-      </div>
-      <p class="small" id="resLine" hidden></p>
-      <div id="onLive" hidden class="row" style="margin-top:10px"><button class="b" id="rematchBtn">Rematch (swap colours)</button></div>
     </div>
-    <div class="card"><b>Moves</b><div id="moves" style="margin-top:6px"></div></div>
-  </aside>
+    <p class="small" id="resLine" style="margin:0" hidden></p>
+    <div id="moves" hidden></div>
+  </div>
 </section>
 </main>
+
+<dialog id="menuDlg" class="sheet" aria-label="Game menu">
+  <button class="mi" id="undoBtn">Undo</button>
+  <button class="mi" id="resignBtn">Resign</button>
+  <button class="mi" id="newBtn">New game</button>
+  <button class="mi" id="homeBtn">Home</button>
+  <button class="mi" id="menuClose" style="color:var(--mut)">Close</button>
+</dialog>
+
+<dialog id="overDlg" aria-labelledby="overTtl">
+  <p class="small" style="margin:0">Game over</p>
+  <h2 id="overTtl"></h2>
+  <p id="overSub" style="margin:0 0 4px"></p>
+  <p class="small" id="overRes" style="margin:0" hidden></p>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
+    <button class="b" id="overRematch" style="min-height:52px;font-size:17px">Rematch</button>
+    <button class="b g" id="overHome">Home</button>
+    <button class="b g" id="overView" style="background:none;color:var(--mut)">View board</button>
+  </div>
+</dialog>
 
 <dialog id="leaveDlg" aria-labelledby="leaveTtl">
   <h2 id="leaveTtl" style="margin:0 0 8px;font-size:20px">Leave this game?</h2>
@@ -263,6 +306,47 @@ function gameRunning(s){
 }
 /*END ROUTER*/
 
+/*GAMEUI*/
+// Pure helpers for the game screen (tested in test/client.test.mjs).
+// Which side sits in the top and bottom player bar: your own side is always at the bottom.
+const barSides=view=>({top:-view,bottom:view});
+// Game-over text. mine = the side this device plays (null for 2 players on one device);
+// names = {1:'Red',-1:'White'} style map used when nobody is "you".
+function resultText(over,mine,names){
+  const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
+  let title;
+  if(over.winner===0)title='Draw';
+  else if(mine===1||mine===-1)title=over.winner===mine?'You win!':'You lose';
+  else title=(names[over.winner]||(over.winner===1?'Red':'White'))+' wins';
+  return{title,sub:cap(over.reason)};
+}
+// What the game menu offers. s = {mode, over, live, undo (stack size), aiBusy}
+function menuState(s){
+  const online=s.mode==='online';
+  return{
+    undo:{show:!online,on:!online&&s.undo>0&&!s.aiBusy},
+    resign:{show:true,on:!s.over&&(!online||!!s.live)},
+    newGame:{show:!online,on:true},
+    home:{show:true,on:true}
+  };
+}
+// Rematch button on the game-over overlay. Online rematches swap colours and need a live
+// opponent and a finished result signature.
+function rematchState(s){
+  if(s.mode!=='online')return{label:'Rematch',on:true};
+  if(!s.live)return{label:'Opponent left',on:false};
+  if(s.signing)return{label:'Signing result...',on:false};
+  return{label:'Rematch - swap colours',on:true};
+}
+// Move animation: keyframes that slide a piece along the centres of the squares it visits,
+// expressed as offsets from the destination square (where the piece is rendered).
+function slideFrames(pts){
+  const end=pts[pts.length-1];
+  return pts.map((p,k)=>({transform:`translate(${p.x-end.x}px,${p.y-end.y}px)`,offset:pts.length>1?k/(pts.length-1):1}));
+}
+const slideMs=steps=>Math.min(480,140+120*Math.max(0,steps-1));
+/*END GAMEUI*/
+
 // ---------- storage / profile ----------
 const KEY='checkers.profile.v1';
 const COLS=['#d9534f','#e08e2b','#3f9d5a','#2f7fd1','#8a5cd1','#c2457f'];
@@ -284,10 +368,10 @@ function recordResult(res,mode,opp){
 
 // ---------- state ----------
 const $=id=>document.getElementById(id);
-let mode='local',G,undoStack=[],sel=null,aiBusy=false,started=false,screen=null;
+let mode='local',G,undoStack=[],sel=null,aiBusy=false,started=false,screen=null,anim=null;
 let peer=null; // {pc,dc,host,mySide,opp:{name,color},live}
 const freshGame=()=>({board:initBoard(),turn:1,quiet:0,log:[],last:null,over:null});
-function newGame(){G=freshGame();undoStack=[];sel=null;aiBusy=false;render();maybeAI();}
+function newGame(){G=freshGame();undoStack=[];sel=null;aiBusy=false;anim=null;closeOver();render();maybeAI();}
 const sideName=s=>s===1?'Red':'White';
 function players(){
   const me=prof.name||'You';
@@ -311,6 +395,7 @@ function doMove(m,fromNet){
   G.board=applyMove(G.board,m);
   G.quiet=(m.caps.length||Math.abs(p)===1)?0:G.quiet+1;
   G.log.push(notation(m));G.last=m.path;G.turn=-G.turn;sel=null;
+  anim={g:G,path:m.path.slice(),t:performance.now()};
   if(mode==='online'&&!fromNet&&peer&&peer.live)send({t:'move',path:m.path});
   if(!genMoves(G.board,G.turn).length)finish(-G.turn,'no moves left');
   else if(G.quiet>=80)finish(0,'40 moves without progress');
@@ -322,15 +407,33 @@ function finish(winner,reason){
   if(mode==='ai')mine=aiCfg.side;
   if(mode==='online'&&peer)mine=peer.mySide;
   const opp=mode==='ai'?'Computer':mode==='online'?(peer&&peer.opp?peer.opp.name:'Opponent'):'Local';
-  if(mine!==null){recordResult(winner===0?'d':winner===mine?'w':'l',mode,opp);banner(winner===0?'Draw':winner===mine?'You win!':'You lose');}
-  else{recordResult(winner===0?'d':'w',mode,winner===0?'Draw':sideName(winner)+' won');banner(winner===0?'Draw':sideName(winner)+' wins');}
+  if(mine!==null)recordResult(winner===0?'d':winner===mine?'w':'l',mode,opp);
+  else recordResult(winner===0?'d':'w',mode,winner===0?'Draw':sideName(winner)+' won');
   if(mode==='online')beginSigning();
+  // Let the last move finish sliding before the overlay covers the board.
+  const g0=G;setTimeout(()=>{if(G===g0&&G.over&&screen==='game')showOver();},reducedMotion()?0:slideMs(4)+150);
 }
+function mySide(){if(mode==='ai')return aiCfg.side;if(mode==='online'&&peer)return peer.mySide;return null;}
+function showOver(){
+  if(!G.over)return;
+  const t=resultText(G.over,mySide(),players());
+  $('overTtl').textContent=t.title;$('overSub').textContent=t.sub;
+  renderOver();
+  if(!$('overDlg').open){if($('menuDlg').open)$('menuDlg').close();$('overDlg').showModal();}
+}
+function renderOver(){
+  const r=rematchState({mode,live:!!(peer&&peer.live),signing:signingPending()});
+  $('overRematch').textContent=r.label;$('overRematch').disabled=!r.on;
+  const res=$('resLine').textContent;$('overRes').hidden=!res;$('overRes').textContent=res;
+}
+function closeOver(){if($('overDlg').open)$('overDlg').close();}
+const reducedMotion=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function maybeAI(){
   if(mode!=='ai'||G.over||G.turn===aiCfg.side)return;
   aiBusy=true;render();
   const g0=G; // the game may be left or restarted while the computer thinks
-  setTimeout(()=>{if(G!==g0||mode!=='ai')return;const m=aiPick(G.board,G.turn,aiCfg.lvl);aiBusy=false;if(m)doMove(m);},250);
+  const wait=anim&&anim.g===G&&!reducedMotion()?Math.max(250,slideMs(anim.path.length-1)+80):250;
+  setTimeout(()=>{if(G!==g0||mode!=='ai')return;const m=aiPick(G.board,G.turn,aiCfg.lvl);aiBusy=false;if(m)doMove(m);},wait);
 }
 
 // ---------- rendering ----------
@@ -358,11 +461,20 @@ function render(){
     h+='</div>';
   }
   $('board').innerHTML=h;
-  const P=players();
-  $('nmR').textContent=P[1];$('nmW').textContent=P[-1];badges();
+  playSlide();
+  const P=players(),bs=barSides(viewSide());
   const cnt=s=>G.board.filter(x=>Math.sign(x)===s).length;
-  $('cR').textContent=cnt(1)+' pieces';$('cW').textContent=cnt(-1)+' pieces';
-  $('plR').classList.toggle('turn',!G.over&&G.turn===1);$('plW').classList.toggle('turn',!G.over&&G.turn===-1);
+  for(const[id,side]of[['barTop',bs.top],['barBot',bs.bottom]]){
+    const el=$(id),c=side===1?'r':'w',n=cnt(side),k=G.board.filter(x=>x===2*side).length;
+    el.dataset.side=side;
+    el.querySelector('.dot').className='dot '+c;
+    el.querySelector('.pn').textContent=P[side];
+    const turn=!G.over&&G.turn===side;
+    el.classList.toggle('turn',turn);el.querySelector('.tm').hidden=!turn;
+    el.querySelector('.cnt').innerHTML=`<i class="${c}" aria-hidden="true"></i>${n}${k?' · '+k+' K':''}`;
+    el.querySelector('.cnt').setAttribute('aria-label',n+' pieces'+(k?', '+k+' kings':''));
+  }
+  badges();
   let st;
   if(G.over)st=G.over.winner===0?'Draw - '+G.over.reason:P[G.over.winner]+' wins ('+G.over.reason+')';
   else if(mode==='online'&&!(peer&&peer.live))st='Opponent disconnected';
@@ -370,11 +482,23 @@ function render(){
   else st=(ctl&&mode!=='local'?'Your move':P[G.turn]+' to move')+(mustCap?' - capture required':'');
   $('status').textContent=st;
   let mv='';for(let k=0;k<G.log.length;k+=2)mv+=`<span>${k/2+1}.</span><span>${G.log[k]}</span><span>${G.log[k+1]||''}</span>`;
-  $('moves').innerHTML=mv;$('moves').scrollTop=1e6;
-  $('undoBtn').hidden=mode==='online';$('undoBtn').disabled=!undoStack.length||aiBusy;
-  $('resignBtn').disabled=!!G.over||(mode==='online'&&!(peer&&peer.live));
-  $('newBtn').hidden=mode==='online';
-  $('onLive').hidden=!(mode==='online'&&peer&&peer.live);
+  $('moves').innerHTML=mv||'<span class="small" style="grid-column:1/-1">No moves yet</span>';$('moves').scrollTop=1e6;
+  const ms2=menuState({mode,over:!!G.over,live:!!(peer&&peer.live),undo:undoStack.length,aiBusy});
+  for(const[id,k]of[['undoBtn','undo'],['resignBtn','resign'],['newBtn','newGame'],['homeBtn','home']]){$(id).hidden=!ms2[k].show;$(id).disabled=!ms2[k].on;}
+  $('resultBtn').hidden=!G.over;
+  if($('overDlg').open)renderOver();
+}
+// Slide the piece that just moved from its start square, through each jump, to where it now
+// stands. Survives re-renders (the computer's "thinking" render) by resuming at the elapsed time.
+function playSlide(){
+  if(!anim||anim.g!==G||reducedMotion())return;
+  const dur=slideMs(anim.path.length-1),el0=performance.now()-anim.t;
+  if(el0>=dur){anim=null;return;}
+  const to=anim.path[anim.path.length-1],sq=i=>$('board').querySelector(`.sq[data-i="${i}"]`);
+  const pc=sq(to)&&sq(to).querySelector('.pc');if(!pc||!pc.animate)return;
+  const pts=anim.path.map(i=>{const r=sq(i).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};});
+  pc.style.zIndex='3';
+  const a=pc.animate(slideFrames(pts),{duration:dur,easing:'ease-out'});a.currentTime=el0;
 }
 $('board').addEventListener('click',e=>{
   const sq=e.target.closest('.sq');if(!sq||!canControl(G.turn))return;
@@ -393,14 +517,33 @@ $('board').addEventListener('click',e=>{
 let bt;function banner(t){const b=$('banner');b.textContent=t;b.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>b.classList.remove('on'),2600);}
 
 // ---------- controls ----------
-$('newBtn').onclick=newGame;
+const closeMenu=()=>{if($('menuDlg').open)$('menuDlg').close();};
+$('menuBtn').onclick=()=>{render();$('menuDlg').showModal();};
+$('menuClose').onclick=closeMenu;
+$('menuDlg').addEventListener('click',e=>{ // a tap on the backdrop closes the menu
+  const r=$('menuDlg').getBoundingClientRect();
+  if(e.target===$('menuDlg')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeMenu();
+});
+$('newBtn').onclick=()=>{closeMenu();newGame();};
+$('movesBtn').onclick=()=>{const on=$('moves').hidden;$('moves').hidden=!on;$('movesBtn').setAttribute('aria-expanded',String(on));if(on)$('moves').scrollTop=1e6;};
+$('resultBtn').onclick=showOver;
+$('overView').onclick=closeOver;
+$('overHome').onclick=()=>{closeOver();go('home');};
+$('overRematch').onclick=()=>{
+  if(mode!=='online')return newGame();
+  if(!peer||!peer.live)return;if(signingPending())return banner('Wait - signing the last result');
+  $('overRematch').disabled=true;$('overRematch').textContent='Starting...';
+  if(peer.host)onMsg({t:'rematch'});else send({t:'rematch'});
+};
 $('undoBtn').onclick=()=>{
-  if(!undoStack.length)return;
+  closeMenu();
+  if(!undoStack.length)return;anim=null;
   G=JSON.parse(undoStack.pop());
   if(mode==='ai'&&G.turn!==aiCfg.side&&undoStack.length)G=JSON.parse(undoStack.pop());
   sel=null;render();maybeAI();
 };
 $('resignBtn').onclick=()=>{
+  closeMenu();
   if(G.over)return;
   let s=G.turn;if(mode==='ai')s=aiCfg.side;if(mode==='online')s=peer.mySide;
   if(mode==='online')send({t:'resign'});
@@ -418,6 +561,9 @@ function showScreen(s){
   screen=s;
   for(const k in SCR)$(SCR[k]).hidden=k!==s;
   $('backBtn').hidden=s==='home';
+  document.body.classList.toggle('ingame',s==='game');
+  $('profBtn').hidden=s==='game';$('menuBtn').hidden=s!=='game';
+  if(s!=='game'){closeMenu();closeOver();}
   $('title').textContent=s==='game'?TITLE_GAME[mode]:TITLES[s];
   if(s==='game')render();
   window.scrollTo(0,0);
@@ -425,7 +571,7 @@ function showScreen(s){
 function leaveGame(){
   // Ends whatever was going on in the game screen; online games disconnect the peer.
   if(mode==='online'&&peer){closePeer();setConn('Not connected');showPane('onStart');}
-  started=false;aiBusy=false;G=freshGame();undoStack=[];sel=null;
+  started=false;aiBusy=false;G=freshGame();undoStack=[];sel=null;anim=null;closeMenu();closeOver();
 }
 function route(){
   const r=parseRoute(location.hash);
@@ -441,7 +587,7 @@ function route(){
       // Undo the navigation for now and ask; "Leave game" then goes back for real.
       history.pushState(null,'','#game');
       $('leaveTxt').textContent=mode==='online'?'Leaving ends the game and disconnects your opponent.':'The current game will be lost.';
-      if(!$('leaveDlg').open)$('leaveDlg').showModal();
+      closeMenu();if(!$('leaveDlg').open)$('leaveDlg').showModal();
       return;
     }
     allowLeave=false;leaveGame();
@@ -456,7 +602,7 @@ function startGame(m){mode=m;started=true;newGame();go('game');}
 $('goLocal').onclick=()=>startGame('local');
 $('goAI').onclick=()=>go('setup-ai');
 $('goOnline').onclick=()=>go('setup-online');
-$('homeBtn').onclick=()=>go('home');
+$('homeBtn').onclick=()=>{closeMenu();go('home');};
 $('backBtn').onclick=()=>go(parentOf(screen)||'home');
 function renderSeg(id,v){[...$(id).children].forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.v===v)));}
 function segPick(id,key){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;aiCfg[key]=+b.dataset.v;renderSeg(id,aiCfg[key]);prof.ai={lvl:aiCfg.lvl,side:aiCfg.side};saveProfile();};renderSeg(id,aiCfg[key]);}
@@ -552,13 +698,13 @@ async function syncServerProfile(){
 }
 const fmtStats=s=>`${s.w}W ${s.l}L ${s.d}D`;
 async function badges(){
-  const set=(side,txt,ok)=>{const el=$(side===1?'vR':'vW');el.textContent=txt;el.className='vf'+(ok?'':' no');};
+  const set=(side,txt,ok)=>{const bar=$('barTop').dataset.side===String(side)?$('barTop'):$('barBot'),el=bar.querySelector('.vf');el.textContent=txt;el.className='vf'+(ok?'':' no');};
   set(1,'',true);set(-1,'',true);
   if(mode!=='online'||!peer||!peer.mySide||!SV.on)return;
   if(SV.cert)set(peer.mySide,'✓ '+fmtStats(SV.cert.body.stats),true);
   set(-peer.mySide,peer.oppVerified?'✓ '+fmtStats(peer.oppCert.body.stats):'unverified',!!peer.oppVerified);
 }
-function setRes(t){$('resLine').hidden=!t;$('resLine').textContent=t||'';}
+function setRes(t){$('resLine').hidden=!t;$('resLine').textContent=t||'';if($('overDlg').open)renderOver();}
 // Result signing: at game end both peers exchange current certs ("seat"), build the
 // identical result object, sign it with their device keys, swap signatures and each
 // submits to /api/result to get its next signed profile.
@@ -649,7 +795,7 @@ function wireDC(dc){
   dc.onclose=()=>{const wasLive=peer&&peer.live;if(peer)peer.live=false;setConn('Disconnected','bad');showPane('onStart');if(wasLive&&!G.over)banner('Opponent disconnected');render();};
   dc.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}onMsg(m);};
 }
-function startOnline(mySide,gid){peer.mySide=mySide;peer.gid=gid;setRes('');G={board:initBoard(),turn:1,quiet:0,log:[],last:null,over:null};sel=null;render();banner('You play '+sideName(mySide));}
+function startOnline(side,gid){peer.mySide=side;peer.gid=gid;setRes('');closeOver();anim=null;G=freshGame();sel=null;render();banner('You play '+sideName(side));}
 function onMsg(m){
   if(m.t==='hello'){
     const first=!peer.opp;
@@ -698,7 +844,6 @@ async function copy(txt,btn){
 $('cpOffer').onclick=e=>copy($('offerOut').value,e.target);
 $('cpAnswer').onclick=e=>copy($('answerOut').value,e.target);
 $('cpLink').onclick=e=>copy(location.href.split('#')[0]+'#join='+$('offerOut').value,e.target);
-$('rematchBtn').onclick=()=>{if(!peer||!peer.live)return;if(signingPending())return banner('Wait - signing the last result');if(peer.host)onMsg({t:'rematch'});else send({t:'rematch'});};
 
 // ---------- boot ----------
 renderChip();G=freshGame();
