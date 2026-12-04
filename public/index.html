@@ -731,6 +731,7 @@ function renderLobby(){
     if(peer.oppVerified){r.textContent='✓ Verified record: '+fmtStats(peer.oppCert.body.stats);r.className='small ok';}
     else{r.textContent=SV.on?'Unverified profile - the result will not be signed':'Local profile (no server on this page)';r.className='small';}
   }
+  $('answerBtn').disabled=L.phase!=='invite';$('offerIn').readOnly=L.phase!=='invite';
   $('lobAct').hidden=!v.cancel;$('lobStart').hidden=!v.start;$('lobRetry').hidden=!v.retry;
   $('lobCancel').textContent=L.phase==='failed'?'Back':'Cancel';
 }
