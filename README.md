@@ -48,6 +48,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md). An hourly agent works through it and ope
 ```
 public/index.html          the whole game (engine, UI, WebRTC, client crypto)
 public/_headers            security headers for static assets
+public/vendor/qr.js        QR code encoder (byte mode, versions 1-40) for the invite link
 src/worker.js              Worker entry - /api/* to the signing service, rest to assets
 shared/server.js           profile signing service (register, rename, result) + TURN credentials
 shared/crypto.js           canonical JSON + ECDSA helpers (inline copy in index.html)
@@ -59,5 +60,5 @@ test/                      node --test suites
 ## Limits
 
 - Without the TURN secrets (below) players behind symmetric NAT can't connect; from `file://` the game is always STUN-only.
-- Codes are pasted by hand; a QR code or a Durable Object signalling room would remove that step.
+- The host's invite is a QR code of the invite link (`public/vendor/qr.js`, a small dependency-free encoder), a link to share or copy, or a code to paste. The guest's answer still goes back by copy and paste; a QR scanner or a Durable Object signalling room would remove that step.
 - Server key rotation: bump `PROFILE_KID` and re-issue certs (not automated yet).
