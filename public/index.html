@@ -79,6 +79,11 @@ dialog::backdrop{background:#000a}
 .hist div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #ffffff12;padding:4px 0}
 .banner{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:var(--felt2);padding:10px 18px;border-radius:10px;font-weight:600;box-shadow:0 10px 30px #0008;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 .banner.on{opacity:1}
+.qr{background:#fff;color:#123528;border-radius:10px;width:min(100%,340px);aspect-ratio:1;margin:4px auto 0;display:grid;place-items:center;text-align:center;padding:0;overflow:hidden}
+.qr svg{display:block;width:100%;height:100%}
+.qr .small{color:#3b5a4c;padding:16px}
+details.code summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+details.code textarea{margin-bottom:10px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.pc,.big,.banner{transition:none}}
 </style>
@@ -118,9 +123,10 @@ dialog::backdrop{background:#000a}
         <button class="b g" id="joinBtn">Join game</button>
       </div>
       <div id="onHost" hidden>
-        <p class="small">1. Send this invite code (or link) to your opponent</p>
-        <textarea id="offerOut" readonly></textarea>
-        <div class="row" style="margin:6px 0 10px"><button class="b g" id="cpOffer">Copy code</button><button class="b g" id="cpLink">Copy link</button></div>
+        <p class="small">1. Let your opponent scan this with their phone camera, or send them the link</p>
+        <div class="qr" id="inviteQr"></div>
+        <div class="row" style="margin:8px 0 6px"><button class="b" id="shareLink" hidden>Share link</button><button class="b g" id="cpLink">Copy link</button><button class="b g" id="cpOffer">Copy code</button></div>
+        <details class="code"><summary class="small">Show invite code</summary><textarea id="offerOut" readonly aria-label="Invite code"></textarea></details>
         <p class="small">2. Paste their answer code</p>
         <textarea id="answerIn" placeholder="Answer code..."></textarea>
         <div class="row" style="margin-top:6px"><button class="b" id="connectBtn">Connect</button></div>
@@ -191,6 +197,7 @@ dialog::backdrop{background:#000a}
 </dialog>
 <div class="banner" id="banner"></div>
 
+<script src="vendor/qr.js"></script>
 <script>
 {
 /*ENGINE*/
@@ -672,9 +679,10 @@ function closePeer(){if(peer){try{peer.dc&&peer.dc.close();}catch(e){}try{peer.p
 $('hostBtn').onclick=async()=>{
   const pc=await makePC(true);if(!pc)return;
   wireDC(pc.createDataChannel('checkers'));
-  showPane('onHost');$('offerOut').value='Gathering network info...';setConn('Waiting for answer');
+  showPane('onHost');$('offerOut').value='Gathering network info...';showInvite('');setConn('Waiting for answer');
   await pc.setLocalDescription(await pc.createOffer());await gathered(pc);
-  $('offerOut').value=await pack({t:'o',sdp:pc.localDescription.sdp,n:prof.name});
+  const code=await pack({t:'o',sdp:pc.localDescription.sdp,n:prof.name});
+  if(peer&&peer.pc===pc){$('offerOut').value=code;showInvite(code);}
 };
 $('connectBtn').onclick=async()=>{
   try{const o=await unpack($('answerIn').value);if(o.t!=='a')throw 0;await peer.pc.setRemoteDescription({type:'answer',sdp:o.sdp});setConn('Connecting...');}
@@ -697,7 +705,20 @@ async function copy(txt,btn){
 }
 $('cpOffer').onclick=e=>copy($('offerOut').value,e.target);
 $('cpAnswer').onclick=e=>copy($('answerOut').value,e.target);
-$('cpLink').onclick=e=>copy(location.href.split('#')[0]+'#join='+$('offerOut').value,e.target);
+// Invite link and QR. From file:// the link points at the hosted game, since a
+// file path means nothing on the opponent's phone.
+const HOSTED='https://checkers.kubiklabs.eu/';
+function inviteLink(code){return(/^https?:$/.test(location.protocol)?location.origin+location.pathname:HOSTED)+'#join='+code;}
+function showInvite(code){
+  const box=$('inviteQr');['shareLink','cpLink','cpOffer'].forEach(id=>$(id).disabled=!code);
+  if(!code){box.hidden=false;box.innerHTML='<span class="small">Preparing invite...</span>';return;}
+  if(!window.QR){box.hidden=true;return;}
+  try{box.innerHTML=QR.toSVG(QR.encode(inviteLink(code),{ecl:'L'}),{label:'Invite QR code - scan it with a phone camera to join'});}
+  catch(e){box.innerHTML='<span class="small">Invite too long for a QR code - use Share link or Copy link</span>';}
+}
+if(navigator.share)$('shareLink').hidden=false;
+$('shareLink').onclick=async()=>{try{await navigator.share({title:'Checkers',text:'Play checkers with me - open the link to join',url:inviteLink($('offerOut').value)});}catch(e){}};
+$('cpLink').onclick=e=>copy(inviteLink($('offerOut').value),e.target);
 $('rematchBtn').onclick=()=>{if(!peer||!peer.live)return;if(signingPending())return banner('Wait - signing the last result');if(peer.host)onMsg({t:'rematch'});else send({t:'rematch'});};
 
 // ---------- boot ----------
