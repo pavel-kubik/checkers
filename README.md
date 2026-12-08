@@ -47,6 +47,21 @@ Only on the hosted page - from `file://` the page makes no analytics requests at
 - **Reading them**: `GET /api/stats?days=30` (1-90) returns `{days:[{date, counts}], totals}`, newest day first. For example `curl https://checkers.kubiklabs.eu/api/stats?days=7`.
 - **Storage**: the `MatchLobby` Durable Object class runs a second instance named `stats` (logic in `shared/stats.js`) that keeps one row per day in its SQLite storage and drops days older than 90. Durable Objects rather than KV because KV allows only 1,000 writes a day on the Free plan; Durable Objects allow 100,000 rows written a day. A per-IP limit (60 events per 10 minutes) is kept in memory only. Without the `MATCH` binding `/api/count` and `/api/stats` answer 404 and the page carries on.
 
+## Rule variants
+The engine lives in `shared/engine.js` (the `/*ENGINE*/` block; `public/index.html` carries a byte-identical inline copy so `file://` works, checked by `test/engine.test.mjs`). Every engine function takes a variant definition, English checkers by default:
+
+| Field | English | Meaning |
+|---|---|---|
+| `size` | 8 | board width (8 or 10) |
+| `rows` | 3 | rows of men per side |
+| `flyingKings` | false | kings move and capture along a whole diagonal (and must land where they can capture again) |
+| `menBack` | false | men may also capture backwards |
+| `maxCapture` | false | a capture must take the most pieces possible |
+| `crown` | `stop` | a man reaching the far row mid-capture: `stop` ends the move, `continue` crowns it and it keeps capturing as a king, `pass` keeps capturing as a man (crowned only if it ends there) |
+| `first` | 1 | side that moves first (1 = red / bottom, -1 = white) |
+
+Only `english` is in `VARIANTS` so far; the country variants (M4) add their definitions there. Online the host picks the variant and sends it in `start` (`{t:'start', side, gid, variant}`); a guest that does not know the id stops with "reload to update". Reconnect and resume agree on the variant as well. Signed results carry `variant` for every variant except English, so English results stay identical to older pages; `/api/result` rejects unknown ids.
+
 ## Languages
 All UI text lives in one table, `STR` in the `/*I18N*/` block of `public/index.html` (English first, then Spanish). The page picks the language saved on this device, else the first browser language it knows (`es-MX` -> Spanish), else English; the profile editor has a *Language* switch. Static markup carries `data-i18n` / `data-i18n-aria` / `data-i18n-ph` keys, script text goes through `t('key', {placeholders})`.
 
@@ -94,6 +109,7 @@ shared/stats.js            daily usage counters and /api/count, /api/stats, /api
 shared/match.js            matchmaking queue, room codes and rate limit (Durable Object logic)
 shared/server.js           profile signing service (register, rename, result) + TURN credentials
 shared/crypto.js           canonical JSON + ECDSA helpers (inline copy in index.html)
+shared/engine.js           move generation, rules per variant and the computer player (inline copy in index.html)
 scripts/dev-server.mjs     zero-dependency local server
 scripts/gen-key.mjs        server key generator
 scripts/gen-icons.mjs      app icon generator (PNG, zero dependencies)

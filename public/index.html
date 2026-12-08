@@ -77,7 +77,7 @@ dialog.sheet{padding:12px 12px 16px}
 .seg button{display:flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;color:var(--mut);font-weight:600;font-size:15px;line-height:1.2;font-family:inherit;padding:10px 6px;border-radius:8px;cursor:pointer;min-height:44px}
 .seg button[aria-checked=true]{background:var(--ink);color:var(--felt2)}
 .boardwrap{background:var(--wood);padding:clamp(8px,1.6vw,16px);border-radius:12px;box-shadow:0 20px 50px #0008,inset 0 0 0 2px #ffffff14;width:min(100%,78vh);margin:auto;align-self:start}
-#board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:4px;overflow:hidden;touch-action:manipulation}
+#board{display:grid;grid-template-columns:repeat(var(--n,8),1fr);aspect-ratio:1;border-radius:4px;overflow:hidden;touch-action:manipulation}
 .sq{position:relative;background:var(--lt)}
 .sq.d{background:var(--dk)}
 .sq.last{box-shadow:inset 0 0 0 100px #f2b33d33}
@@ -402,6 +402,7 @@ en:{
 'fail.natRelay':' The relay server could not connect you either.',
 'fail.noreply':'Connected, but the other game did not answer. Ask your opponent to reload the page, then retry.',
 'fail.closed':'Your opponent left before the game started.',
+'fail.variant':'Your opponent picked rules this version of the game does not have yet. Reload the page to update, then retry.',
 'fail.nortc':'This browser cannot make peer-to-peer connections (WebRTC). Try an up-to-date Chrome, Safari or Firefox.',
 'fail.nomatch':'Quick match is not available right now. Use Swap codes instead - it works without the server.',
 'fail.noroom':'That room does not exist any more. Rooms work once and expire after 10 minutes - ask your friend for a new link.',
@@ -500,6 +501,7 @@ es:{
 'fail.natRelay':' El servidor de retransmisión tampoco pudo conectarlos.',
 'fail.noreply':'Conectado, pero el otro juego no respondió. Pide a tu rival que recargue la página y reintenta.',
 'fail.closed':'Tu rival se fue antes de que empezara la partida.',
+'fail.variant':'Tu rival eligió reglas que esta versión del juego aún no tiene. Recarga la página para actualizar y vuelve a intentarlo.',
 'fail.nortc':'Este navegador no puede hacer conexiones de igual a igual (WebRTC). Prueba con Chrome, Safari o Firefox actualizados.',
 'fail.nomatch':'La partida rápida no está disponible ahora. Intercambien códigos a mano: funciona sin el servidor.',
 'fail.noroom':'Esa sala ya no existe. Las salas sirven una vez y caducan a los 10 minutos: pide a tu amigo un enlace nuevo.',
@@ -598,6 +600,7 @@ pt:{
 'fail.natRelay':' O servidor de retransmissão também não conseguiu conectar vocês.',
 'fail.noreply':'Conectado, mas o outro jogo não respondeu. Peça ao seu adversário para recarregar a página e tente de novo.',
 'fail.closed':'Seu adversário saiu antes de a partida começar.',
+'fail.variant':'Seu adversário escolheu regras que esta versão do jogo ainda não tem. Recarregue a página para atualizar e tente de novo.',
 'fail.nortc':'Este navegador não consegue fazer conexões ponto a ponto (WebRTC). Use um Chrome, Safari ou Firefox atualizado.',
 'fail.nomatch':'A partida rápida não está disponível agora. Troquem códigos manualmente - funciona sem o servidor.',
 'fail.noroom':'Essa sala não existe mais. As salas funcionam uma vez e expiram após 10 minutos - peça um link novo ao seu amigo.',
@@ -696,6 +699,7 @@ ru:{
 'fail.natRelay':' Сервер-ретранслятор тоже не смог вас соединить.',
 'fail.noreply':'Соединение есть, но другая игра не ответила. Попросите соперника перезагрузить страницу и повторите.',
 'fail.closed':'Соперник ушёл до начала партии.',
+'fail.variant':'Соперник выбрал правила, которых в этой версии игры пока нет. Перезагрузите страницу, чтобы обновить её, и повторите попытку.',
 'fail.nortc':'Этот браузер не поддерживает прямые соединения (WebRTC). Попробуйте свежую версию Chrome, Safari или Firefox.',
 'fail.nomatch':'Быстрая игра сейчас недоступна. Обменяйтесь кодами вручную - это работает без сервера.',
 'fail.noroom':'Такой комнаты больше нет. Комната работает один раз и истекает через 10 минут - попросите у друга новую ссылку.',
@@ -794,6 +798,7 @@ fr:{
 'fail.natRelay':' Le serveur relais n\'a pas pu vous connecter non plus.',
 'fail.noreply':'Connecté, mais l\'autre jeu n\'a pas répondu. Demandez à votre adversaire de recharger la page, puis réessayez.',
 'fail.closed':'Votre adversaire est parti avant le début de la partie.',
+'fail.variant':'Votre adversaire a choisi des règles que cette version du jeu n\'a pas encore. Rechargez la page pour la mettre à jour, puis réessayez.',
 'fail.nortc':'Ce navigateur ne peut pas établir de connexion pair-à-pair (WebRTC). Essayez un Chrome, Safari ou Firefox à jour.',
 'fail.nomatch':'La partie rapide n\'est pas disponible pour le moment. Échangez des codes à la main - cela fonctionne sans le serveur.',
 'fail.noroom':'Ce salon n\'existe plus. Un salon ne sert qu\'une fois et expire après 10 minutes - demandez un nouveau lien à votre ami.',
@@ -892,6 +897,7 @@ tr:{
 'fail.natRelay':' Aktarma sunucusu da bağlantı kuramadı.',
 'fail.noreply':'Bağlandı, ancak diğer oyun yanıt vermedi. Rakibinizden sayfayı yenilemesini isteyip tekrar deneyin.',
 'fail.closed':'Rakibiniz oyun başlamadan ayrıldı.',
+'fail.variant':'Rakibiniz oyunun bu sürümünde henüz olmayan kurallar seçti. Güncellemek için sayfayı yenileyin ve tekrar deneyin.',
 'fail.nortc':'Bu tarayıcı eşler arası bağlantı (WebRTC) kuramıyor. Güncel bir Chrome, Safari veya Firefox deneyin.',
 'fail.nomatch':'Hızlı eşleşme şu anda kullanılamıyor. Bunun yerine kodları elle paylaşın - sunucu olmadan çalışır.',
 'fail.noroom':'Bu oda artık yok. Odalar bir kez kullanılır ve 10 dakika sonra sona erer - arkadaşınızdan yeni bir bağlantı isteyin.',
@@ -990,6 +996,7 @@ uk:{
 'fail.natRelay':' Сервер-ретранслятор теж не зміг вас з\'єднати.',
 'fail.noreply':'З\'єднання є, але інша гра не відповіла. Попросіть суперника перезавантажити сторінку і повторіть.',
 'fail.closed':'Суперник пішов до початку партії.',
+'fail.variant':'Суперник обрав правила, яких у цій версії гри ще немає. Перезавантажте сторінку, щоб оновити її, і спробуйте ще раз.',
 'fail.nortc':'Цей браузер не підтримує прямі з\'єднання (WebRTC). Спробуйте свіжу версію Chrome, Safari або Firefox.',
 'fail.nomatch':'Швидка гра зараз недоступна. Обміняйтеся кодами вручну - це працює без сервера.',
 'fail.noroom':'Такої кімнати вже немає. Кімната працює один раз і спливає через 10 хвилин - попросіть у друга нове посилання.',
@@ -1088,6 +1095,7 @@ it:{
 'fail.natRelay':' Neanche il server relay è riuscito a collegarvi.',
 'fail.noreply':'Connesso, ma l\'altro gioco non ha risposto. Chiedi al tuo avversario di ricaricare la pagina, poi riprova.',
 'fail.closed':'Il tuo avversario è uscito prima dell\'inizio della partita.',
+'fail.variant':'Il tuo avversario ha scelto regole che questa versione del gioco non ha ancora. Ricarica la pagina per aggiornarla, poi riprova.',
 'fail.nortc':'Questo browser non riesce a stabilire una connessione peer-to-peer (WebRTC). Prova una versione aggiornata di Chrome, Safari o Firefox.',
 'fail.nomatch':'La partita rapida non è disponibile al momento. Scambiatevi i codici a mano - funziona senza server.',
 'fail.noroom':'Questa stanza non esiste più. Le stanze valgono una sola volta e scadono dopo 10 minuti - chiedi al tuo amico un nuovo link.',
@@ -1186,6 +1194,7 @@ nl:{
 'fail.natRelay':' Ook de relayserver kon jullie niet verbinden.',
 'fail.noreply':'Verbonden, maar het andere spel antwoordde niet. Vraag je tegenstander de pagina te herladen en probeer het dan opnieuw.',
 'fail.closed':'Je tegenstander is weggegaan voordat het spel begon.',
+'fail.variant':'Je tegenstander koos regels die deze versie van het spel nog niet heeft. Laad de pagina opnieuw om bij te werken en probeer het nog eens.',
 'fail.nortc':'Deze browser kan geen peer-to-peerverbindingen maken (WebRTC). Probeer een recente versie van Chrome, Safari of Firefox.',
 'fail.nomatch':'Snel spelen is nu niet beschikbaar. Wissel codes met de hand uit - dat werkt zonder server.',
 'fail.noroom':'Die kamer bestaat niet meer. Kamers werken één keer en verlopen na 10 minuten - vraag je vriend om een nieuwe link.',
@@ -1284,6 +1293,7 @@ pl:{
 'fail.natRelay':' Serwer pośredniczący też nie zdołał was połączyć.',
 'fail.noreply':'Połączono, ale druga gra nie odpowiedziała. Poproś przeciwnika o odświeżenie strony i ponów.',
 'fail.closed':'Przeciwnik wyszedł, zanim gra się zaczęła.',
+'fail.variant':'Przeciwnik wybrał zasady, których ta wersja gry jeszcze nie ma. Odśwież stronę, aby ją zaktualizować, i spróbuj ponownie.',
 'fail.nortc':'Ta przeglądarka nie obsługuje połączeń peer-to-peer (WebRTC). Spróbuj aktualnej wersji Chrome, Safari lub Firefoksa.',
 'fail.nomatch':'Szybka gra jest teraz niedostępna. Wymień kody ręcznie - to działa bez serwera.',
 'fail.noroom':'Ten pokój już nie istnieje. Pokój działa jeden raz i wygasa po 10 minutach - poproś znajomego o nowy link.',
@@ -1382,6 +1392,7 @@ cs:{
 'fail.natRelay':' Ani přenosový server vás nedokázal spojit.',
 'fail.noreply':'Připojeno, ale druhá hra neodpověděla. Požádej soupeře, ať obnoví stránku, a zkus to znovu.',
 'fail.closed':'Soupeř odešel dřív, než hra začala.',
+'fail.variant':'Soupeř zvolil pravidla, která tato verze hry ještě nemá. Obnovte stránku, aby se aktualizovala, a zkuste to znovu.',
 'fail.nortc':'Tento prohlížeč neumí spojení peer-to-peer (WebRTC). Zkus aktuální Chrome, Safari nebo Firefox.',
 'fail.nomatch':'Rychlá hra teď není k dispozici. Vyměňte si kódy ručně - funguje to bez serveru.',
 'fail.noroom':'Tahle místnost už neexistuje. Místnost funguje jen jednou a vyprší po 10 minutách - požádej kamaráda o nový odkaz.',
@@ -1480,6 +1491,7 @@ fil:{
 'fail.natRelay':' Hindi rin kayo naikonekta ng relay server.',
 'fail.noreply':'Konektado, pero hindi sumagot ang laro ng kalaban. Sabihan ang kalaban mo na i-reload ang page, tapos subukan ulit.',
 'fail.closed':'Umalis ang kalaban mo bago nagsimula ang laro.',
+'fail.variant':'Pumili ang kalaban mo ng mga patakarang wala pa sa bersyong ito ng laro. I-reload ang page para mag-update, saka subukan ulit.',
 'fail.nortc':'Hindi kaya ng browser na ito ang peer-to-peer na koneksyon (WebRTC). Subukan ang updated na Chrome, Safari o Firefox.',
 'fail.nomatch':'Hindi available ngayon ang quick match. Magpalitan na lang ng code - gumagana ito kahit walang server.',
 'fail.noroom':'Wala na ang room na iyan. Isang beses lang magagamit ang room at nag-e-expire ito pagkalipas ng 10 minuto - humingi ng bagong link sa kaibigan mo.',
@@ -1599,55 +1611,101 @@ function applyI18n(root){
 }
 /*END I18N*/
 /*ENGINE*/
-// Board: 64 cells. 1 red man, 2 red king (bottom, moves first), -1 white man, -2 white king.
-const isDarkSq=i=>(((i>>3)+(i&7))&1)===1;
-function initBoard(){const b=new Array(64).fill(0);for(let i=0;i<64;i++){if(!isDarkSq(i))continue;const r=i>>3;if(r<3)b[i]=-1;else if(r>4)b[i]=1;}return b;}
-function dirs(p){if(Math.abs(p)===2)return[[-1,-1],[-1,1],[1,-1],[1,1]];return p>0?[[-1,-1],[-1,1]]:[[1,-1],[1,1]];}
-function jumps(b,cur,p,path,capd,out){
+// Board: size*size cells, row by row from the top. 1 red man, 2 red king (bottom side),
+// -1 white man, -2 white king. Pieces stand on the dark squares; the bottom-left square is dark.
+// Variant fields:
+//   size        board width (8 or 10)
+//   rows        rows of men per side at the start
+//   flyingKings kings move and capture along a whole diagonal
+//   menBack     men may also capture backwards (they always move forwards)
+//   maxCapture  a capture must take the most pieces possible
+//   crown       a man reaching the far row during a capture: 'stop' ends the move there,
+//               'continue' crowns it at once and it keeps capturing as a king,
+//               'pass' keeps capturing as a man and is crowned only if it ends there
+//   first       side that moves first (1 = red, the bottom side; -1 = white)
+const VARIANTS=Object.freeze({
+  english:Object.freeze({id:'english',size:8,rows:3,flyingKings:false,menBack:false,maxCapture:false,crown:'stop',first:1}),
+});
+const ENGLISH=VARIANTS.english;
+// Known variant by id, or null. Missing id means English (older peers and results).
+const variantOf=id=>id===undefined||id===null||id===''?ENGLISH:typeof id==='string'&&Object.prototype.hasOwnProperty.call(VARIANTS,id)?VARIANTS[id]:null;
+const isDarkSq=(i,n=8)=>((Math.floor(i/n)+i%n)&1)===1;
+function initBoard(v=ENGLISH){const n=v.size,b=new Array(n*n).fill(0);for(let i=0;i<n*n;i++){if(!isDarkSq(i,n))continue;const r=Math.floor(i/n);if(r<v.rows)b[i]=-1;else if(r>=n-v.rows)b[i]=1;}return b;}
+const ALL=[[-1,-1],[-1,1],[1,-1],[1,1]];
+function dirs(p){if(Math.abs(p)===2)return ALL;return p>0?[[-1,-1],[-1,1]]:[[1,-1],[1,1]];}
+const capDirs=(p,v)=>v.menBack?ALL:dirs(p);
+const lastRow=(p,n)=>p>0?0:n-1;
+function jumps(b,cur,p,path,capd,out,v){
+  const n=v.size,king=Math.abs(p)===2,fly=king&&v.flyingKings,on=(r,c)=>r>=0&&r<n&&c>=0&&c<n;
   let any=false;
-  for(const[dr,dc]of dirs(p)){
-    const r=(cur>>3)+dr,c=(cur&7)+dc,r2=r+dr,c2=c+dc;
-    if(r2<0||r2>7||c2<0||c2>7)continue;
-    const m=r*8+c,l=r2*8+c2;
-    if(!b[m]||Math.sign(b[m])===Math.sign(p)||capd.includes(m)||b[l])continue;
+  for(const[dr,dc]of capDirs(p,v)){
+    let r=Math.floor(cur/n)+dr,c=cur%n+dc;
+    if(fly)while(on(r,c)&&!b[r*n+c]){r+=dr;c+=dc;}
+    if(!on(r,c))continue;
+    const m=r*n+c;
+    // Captured pieces stay on the board until the move ends and cannot be jumped twice.
+    if(!b[m]||Math.sign(b[m])===Math.sign(p)||capd.includes(m))continue;
+    const lands=[];
+    for(let r2=r+dr,c2=c+dc;on(r2,c2)&&!b[r2*n+c2];r2+=dr,c2+=dc){lands.push(r2*n+c2);if(!fly)break;}
+    if(!lands.length)continue;
     any=true;
-    const np=path.concat(l),nc=capd.concat(m);
-    const promo=Math.abs(p)===1&&(p>0?r2===0:r2===7);
-    if(promo)out.push({path:np,caps:nc});else jumps(b,l,p,np,nc,out);
+    const nc=capd.concat(m),subs=[];
+    for(const l of lands){
+      const np=path.concat(l),sub=[];
+      const promo=!king&&Math.floor(l/n)===lastRow(p,n);
+      if(promo&&v.crown==='stop')sub.push({path:np,caps:nc});
+      else jumps(b,l,promo&&v.crown==='continue'?p*2:p,np,nc,sub,v);
+      subs.push(sub);
+    }
+    // A flying king must land where it can capture again, if any landing square allows it.
+    const more=x=>x.caps.length>nc.length,cont=subs.some(s=>s.some(more));
+    for(const s of subs)for(const x of s)if(!cont||more(x))out.push(x);
   }
   if(!any&&path.length>1)out.push({path,caps:capd});
 }
-function genMoves(b,side){
-  const caps=[],simple=[];
-  for(let i=0;i<64;i++){
+function genMoves(b,side,v=ENGLISH){
+  const n=v.size,simple=[];let caps=[];
+  for(let i=0;i<n*n;i++){
     const p=b[i];if(!p||Math.sign(p)!==side)continue;
-    const b2=b.slice();b2[i]=0;jumps(b2,i,p,[i],[],caps);
+    const b2=b.slice();b2[i]=0;jumps(b2,i,p,[i],[],caps,v);
     if(caps.length)continue;
-    for(const[dr,dc]of dirs(p)){const r=(i>>3)+dr,c=(i&7)+dc;if(r<0||r>7||c<0||c>7)continue;const j=r*8+c;if(!b[j])simple.push({path:[i,j],caps:[]});}
+    const fly=Math.abs(p)===2&&v.flyingKings;
+    for(const[dr,dc]of dirs(p)){
+      for(let r=Math.floor(i/n)+dr,c=i%n+dc;r>=0&&r<n&&c>=0&&c<n&&!b[r*n+c];r+=dr,c+=dc){simple.push({path:[i,r*n+c],caps:[]});if(!fly)break;}
+    }
   }
+  if(caps.length&&v.maxCapture){const mx=Math.max(...caps.map(m=>m.caps.length));caps=caps.filter(m=>m.caps.length===mx);}
   return caps.length?caps:simple;
 }
-function applyMove(b,m){
-  const nb=b.slice(),from=m.path[0],to=m.path[m.path.length-1];let p=nb[from];
+function applyMove(b,m,v=ENGLISH){
+  const n=v.size,nb=b.slice(),from=m.path[0],to=m.path[m.path.length-1];let p=nb[from];
   nb[from]=0;for(const c of m.caps)nb[c]=0;
-  if(Math.abs(p)===1&&(p>0?(to>>3)===0:(to>>3)===7))p*=2;
+  if(Math.abs(p)===1){
+    const row=lastRow(p,n),at=s=>Math.floor(s/n)===row;
+    if(v.crown==='continue'?m.path.slice(1).some(at):at(to))p*=2;
+  }
   nb[to]=p;return nb;
 }
-function evalB(b){let s=0;for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const r=i>>3,c=i&7;let v=Math.abs(p)===2?175:100+(p>0?7-r:r)*4;if(c>1&&c<6&&r>1&&r<6)v+=4;s+=Math.sign(p)*v;}return s;}
-function negamax(b,side,d,a,be){
-  const ms=genMoves(b,side);if(!ms.length)return -100000-d;
-  if(d<=0)return side*evalB(b);
+function evalB(b,v=ENGLISH){
+  const n=v.size,kv=v.flyingKings?300:175;let s=0;
+  for(let i=0;i<n*n;i++){const p=b[i];if(!p)continue;const r=Math.floor(i/n),c=i%n;let x=Math.abs(p)===2?kv:100+(p>0?n-1-r:r)*4;if(c>1&&c<n-2&&r>1&&r<n-2)x+=4;s+=Math.sign(p)*x;}
+  return s;
+}
+function negamax(b,side,d,a,be,v){
+  const ms=genMoves(b,side,v);if(!ms.length)return -100000-d;
+  if(d<=0)return side*evalB(b,v);
   let best=-Infinity;
-  for(const m of ms){const v=-negamax(applyMove(b,m),-side,d-1,-be,-a);if(v>best)best=v;if(v>a)a=v;if(a>=be)break;}
+  for(const m of ms){const x=-negamax(applyMove(b,m,v),-side,d-1,-be,-a,v);if(x>best)best=x;if(x>a)a=x;if(a>=be)break;}
   return best;
 }
-function aiPick(b,side,depth){
-  const ms=genMoves(b,side).sort(()=>Math.random()-.5);let best=ms[0],bv=-Infinity;
-  for(const m of ms){const v=-negamax(applyMove(b,m),-side,depth-1,-Infinity,-bv);if(v>bv){bv=v;best=m;}}
+function aiPick(b,side,depth,v=ENGLISH){
+  const ms=genMoves(b,side,v).sort(()=>Math.random()-.5);let best=ms[0],bv=-Infinity;
+  for(const m of ms){const x=-negamax(applyMove(b,m,v),-side,depth-1,-Infinity,-bv,v);if(x>bv){bv=x;best=m;}}
   return best;
 }
-const sqNum=i=>{let n=0;for(let k=0;k<=i;k++)if(isDarkSq(k))n++;return n;};
-const notation=m=>m.path.map(sqNum).join(m.caps.length?'x':'-');
+// Squares are numbered 1, 2, 3... over the dark squares, row by row from the top.
+const sqNum=(i,n=8)=>{let k=0;for(let j=0;j<=i;j++)if(isDarkSq(j,n))k++;return k;};
+const notation=(m,v=ENGLISH)=>m.path.map(i=>sqNum(i,v.size)).join(m.caps.length?'x':'-');
 /*END*/
 
 /*ROUTER*/
@@ -1707,7 +1765,7 @@ function lobbySteps(L){
     i<at||(L.phase==='connected'&&L.opp&&i===at)?'done':i>at?'todo':L.phase==='failed'?'fail':'now'}));
 }
 // Failure texts are I18N keys (fail.*); expired depends on the role.
-const FAIL_TEXT={expired:{host:'expiredHost',guest:'expiredGuest'},nat:'nat',noreply:'noreply',closed:'closed',nortc:'nortc',
+const FAIL_TEXT={expired:{host:'expiredHost',guest:'expiredGuest'},nat:'nat',noreply:'noreply',closed:'closed',variant:'variant',nortc:'nortc',
   nomatch:'nomatch',noroom:'noroom',roomexp:'roomexp',nobody:'nobody',gone:'gone',norejoin:'norejoin'};
 function lobbyView(L){
   const host=L.role==='host',v={steps:lobbySteps(L),msg:'',bad:false,retry:false,cancel:L.phase!=='idle',start:false,slow:false};
@@ -1855,19 +1913,20 @@ function commonPrefix(a,b){let k=0;while(k<a.length&&k<b.length&&samePath(a[k],b
 // If one list extends the other, the longer one wins: a move that was sent but never
 // arrived was still played by its mover. Lists that disagree keep only the shared start.
 function agreeMoves(a,b){const k=commonPrefix(a,b);return k===a.length?b.slice():k===b.length?a.slice():a.slice(0,k);}
-// Replays a move list from the opening with the engine (eng = {initBoard,genMoves,applyMove,notation}).
+// Replays a move list from the opening with the engine (eng = {initBoard,genMoves,applyMove,notation}),
+// under variant v (omitted = English checkers).
 // Returns the game state, or null when a move is illegal or comes after the game ended.
-function replayMoves(paths,eng){
-  const g={board:eng.initBoard(),turn:1,quiet:0,log:[],last:null,over:null};
+function replayMoves(paths,eng,v){
+  const g={variant:v?v.id:'english',board:eng.initBoard(v),turn:v?v.first:1,quiet:0,log:[],last:null,over:null};
   for(const path of paths){
     if(g.over)return null;
-    const m=eng.genMoves(g.board,g.turn).find(x=>samePath(x.path,path));
+    const m=eng.genMoves(g.board,g.turn,v).find(x=>samePath(x.path,path));
     if(!m)return null;
     const pc=g.board[m.path[0]];
-    g.board=eng.applyMove(g.board,m);
+    g.board=eng.applyMove(g.board,m,v);
     g.quiet=(m.caps.length||Math.abs(pc)===1)?0:g.quiet+1;
-    g.log.push(eng.notation(m));g.last=m.path.slice();g.turn=-g.turn;
-    if(!eng.genMoves(g.board,g.turn).length)g.over={winner:-g.turn,reason:t('reason.noMoves')};
+    g.log.push(eng.notation(m,v));g.last=m.path.slice();g.turn=-g.turn;
+    if(!eng.genMoves(g.board,g.turn,v).length)g.over={winner:-g.turn,reason:t('reason.noMoves')};
     else if(g.quiet>=80)g.over={winner:0,reason:t('reason.quiet')};
   }
   return g;
@@ -1877,19 +1936,29 @@ function resumable(r,now){
   return !!(r&&r.v===1&&typeof r.gid==='string'&&r.gid&&(r.side===1||r.side===-1)&&Array.isArray(r.moves)&&
     !r.over&&now-(+r.t||0)<RESUME_TTL);
 }
+// Rule variant of a saved game, checked against the peer's message: both must name the
+// same variant (missing = English). Returns the variant, undefined for English when the
+// engine has no variant table, or null when they differ or the variant is unknown.
+function resumeVariant(r,m,eng){
+  const id=x=>x&&x.variant||'english';
+  if(id(r)!==id(m))return null;
+  return eng.variantOf?eng.variantOf(id(r)):id(r)==='english'?undefined:null;
+}
 // Guest side: the agreed move list for a host's resume request, or null to refuse
-// (different game, same colour on both sides, or a list that does not replay).
+// (different game or variant, same colour on both sides, or a list that does not replay).
 function resumeAnswer(r,m,eng,now){
   if(!r||r.v!==1||typeof r.gid!=='string'||now-(+r.t||0)>=RESUME_TTL)return null;
   if(!m||m.gid!==r.gid||m.side!==-r.side||!Array.isArray(m.moves)||m.moves.length>1000)return null;
+  const v=resumeVariant(r,m,eng);if(v===null)return null;
   const agreed=agreeMoves(m.moves,r.moves);
-  return replayMoves(agreed,eng)?agreed:null;
+  return replayMoves(agreed,eng,v)?agreed:null;
 }
 // Host side: accept the guest's agreed list only if it is consistent with ours.
 function resumeAccept(r,m,eng){
   if(!r||!m||m.gid!==r.gid||!Array.isArray(m.moves))return false;
+  const v=resumeVariant(r,m,eng);if(v===null)return false;
   const agreed=agreeMoves(m.moves,r.moves);
-  return agreed.length===m.moves.length&&commonPrefix(agreed,m.moves)===agreed.length&&!!replayMoves(m.moves,eng);
+  return agreed.length===m.moves.length&&commonPrefix(agreed,m.moves)===agreed.length&&!!replayMoves(m.moves,eng,v);
 }
 const resumeLabel=r=>tn('resume',r.moves.length,{opp:r.opp||t('p.opp'),side:sideName(r.side)});
 /*END RESUME*/
@@ -2021,14 +2090,18 @@ let peer=null; // {pc,dc,host,mySide,opp:{name,color},live}
 let MS=null,qT=null,sigDone=false; // matchmaking socket, quick-match notice timer, offer/answer swapped
 let L={role:null,phase:'idle',reason:'',failedAt:0,relay:false,opp:false,resume:false},lobT=null; // online lobby state
 // Saved online game for reconnecting (RESUME block): {v,gid,side,host,opp,moves:[path],t,over}
-const RESUME_KEY='checkers.resume.v1',ENG={initBoard,genMoves,applyMove,notation};
+const RESUME_KEY='checkers.resume.v1',ENG={initBoard,genMoves,applyMove,notation,variantOf};
 let RS=(()=>{try{return JSON.parse(localStorage.getItem(RESUME_KEY)||'null');}catch(e){return null;}})(),reconnecting=false;
 function saveResume(){if(!RS)return;RS.t=Date.now();try{localStorage.setItem(RESUME_KEY,JSON.stringify(RS));}catch(e){}}
 function clearResume(){RS=null;try{localStorage.removeItem(RESUME_KEY);}catch(e){}}
 // The side this device plays online: from the live peer, else from the saved game while reconnecting.
 const onlineSide=()=>peer&&peer.mySide||(started&&mode==='online'&&RS?RS.side:0);
 const dropped=()=>mode==='online'&&started&&!!G&&!G.over&&!(peer&&peer.live);
-const freshGame=()=>({board:initBoard(),turn:1,quiet:0,log:[],last:null,over:null});
+// Rule variant for new local and computer games (English until setup offers others).
+let VAR=ENGLISH;
+const freshGame=(v=VAR)=>({variant:v.id,board:initBoard(v),turn:v.first,quiet:0,log:[],last:null,over:null});
+// Rule variant of the running game.
+const GV=()=>G&&variantOf(G.variant)||ENGLISH;
 function newGame(){if(mode!=='online')track('game_'+mode);G=freshGame();undoStack=[];sel=null;aiBusy=false;anim=null;closeOver();render();maybeAI();}
 // Country per side for the player bars: me in computer and online games, the opponent online.
 function flags(){
@@ -2057,13 +2130,14 @@ function doMove(m,fromNet){
   if(G.over)return;
   if(mode!=='online')undoStack.push(JSON.stringify(G));
   const p=G.board[m.path[0]];
-  G.board=applyMove(G.board,m);
+  const v=GV();
+  G.board=applyMove(G.board,m,v);
   G.quiet=(m.caps.length||Math.abs(p)===1)?0:G.quiet+1;
-  G.log.push(notation(m));G.last=m.path;G.turn=-G.turn;sel=null;
+  G.log.push(notation(m,v));G.last=m.path;G.turn=-G.turn;sel=null;
   anim={g:G,path:m.path.slice(),t:performance.now()};
   if(mode==='online'&&!fromNet&&peer&&peer.live)send({t:'move',path:m.path});
   if(mode==='online'&&RS&&peer&&RS.gid===peer.gid){RS.moves.push(m.path.slice());saveResume();}
-  if(!genMoves(G.board,G.turn).length)finish(-G.turn,t('reason.noMoves'));
+  if(!genMoves(G.board,G.turn,v).length)finish(-G.turn,t('reason.noMoves'));
   else if(G.quiet>=80)finish(0,t('reason.quiet'));
   render();maybeAI();
 }
@@ -2100,26 +2174,26 @@ function maybeAI(){
   aiBusy=true;render();
   const g0=G; // the game may be left or restarted while the computer thinks
   const wait=anim&&anim.g===G&&!reducedMotion()?Math.max(250,slideMs(anim.path.length-1)+80):250;
-  setTimeout(()=>{if(G!==g0||mode!=='ai')return;const m=aiPick(G.board,G.turn,aiCfg.lvl);aiBusy=false;if(m)doMove(m);},wait);
+  setTimeout(()=>{if(G!==g0||mode!=='ai')return;const m=aiPick(G.board,G.turn,aiCfg.lvl,GV());aiBusy=false;if(m)doMove(m);},wait);
 }
 
 // ---------- rendering ----------
 const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-1.6-10-4.6 4.4L12 5l-2.8 7.4L4.6 8z"/></svg>';
 function render(){
-  const flip=viewSide()===-1;
-  const ms=G.over?[]:genMoves(G.board,G.turn);
+  const flip=viewSide()===-1,v=GV(),n=v.size,N=n*n;
+  const ms=G.over?[]:genMoves(G.board,G.turn,v);
   const ctl=canControl(G.turn);
   const mustCap=ms.length&&ms[0].caps.length;
   const cand=sel?ms.filter(m=>sel.every((s,k)=>m.path[k]===s)):[];
   const tg=new Set(cand.map(m=>m.path[sel.length]).filter(x=>x!==undefined));
   let h='';
-  for(let d=0;d<64;d++){
-    const i=flip?63-d:d,p=G.board[i],dark=isDarkSq(i);
+  for(let d=0;d<N;d++){
+    const i=flip?N-1-d:d,p=G.board[i],dark=isDarkSq(i,n);
     let cls='sq'+(dark?' d':'');
     if(G.last&&G.last.includes(i))cls+=' last';
     if(sel&&sel.includes(i)&&sel.length>1)cls+=' path';
     if(ctl&&tg.has(i))cls+=' tgt';
-    h+=`<div class="${cls}" data-i="${i}">${dark?`<span class="num">${sqNum(i)}</span>`:''}`;
+    h+=`<div class="${cls}" data-i="${i}">${dark?`<span class="num">${sqNum(i,n)}</span>`:''}`;
     const show=sel&&sel.length>1?(i===sel[sel.length-1]?G.board[sel[0]]:(i===sel[0]?0:p)):p;
     if(show){
       const movable=ctl&&Math.sign(show)===G.turn&&ms.some(m=>m.path[0]===i);
@@ -2127,7 +2201,7 @@ function render(){
     }
     h+='</div>';
   }
-  $('board').innerHTML=h;
+  $('board').style.setProperty('--n',n);$('board').innerHTML=h;
   playSlide();
   const P=players(),F=flags(),bs=barSides(viewSide());
   const cnt=s=>G.board.filter(x=>Math.sign(x)===s).length;
@@ -2171,7 +2245,7 @@ function playSlide(){
 }
 $('board').addEventListener('click',e=>{
   const sq=e.target.closest('.sq');if(!sq||!canControl(G.turn))return;
-  const i=+sq.dataset.i,ms=genMoves(G.board,G.turn);
+  const i=+sq.dataset.i,ms=genMoves(G.board,G.turn,GV());
   if(sel){
     const cand=ms.filter(m=>sel.every((s,k)=>m.path[k]===s)&&m.path[sel.length]===i);
     if(cand.length){
@@ -2430,7 +2504,7 @@ function signingPending(){return !!(peer&&peer.rsm&&Object.values(peer.rsm).some
 function beginSigning(){
   if(!SV.on||!SV.cert||!peer||!peer.live||!peer.gid){if(SV.on&&peer&&peer.live&&!SV.cert)setRes(t('sig.setName'));return;}
   const rs=rsFor(peer.gid);
-  Object.assign(rs,{ready:true,mySide:peer.mySide,winner:G.over.winner,plies:G.log.length,log:G.log.join(' '),myCert:SV.cert});
+  Object.assign(rs,{ready:true,mySide:peer.mySide,variant:GV().id,winner:G.over.winner,plies:G.log.length,log:G.log.join(' '),myCert:SV.cert});
   setRes(t('sig.signing'));
   send({t:'seat',gid:rs.gid,cert:SV.cert});
   stepSign(rs);
@@ -2444,6 +2518,8 @@ async function stepSign(rs){
     const red=rs.mySide===1?rs.myCert:rs.oppCert,white=rs.mySide===1?rs.oppCert:rs.myCert;
     rs.R={v:1,gid:rs.gid,red:{id:red.body.id,seq:red.body.seq},white:{id:white.body.id,seq:white.body.seq},
       winner:rs.winner===0?'draw':rs.winner===1?'red':'white',plies:rs.plies,moves:await sha(rs.log)};
+    // The rule variant is signed too; English results leave it out (same object as older pages).
+    if(rs.variant&&rs.variant!=='english')rs.R.variant=rs.variant;
     rs.mySig=await signObj((await deviceKey()).priv,rs.R);
     send({t:'rsig',gid:rs.gid,sig:rs.mySig});
     rs.making=false;
@@ -2573,13 +2649,18 @@ function onDrop(p){
   if(started&&!G.over)banner(t(resumable(RS,Date.now())?'b.lostTap':'g.oppGone'));
   render();
 }
-function startOnline(mySide,gid){
+// Host: pick the game id and start with the given rule variant; the guest gets the same in 'start'.
+function hostStart(mySide,v){
+  const gid=b64u(crypto.getRandomValues(new Uint8Array(12)));
+  send({t:'start',side:-mySide,gid,variant:v.id});startOnline(mySide,gid,v);
+}
+function startOnline(mySide,gid,v=ENGLISH){
   peer.mySide=mySide;peer.gid=gid;setRes('');closeOver();anim=null;peer.endSent=peer.endAcked=false;peer.endState=null;
   mode='online';started=true;undoStack=[];if(peer.host)track('game_online');
   if(L.phase!=='idle'){clearTimeout(lobT);L.phase='idle';L.role=null;L.resume=false;L.via=null;L.owner=false;}closeMatch();
   // via: the game was paired by the server, so a reconnect goes through the server as well.
-  RS={v:1,gid,side:mySide,host:!!peer.host,opp:peer.opp?peer.opp.name:'',moves:[],t:Date.now(),via:peer.via||null};saveResume();
-  G=freshGame();sel=null;render();banner(t('b.youPlay',{side:sideName(mySide)}));
+  RS={v:1,gid,side:mySide,host:!!peer.host,opp:peer.opp?peer.opp.name:'',moves:[],t:Date.now(),via:peer.via||null,variant:v.id};saveResume();
+  G=freshGame(v);sel=null;render();banner(t('b.youPlay',{side:sideName(mySide)}));
   if(screen!=='game')go('game');
 }
 // Start the new code exchange for the saved game: the original host hosts again.
@@ -2597,8 +2678,8 @@ function resumeGame(moves){
   // Moves both sides already had are replayed silently; moves this device missed are
   // played as if just received, so a game that ended on a lost move finishes here too.
   const k=commonPrefix(R.moves,moves);
-  G=replayMoves(moves.slice(0,k),ENG);R.moves=moves.slice(0,k);R.over=!!G.over;saveResume();
-  for(const path of moves.slice(k)){const mv=genMoves(G.board,G.turn).find(x=>samePath(x.path,path));if(mv)doMove(mv,true);}
+  G=replayMoves(moves.slice(0,k),ENG,variantOf(R.variant)||ENGLISH);R.moves=moves.slice(0,k);R.over=!!G.over;saveResume();
+  for(const path of moves.slice(k)){const mv=genMoves(G.board,G.turn,GV()).find(x=>samePath(x.path,path));if(mv)doMove(mv,true);}
   render();banner(t('b.reconnected',{side:sideName(R.side)}));
   if(screen!=='game')go('game');
 }
@@ -2608,14 +2689,14 @@ function onMsg(m){
     onOppCert(m.cert);
     if(inLobby()&&L.phase==='connected')lobby('connected',{opp:true});
     // Quick match and rooms start at once, with the colours the server assigned.
-    if(peer.host&&L.via&&!L.resume&&L.phase==='connected'&&L.opp){const gid=b64u(crypto.getRandomValues(new Uint8Array(12)));send({t:'start',side:-L.side,gid});startOnline(L.side,gid);return;}
-    if(peer.host&&L.resume&&L.phase==='connected'&&resumable(RS,Date.now()))send({t:'resume',gid:RS.gid,side:RS.side,moves:RS.moves});
+    if(peer.host&&L.via&&!L.resume&&L.phase==='connected'&&L.opp){hostStart(L.side,VAR);return;}
+    if(peer.host&&L.resume&&L.phase==='connected'&&resumable(RS,Date.now()))send({t:'resume',gid:RS.gid,side:RS.side,moves:RS.moves,variant:RS.variant||'english'});
     render();
   }else if(m.t==='resume'){
     if(peer.host||!inLobby())return;
     const agreed=resumeAnswer(RS,m,ENG,Date.now());
     if(!agreed){send({t:'resumeNo',gid:String(m.gid||'').slice(0,64)});return;}
-    send({t:'resumed',gid:RS.gid,moves:agreed});resumeGame(agreed);
+    send({t:'resumed',gid:RS.gid,moves:agreed,variant:RS.variant||'english'});resumeGame(agreed);
   }else if(m.t==='resumed'){
     if(!peer.host||!L.resume||L.phase!=='connected')return;
     if(resumeAccept(RS,m,ENG))resumeGame(m.moves);else onMsg({t:'resumeNo'});
@@ -2623,19 +2704,25 @@ function onMsg(m){
     if(!peer.host||!L.resume||L.phase!=='connected')return;
     lobby('connected',{opp:true,resume:false});
     setConn(t('lob.noSaved'));
-  }else if(m.t==='start'){if(!peer.host)startOnline(m.side===1?1:-1,typeof m.gid==='string'?m.gid.slice(0,64):'');}
+  }else if(m.t==='start'){
+    if(peer.host)return;
+    // The host picks the rules; an unknown variant (this page is older) cannot be played.
+    const v=variantOf(m.variant);
+    if(!v){lobbyFail('variant','Host asked for unknown variant '+JSON.stringify(String(m.variant).slice(0,24)));return;}
+    startOnline(m.side===1?1:-1,typeof m.gid==='string'?m.gid.slice(0,64):'',v);
+  }
   else if(m.t==='seat'&&typeof m.gid==='string'){const rs=rsFor(m.gid);rs.oppCert=m.cert;onOppCert(m.cert);stepSign(rs);}
   else if(m.t==='rsig'&&typeof m.gid==='string'){const rs=rsFor(m.gid);rs.oppSig=String(m.sig||'');stepSign(rs);}
   else if(m.t==='cert'){onOppCert(m.cert);}
   else if(m.t==='move'){
     if(!started||G.over||G.turn===peer.mySide||!Array.isArray(m.path))return;
-    const mv=genMoves(G.board,G.turn).find(x=>x.path.length===m.path.length&&x.path.every((s,k)=>s===m.path[k]));
+    const mv=genMoves(G.board,G.turn,GV()).find(x=>x.path.length===m.path.length&&x.path.every((s,k)=>s===m.path[k]));
     if(mv)doMove(mv,true);
   }else if(m.t==='resign'){
     send({t:'ended',gid:typeof m.gid==='string'?m.gid.slice(0,64):''}); // ack, so the resigner may close
     if(started&&!G.over){finish(peer.mySide,resignReason(-peer.mySide,!!m.left));render();}
   }
-  else if(m.t==='rematch'){if(peer.host&&started){if(signingPending())return setTimeout(()=>onMsg(m),500);const s=-peer.mySide,gid=b64u(crypto.getRandomValues(new Uint8Array(12)));startOnline(s,gid);send({t:'start',side:-s,gid});}}
+  else if(m.t==='rematch'){if(peer.host&&started){if(signingPending())return setTimeout(()=>onMsg(m),500);hostStart(-peer.mySide,GV());}}
 }
 // Resign this online game: tell the opponent (they acknowledge with "ended") and finish here.
 const PEER_ENV={now:()=>Date.now(),later:(f,ms)=>setTimeout(f,ms),changed:()=>{if($('overDlg').open)renderOver();}};
@@ -2693,8 +2780,7 @@ $('resDrop').onclick=()=>{clearResume();if(dropped()){started=false;G=freshGame(
 $('lobRetry').onclick=()=>{if(L.via==='rejoin'){reconnect();return;}if(L.via){openMatch(L.via==='match'?'queue':'room');return;}if(L.role==='host')startHost(!!L.resume);else startJoin(undefined,!!L.resume);};
 $('lobStart').onclick=()=>{
   if(!peer||!peer.live||!peer.host||!L.opp)return;
-  const gid=b64u(crypto.getRandomValues(new Uint8Array(12)));
-  send({t:'start',side:-1,gid});startOnline(1,gid);
+  hostStart(1,VAR);
 };
 // ---------- quick match and room codes (matchmaking server, shared/match.js) ----------
 // The socket only pairs the two players and carries the offer and answer (the same

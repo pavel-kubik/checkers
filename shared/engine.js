@@ -1,0 +1,105 @@
+// Checkers engine configured by a rule variant (board size, flying kings, men capturing
+// backwards, mandatory maximum capture, promotion during a capture, first move colour).
+// public/index.html carries an inline copy of everything between the ENGINE markers so
+// the game still runs from file:// - keep both byte-identical (test/engine.test.mjs checks it).
+// The Worker imports this module to validate variant ids (later also to replay games).
+
+/*ENGINE*/
+// Board: size*size cells, row by row from the top. 1 red man, 2 red king (bottom side),
+// -1 white man, -2 white king. Pieces stand on the dark squares; the bottom-left square is dark.
+// Variant fields:
+//   size        board width (8 or 10)
+//   rows        rows of men per side at the start
+//   flyingKings kings move and capture along a whole diagonal
+//   menBack     men may also capture backwards (they always move forwards)
+//   maxCapture  a capture must take the most pieces possible
+//   crown       a man reaching the far row during a capture: 'stop' ends the move there,
+//               'continue' crowns it at once and it keeps capturing as a king,
+//               'pass' keeps capturing as a man and is crowned only if it ends there
+//   first       side that moves first (1 = red, the bottom side; -1 = white)
+const VARIANTS=Object.freeze({
+  english:Object.freeze({id:'english',size:8,rows:3,flyingKings:false,menBack:false,maxCapture:false,crown:'stop',first:1}),
+});
+const ENGLISH=VARIANTS.english;
+// Known variant by id, or null. Missing id means English (older peers and results).
+const variantOf=id=>id===undefined||id===null||id===''?ENGLISH:typeof id==='string'&&Object.prototype.hasOwnProperty.call(VARIANTS,id)?VARIANTS[id]:null;
+const isDarkSq=(i,n=8)=>((Math.floor(i/n)+i%n)&1)===1;
+function initBoard(v=ENGLISH){const n=v.size,b=new Array(n*n).fill(0);for(let i=0;i<n*n;i++){if(!isDarkSq(i,n))continue;const r=Math.floor(i/n);if(r<v.rows)b[i]=-1;else if(r>=n-v.rows)b[i]=1;}return b;}
+const ALL=[[-1,-1],[-1,1],[1,-1],[1,1]];
+function dirs(p){if(Math.abs(p)===2)return ALL;return p>0?[[-1,-1],[-1,1]]:[[1,-1],[1,1]];}
+const capDirs=(p,v)=>v.menBack?ALL:dirs(p);
+const lastRow=(p,n)=>p>0?0:n-1;
+function jumps(b,cur,p,path,capd,out,v){
+  const n=v.size,king=Math.abs(p)===2,fly=king&&v.flyingKings,on=(r,c)=>r>=0&&r<n&&c>=0&&c<n;
+  let any=false;
+  for(const[dr,dc]of capDirs(p,v)){
+    let r=Math.floor(cur/n)+dr,c=cur%n+dc;
+    if(fly)while(on(r,c)&&!b[r*n+c]){r+=dr;c+=dc;}
+    if(!on(r,c))continue;
+    const m=r*n+c;
+    // Captured pieces stay on the board until the move ends and cannot be jumped twice.
+    if(!b[m]||Math.sign(b[m])===Math.sign(p)||capd.includes(m))continue;
+    const lands=[];
+    for(let r2=r+dr,c2=c+dc;on(r2,c2)&&!b[r2*n+c2];r2+=dr,c2+=dc){lands.push(r2*n+c2);if(!fly)break;}
+    if(!lands.length)continue;
+    any=true;
+    const nc=capd.concat(m),subs=[];
+    for(const l of lands){
+      const np=path.concat(l),sub=[];
+      const promo=!king&&Math.floor(l/n)===lastRow(p,n);
+      if(promo&&v.crown==='stop')sub.push({path:np,caps:nc});
+      else jumps(b,l,promo&&v.crown==='continue'?p*2:p,np,nc,sub,v);
+      subs.push(sub);
+    }
+    // A flying king must land where it can capture again, if any landing square allows it.
+    const more=x=>x.caps.length>nc.length,cont=subs.some(s=>s.some(more));
+    for(const s of subs)for(const x of s)if(!cont||more(x))out.push(x);
+  }
+  if(!any&&path.length>1)out.push({path,caps:capd});
+}
+function genMoves(b,side,v=ENGLISH){
+  const n=v.size,simple=[];let caps=[];
+  for(let i=0;i<n*n;i++){
+    const p=b[i];if(!p||Math.sign(p)!==side)continue;
+    const b2=b.slice();b2[i]=0;jumps(b2,i,p,[i],[],caps,v);
+    if(caps.length)continue;
+    const fly=Math.abs(p)===2&&v.flyingKings;
+    for(const[dr,dc]of dirs(p)){
+      for(let r=Math.floor(i/n)+dr,c=i%n+dc;r>=0&&r<n&&c>=0&&c<n&&!b[r*n+c];r+=dr,c+=dc){simple.push({path:[i,r*n+c],caps:[]});if(!fly)break;}
+    }
+  }
+  if(caps.length&&v.maxCapture){const mx=Math.max(...caps.map(m=>m.caps.length));caps=caps.filter(m=>m.caps.length===mx);}
+  return caps.length?caps:simple;
+}
+function applyMove(b,m,v=ENGLISH){
+  const n=v.size,nb=b.slice(),from=m.path[0],to=m.path[m.path.length-1];let p=nb[from];
+  nb[from]=0;for(const c of m.caps)nb[c]=0;
+  if(Math.abs(p)===1){
+    const row=lastRow(p,n),at=s=>Math.floor(s/n)===row;
+    if(v.crown==='continue'?m.path.slice(1).some(at):at(to))p*=2;
+  }
+  nb[to]=p;return nb;
+}
+function evalB(b,v=ENGLISH){
+  const n=v.size,kv=v.flyingKings?300:175;let s=0;
+  for(let i=0;i<n*n;i++){const p=b[i];if(!p)continue;const r=Math.floor(i/n),c=i%n;let x=Math.abs(p)===2?kv:100+(p>0?n-1-r:r)*4;if(c>1&&c<n-2&&r>1&&r<n-2)x+=4;s+=Math.sign(p)*x;}
+  return s;
+}
+function negamax(b,side,d,a,be,v){
+  const ms=genMoves(b,side,v);if(!ms.length)return -100000-d;
+  if(d<=0)return side*evalB(b,v);
+  let best=-Infinity;
+  for(const m of ms){const x=-negamax(applyMove(b,m,v),-side,d-1,-be,-a,v);if(x>best)best=x;if(x>a)a=x;if(a>=be)break;}
+  return best;
+}
+function aiPick(b,side,depth,v=ENGLISH){
+  const ms=genMoves(b,side,v).sort(()=>Math.random()-.5);let best=ms[0],bv=-Infinity;
+  for(const m of ms){const x=-negamax(applyMove(b,m,v),-side,depth-1,-Infinity,-bv,v);if(x>bv){bv=x;best=m;}}
+  return best;
+}
+// Squares are numbered 1, 2, 3... over the dark squares, row by row from the top.
+const sqNum=(i,n=8)=>{let k=0;for(let j=0;j<=i;j++)if(isDarkSq(j,n))k++;return k;};
+const notation=(m,v=ENGLISH)=>m.path.map(i=>sqNum(i,v.size)).join(m.caps.length?'x':'-');
+/*END*/
+
+export { VARIANTS, ENGLISH, variantOf, isDarkSq, initBoard, genMoves, applyMove, evalB, aiPick, sqNum, notation };
