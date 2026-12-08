@@ -334,12 +334,12 @@ details.code textarea{margin-bottom:10px}
 <script>
 {
 /*I18N*/
-// Localisation (T3.3; Portuguese T3.4, Russian and plurals T3.5, French T3.6): every UI string lives in STR, English first. t(key,{name}) fills
+// Localisation (T3.3; Portuguese T3.4, Russian and plurals T3.5, French T3.6, Turkish T3.7): every UI string lives in STR, English first. t(key,{name}) fills
 // {name} placeholders and falls back to English, then to the key. The language is picked
 // once from the saved choice, else the browser languages, else English; the profile
 // editor switches it. Static markup carries data-i18n (text), data-i18n-aria (aria-label)
 // and data-i18n-ph (placeholder) keys; applyI18n() fills them.
-const LANGS={en:'English',es:'Español',pt:'Português (Brasil)',ru:'Русский',fr:'Français'};
+const LANGS={en:'English',es:'Español',pt:'Português (Brasil)',ru:'Русский',fr:'Français',tr:'Türkçe'};
 const LANG_KEY='checkers.lang';
 const STR={
 en:{
@@ -831,6 +831,104 @@ fr:{
 'sig.setName':'Choisissez votre nom pour obtenir un profil vérifié','sig.signing':'Signature du résultat avec l\'adversaire...',
 'sig.noReply':'Résultat non signé - l\'adversaire n\'a pas répondu','sig.oppUnverified':'Le profil de l\'adversaire n\'est pas vérifié - résultat non signé',
 'sig.ok':'Résultat signé par le serveur - {s}','sig.fail':'Résultat non signé : {e}'
+},
+tr:{
+'a.back':'Geri','a.profile':'Profil','a.menu':'Oyun menüsü','a.steps':'Bağlantı adımları','a.board':'Dama tahtası',
+'a.invite':'Davet kodu','a.answer':'Yanıt kodu','a.cam':'Kamera önizlemesi','a.colour':'Renk {c}',
+'title.home':'Dama','title.ai':'Bilgisayara karşı','title.online':'Çevrim içi oyna',
+'mode.local':'2 oyuncu','mode.ai':'Bilgisayar','mode.online':'Çevrim içi',
+'home.choose':'Nasıl oynamak istediğinizi seçin','home.local':'Bu cihazda 2 oyuncu','home.localSub':'Her hamlede telefonu birbirinize verin',
+'home.ai':'Bilgisayara karşı oyna','home.aiSub':'Kolay, normal veya zor','home.online':'Çevrim içi oyna',
+'home.onlineSub':'Bir arkadaşla, eşler arası','home.onlineOff':'İnternet bağlantısı gerekir',
+'inst.install':'Uygulamayı yükle','inst.no':'Şimdi değil',
+'pwa.prompt':'Dama uygulamasını bu cihaza yükleyin: ana ekrandan açılır ve bilgisayara ya da aynı cihazdaki bir arkadaşa karşı çevrim dışı da çalışır.',
+'pwa.ios':'Dama uygulamasını yükleyin: Paylaş düğmesine, ardından Ana Ekrana Ekle\'ye dokunun. Uygulama tam ekran açılır ve çevrim dışı çalışır.',
+'ai.level':'Zorluk','lvl.2':'Kolay','lvl.4':'Normal','lvl.6':'Zor','ai.colour':'Renginiz','ai.redFirst':'Kırmızı - ilk hamleyi yapar',
+'side.r':'Kırmızı','side.w':'Beyaz','btn.start':'Oyunu başlat',
+'on.offline':'Çevrim dışısınız. Çevrim içi oyun için internet bağlantısı gerekir - bu cihazdaki ve bilgisayara karşı oyunlar yine de çalışır.',
+'on.quick':'Rastgele bir rakiple oyna','on.friend':'Bir arkadaşla oyna','on.manual':'Ya da kodları elle paylaşın (sunucu olmadan çalışır):',
+'on.host':'Oyun kur','on.join':'Oyuna katıl','on.roomCode':'Oda kodu','on.share':'Bağlantıyı paylaş','on.copy':'Bağlantıyı kopyala','on.copied':'Kopyalandı',
+'on.keepWait':'Beklemeye devam et','on.invite':'Arkadaş davet et','on.aiInstead':'Bilgisayara karşı oyna',
+'host.s1':'1. Rakibiniz bunu telefon kamerasıyla tarasın ya da ona bağlantıyı gönderin','host.copyCode':'Kodu kopyala',
+'host.show':'Davet kodunu göster','host.s2':'2. Rakibinizin ekranındaki yanıt QR kodunu tarayın ya da yanıt kodunu yapıştırın','host.scan':'Yanıtı tara',
+'host.ansPh':'Yanıt kodu...','host.connect':'Bağlan',
+'join.s1':'1. Ev sahibinin davet kodunu yapıştırın','join.ph':'Davet kodu...','join.create':'Yanıt oluştur',
+'join.s2':'2. Ev sahibi bu yanıt QR kodunu tarasın ya da yanıtı kopyalayıp geri gönderin, sonra bekleyin','join.show':'Yanıt kodunu göster','join.copy':'Yanıtı kopyala',
+'btn.retry':'Tekrar dene','btn.cancel':'İptal','btn.back':'Geri','btn.reconnect':'Yeniden bağlan','btn.discard':'Oyundan vazgeç',
+'st.invite':'Davet','st.waitAns':'Yanıt bekleniyor','st.connecting':'Bağlanıyor','st.connected':'Bağlandı','st.sendAns':'Yanıtı gönder',
+'st.find':'Rakip bul','st.waitOpp':'Rakip bekleniyor','st.share':'Bağlantıyı paylaş','st.waitFriend':'Arkadaş bekleniyor','st.joinRoom':'Odaya katıl',
+'fail.expiredHost':'Davetin süresi doldu: 10 dakika içinde yanıt gelmedi. Tekrar dene yeni bir davet oluşturur.',
+'fail.expiredGuest':'Ev sahibi 10 dakika içinde bağlanmadı. Tekrar deneyin ya da ev sahibinden yeni bir davet isteyin.',
+'fail.nat':'Cihazlarınız birbirine ulaşamadı. Bazı ağlar (mobil veri, iş yeri veya okul Wi-Fi ağları, bazı ev modemleri) doğrudan bağlantıları engeller. İki cihazı aynı Wi-Fi ağına bağlayıp tekrar deneyin ya da cihazlardan birini başka bir ağa geçirin.',
+'fail.natRelay':' Aktarma sunucusu da bağlantı kuramadı.',
+'fail.noreply':'Bağlandı, ancak diğer oyun yanıt vermedi. Rakibinizden sayfayı yenilemesini isteyip tekrar deneyin.',
+'fail.closed':'Rakibiniz oyun başlamadan ayrıldı.',
+'fail.nortc':'Bu tarayıcı eşler arası bağlantı (WebRTC) kuramıyor. Güncel bir Chrome, Safari veya Firefox deneyin.',
+'fail.nomatch':'Hızlı eşleşme şu anda kullanılamıyor. Bunun yerine kodları elle paylaşın - sunucu olmadan çalışır.',
+'fail.noroom':'Bu oda artık yok. Odalar bir kez kullanılır ve 10 dakika sonra sona erer - arkadaşınızdan yeni bir bağlantı isteyin.',
+'fail.roomexp':'Odanın süresi doldu: 10 dakika içinde kimse katılmadı. Tekrar dene yeni bir oda oluşturur.',
+'fail.nobody':'10 dakika içinde kimse katılmadı. Aramaya devam etmek için tekrar deneyin ya da bir arkadaşınızı davet edin.',
+'fail.gone':'Rakibiniz oyun başlamadan ayrıldı. Başka bir rakip bulmak için tekrar deneyin.',
+'fail.norejoin':'Rakibiniz 10 dakika içinde yeniden bağlanmadı. Beklemeye devam etmek için tekrar deneyin ya da oyundan vazgeçin.',
+'fail.other':'Bir şeyler ters gitti.',
+'lob.idle':'Sunucu yok: siz ve rakibiniz iki kod paylaşırsınız (mesaj, e-posta, ne olursa). Ev sahibi bir davet gönderir, misafir bir yanıtla karşılık verir.',
+'lob.idleMatch':'Hemen rastgele bir rakiple oynayın ya da bir arkadaşınıza kısa bir bağlantı gönderin. Eşleştikten sonra iki yol da eşler arası bağlanır.',
+'lob.rejoin':'Yeniden bağlanılıyor: rakibiniz bekleniyor. Onun da oyunu açıp Yeniden bağlan\'a dokunması gerekir.',
+'lob.slow':'Şu anda çevrim içi kimse yok. Beklemeye devam edin, bir arkadaşınızı davet edin ya da bilgisayara karşı oynayın.',
+'lob.looking':'Rakip aranıyor...','lob.roomMake':'Oda oluşturuluyor...','lob.roomJoin':'Arkadaşınızın odasına katılınıyor...',
+'lob.resHost':'Yeniden bağlanılıyor: yeni bir davet hazırlanıyor...',
+'lob.resGuest':'Yeniden bağlanılıyor: rakibinizden gelen yeni daveti yapıştırın ya da yeni davet bağlantısını açın.',
+'lob.prep':'Davetiniz hazırlanıyor...','lob.paste':'Ev sahibinin davet kodunu yapıştırın ya da davet bağlantısını açın.',
+'lob.roomWait':'Bu bağlantıyı arkadaşınıza gönderin ya da QR kodu gösterin. Arkadaşınız açar açmaz oyun başlar. Oda 10 dakika geçerlidir.',
+'lob.resPrefix':'Oyununuz yeniden bağlanıyor. ',
+'lob.waitHost':'Daveti rakibinize gönderin, sonra yanıtını aşağıda tarayın ya da yapıştırın. Davet 10 dakika geçerlidir.',
+'lob.waitGuest':'Bu yanıtı ev sahibine geri gönderin. Ev sahibi tarar ya da yapıştırır yapıştırmaz bağlanırsınız.',
+'lob.oppBack':'Rakibiniz geri döndü - bağlanılıyor...','lob.connecting':'Rakibinize bağlanılıyor...',
+'lob.restoring':'Bağlandı - oyununuz geri yükleniyor...','lob.exchanging':'Bağlandı - profiller paylaşılıyor...',
+'lob.starting':'Hazır - oyun başlıyor...','lob.readyHost':'Hazır. İstediğiniz zaman oyunu başlatın.',
+'lob.readyGuest':'Hazır. Ev sahibinin oyunu başlatması bekleniyor.',
+'lob.noSaved':'Rakibinizde bu oyun artık kayıtlı değil. Yeni bir oyun başlatın.',
+'opp.verified':'✓ Doğrulanmış kayıt: {s}','opp.unverified':'Doğrulanmamış profil - sonuç imzalanmayacak','opp.local':'Yerel profil (bu sayfada sunucu yok)',
+'code.badAnswer':'Bu geçerli bir yanıt kodu değil - rakibinizden kodu tekrar kopyalamasını isteyin.',
+'code.badInvite':'Bu geçerli bir davet kodu değil - ev sahibinden kodu tekrar kopyalamasını isteyin.',
+'code.gathering':'Ağ bilgileri toplanıyor...','inv.prep':'Davet hazırlanıyor...',
+'inv.long':'Davet QR kodu için çok uzun - Bağlantıyı paylaş veya Bağlantıyı kopyala düğmesini kullanın','ans.long':'Yanıt QR kodu için çok uzun - Yanıtı kopyala düğmesini kullanın',
+'qr.room':'Oda QR kodu - katılmak için telefon kamerasıyla tarayın','qr.invite':'Davet QR kodu - katılmak için telefon kamerasıyla tarayın',
+'qr.answer':'Yanıt QR kodu - ev sahibi bunu Yanıtı tara ile tarar','share.text':'Benimle dama oyna - katılmak için bağlantıyı aç',
+'scan.ttl':'Yanıtı tara','scan.starting':'Kamera açılıyor...',
+'scan.blocked':'Kamera erişimi engellendi. Bu sayfa için kameraya izin verin ya da yanıt kodunu yapıştırın.',
+'scan.noCam':'Kullanılabilir kamera yok. Yanıt kodunu yapıştırın.',
+'scan.point':'Kamerayı rakibinizin ekranındaki yanıt QR koduna tutun.',
+'scan.own':'Bu sizin davetiniz. Rakibinizin ekranındaki yanıt QR kodunu tarayın.',
+'scan.notAnswer':'Bu QR bir yanıt kodu değil. Diğer oyundaki yanıt QR kodunu tarayın.',
+'game.toMove':'Sırada','game.result':'Sonuç','game.moves':'Hamleler','game.noMoves':'Henüz hamle yok',
+'game.pieces':'{n} taş','game.kings':', {n} dama','game.k':'D',
+'drop.codes':'Konum kaydedildi. Devam etmek için yeni kodlar paylaşın.','drop.tap':'Konum kaydedildi. Yeniden bağlan\'a dokunun - rakibiniz de dokunsun.',
+'g.drawR':'Berabere - {reason}','g.winsR':'Kazanan: {name} ({reason})','g.reconnecting':'Yeniden bağlanılıyor...','g.lost':'Bağlantı koptu',
+'g.oppGone':'Rakibin bağlantısı kesildi','g.thinking':'Bilgisayar düşünüyor...','g.yourMove':'Sıra sizde','g.toMove':'Sıra: {name}',
+'g.capture':' - taş almak zorunlu',
+'menu.undo':'Geri al','menu.resign':'Pes et','menu.new':'Yeni oyun','menu.home':'Ana sayfa','menu.close':'Kapat',
+'over.head':'Oyun bitti','over.view':'Tahtayı gör','res.draw':'Berabere','res.win':'Kazandınız!','res.lose':'Kaybettiniz','res.wins':'Kazanan: {name}',
+'rm.rematch':'Rövanş','rm.left':'Rakip ayrıldı','rm.signing':'Sonuç imzalanıyor...','rm.swap':'Rövanş - renkleri değiştir','rm.starting':'Başlıyor...',
+'reason.noMoves':'yapılacak hamle kalmadı','reason.quiet':'40 hamle boyunca ilerleme yok','reason.resigned':'{side} pes etti','reason.left':'{side} oyundan ayrıldı',
+'end.sending':'Rakibinize haber veriliyor...','end.ok':'Rakibe haber verildi ✓','end.failed':'Rakibinize ulaşılamadı',
+'leave.ttl':'Bu oyundan çıkılsın mı?','leave.stay':'Oynamaya devam et','leave.go':'Oyundan çık','leave.local':'Devam eden oyun kaybolacak.',
+'leave.resign':'Çıkarsanız pes etmiş olursunuz - rakibiniz kazanır.','leave.giveUp':'Çıkarsanız bu oyundan vazgeçersiniz - yeniden bağlanamazsınız.',
+'b.waitSign':'Bekleyin - son sonuç imzalanıyor','b.lostTap':'Bağlantı koptu - Yeniden bağlan\'a dokunun','b.youPlay':'Taşlarınız: {side}',
+'b.reconnected':'Yeniden bağlandı - taşlarınız: {side}',
+'resume':'{opp} ile oynanan oyun {n} hamleden sonra yarıda kaldı. Taşlarınız: {side}.',
+'p.you':'Siz','p.opp':'Rakip','p.computer':'Bilgisayar ({lvl})','p.setName':'İsim belirle','p.local':'Yerel','p.won':'{side} kazandı',
+'prof.ttl':'Profiliniz','prof.name':'İsim','prof.colour':'Renk','prof.country':'Ülke','prof.search':'Ülke ara',
+'prof.lang':'Dil','prof.device':'Bu cihaz (tüm modlar)','prof.wins':'Galibiyet','prof.losses':'Mağlubiyet','prof.draws':'Beraberlik',
+'prof.recent':'Son oyunlar','prof.reset':'İstatistikleri sıfırla','prof.save':'Kaydet','prof.noFlag':'Bayrak yok','prof.noCountry':'Ülke bulunamadı',
+'prof.nowNone':'- bayrak yok','h.w':'Kazanıldı','h.l':'Kaybedildi','h.d':'Berabere','h.none':'Henüz oyun yok',
+'v.local':'Yalnızca yerel profil: sunucu imzalı bir profil için çevrim içi sürümü açın.','v.ok':'Sunucu tarafından doğrulandı','v.version':'sürüm',
+'v.record':'İmzalı çevrim içi kayıt:','v.err':'Sunucu hatası: {e}','v.save':'İmzalı bir profil oluşturmak için bir isim kaydedin.',
+'store.ok':'Yalnızca bu tarayıcıda kaydedildi (localStorage).','store.no':'Depolama kullanılamıyor - profil sayfayı kapatana kadar geçerli.',
+'stats':'{w}G {l}M {d}B','stats.w':'G','stats.l':'M','stats.d':'B','badge.unverified':'doğrulanmamış',
+'sig.setName':'Doğrulanmış profil için isminizi belirleyin','sig.signing':'Sonuç rakiple imzalanıyor...',
+'sig.noReply':'Sonuç imzalanmadı - rakip yanıt vermedi','sig.oppUnverified':'Rakibin profili doğrulanmamış - sonuç imzalanmadı',
+'sig.ok':'Sonuç sunucu tarafından imzalandı - {s}','sig.fail':'Sonuç imzalanmadı: {e}'
 }
 };
 let LANG='en';
@@ -841,7 +939,9 @@ const PLURALS=new Set(['game.pieces','game.kings','resume']);
 const PLURAL_RULES={
   ru:n=>{const a=Math.abs(n)%100,b=a%10;return b===1&&a!==11?0:b>=2&&b<=4&&(a<12||a>14)?1:2;},
   // French counts 0 and 1 as singular (0 pion, 1 pion, 2 pions).
-  fr:n=>Math.abs(n)<2?0:1
+  fr:n=>Math.abs(n)<2?0:1,
+  // Turkish keeps the noun singular after a number (1 taş, 2 taş): one form.
+  tr:()=>0
 };
 const pluralForm=(l,n)=>(PLURAL_RULES[l]||(x=>Math.abs(x)===1?0:1))(Math.trunc(Number(n)||0));
 function t(k,v){
