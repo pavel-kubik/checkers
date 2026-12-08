@@ -65,6 +65,15 @@ Depends: T1.5, T1.6
 - This task may add the Durable Object binding and its migration to `wrangler.toml` (the only Cloudflare change allowed); the PR states the Free plan limits that apply, any Worker Preview limitation, and anything Pavel must do. Tests: pairing, room codes, expiry, rate limit, with a fake socket in `node --test`.
 - Follow-up (not in this task): relay moves through the server when peer-to-peer fails, as groundwork for T5.1.
 
+### T1.8 Language switch on every screen (decided 2026-12-08)
+Depends: -
+- Problem: the language can only be changed in the profile editor, next to the country flag, and the profile chip is hidden during a game - so there is no way to switch mid-game, and language looks like a profile setting tied to the flag.
+- One language button in the header, in the same place on every screen (home, setup, online lobby, game): right side, just left of the profile chip (or of the game menu button in a game). It shows a globe icon plus the current language code in capitals (`EN`, `ES`, `PT`...), never a flag: flags mean a player's country only. 44 px touch target; its `aria-label` is the word *Language* in the current language plus the language name (e.g. "Idioma: Español").
+- Tapping it opens a *Language* sheet styled like the game menu sheet: every language under its own name (`LANGS`, with `lang` attributes), the current one ticked, a *Close* button. Picking one applies at once on the current screen (title, board status, player bars, open lobby, game-over dialog) without a reload, keeps the running game, timers and connection untouched, and is remembered on this device (`checkers.lang`, as today).
+- Remove the *Language* select from the profile editor, so the profile is only name, colour and country (flag). The editor keeps no language setting; first-run detection from the browser language stays.
+- Header fit at 360 px: back arrow + title + globe + chip or menu must not overlap; the title truncates with an ellipsis first, the generated name in the chip second. Check every screen at 360x640 in all 12 languages and at 1280x800.
+- Tests: the sheet lists every language in `LANGS` once; picking a language during a running local, computer and online game keeps the position, turn and move list; the header button label follows the language; the profile form has no language field. No new UI strings needed: the sheet title and button label reuse `prof.lang` (rename the key to `lang.ttl` if that reads better; every language keeps it).
+
 ## M2 - Business decision and worldwide reach
 Business value: know how the app can earn before investing in stores; make connections work for players everywhere.
 
