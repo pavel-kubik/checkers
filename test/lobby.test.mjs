@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const block = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
 const lob = new Function(block('/*LOBBY*/', '/*END LOBBY*/') +
-  'return {LOBBY_STEPS,LOBBY_LIMIT,TIMEOUT_REASON,lobbyLimit,lobbySteps,lobbyView,hasRelay,iceFailed};')();
+  'return {LOBBY_STEPS,LOBBY_LIMIT,TIMEOUT_REASON,lobbyLimit,lobbySteps,lobbyView,hasRelay,iceFailed,stepIndex,QUEUE_NOTICE};')();
 
 const L = (o) => ({ role: 'host', phase: 'idle', reason: '', failedAt: 0, relay: false, opp: false, ...o });
 const states = (l) => lob.lobbySteps(l).map((s) => s.state);
@@ -35,7 +35,7 @@ test('only waiting phases have timeouts, each mapped to a failure reason', () =>
   assert.ok(lob.lobbyLimit(L({ phase: 'connected' })) > 0, 'waiting for the opponent profile');
   assert.equal(lob.lobbyLimit(L({ phase: 'connected', opp: true })), 0, 'ready: no limit');
   assert.equal(lob.lobbyLimit(L({ phase: 'failed' })), 0);
-  assert.deepEqual(lob.TIMEOUT_REASON, { wait: 'expired', connecting: 'nat', connected: 'noreply' });
+  assert.deepEqual(lob.TIMEOUT_REASON, { wait: 'expired', search: 'nobody', connecting: 'nat', connected: 'noreply' });
 });
 
 test('cancel is offered at every step, retry and start only where they make sense', () => {
@@ -75,4 +75,36 @@ test('relay detection and ICE failure', () => {
   assert.equal(lob.iceFailed('connecting', 'failed'), true);
   assert.equal(lob.iceFailed('connecting', 'checking'), false);
   assert.equal(lob.iceFailed('connected', 'disconnected'), false, 'a brief disconnect is not a failure');
+});
+
+test('quick match: Find opponent -> Connecting -> Connected, with a 20 s notice', () => {
+  assert.deepEqual(lob.LOBBY_STEPS.match, ['Find opponent', 'Connecting', 'Connected']);
+  const M = (o) => L({ role: null, via: 'match', ...o });
+  assert.deepEqual(states(M({ phase: 'search' })), ['now', 'todo', 'todo']);
+  assert.deepEqual(states(M({ role: 'guest', phase: 'connecting' })), ['done', 'now', 'todo']);
+  assert.deepEqual(states(M({ role: 'host', phase: 'connected', opp: true })), ['done', 'done', 'done']);
+  assert.equal(lob.stepIndex(M({ phase: 'connecting' })), 1);
+  assert.equal(lob.QUEUE_NOTICE, 20000);
+  assert.equal(lob.lobbyLimit(M({ phase: 'search' })), 10 * 60 * 1000);
+  const v = lob.lobbyView(M({ phase: 'search' }));
+  assert.equal(v.slow, false); assert.match(v.msg, /Looking/);
+  const s = lob.lobbyView(M({ phase: 'search', slow: true }));
+  assert.equal(s.slow, true); assert.match(s.msg, /No one is online right now/);
+  assert.equal(lob.lobbyView(M({ role: 'host', phase: 'connected', opp: true })).start, false, 'starts by itself');
+  const f = lob.lobbyView(M({ phase: 'failed', reason: 'nomatch' }));
+  assert.ok(f.bad && !f.retry, 'no server: fall back to swapping codes');
+  assert.ok(lob.lobbyView(M({ phase: 'failed', reason: 'gone' })).retry);
+});
+
+test('rooms: owner shares a link, the friend joins with no answer to send back', () => {
+  const R = (o) => L({ role: null, via: 'room', ...o });
+  assert.deepEqual(lob.LOBBY_STEPS.roomOwner, ['Share link', 'Waiting for friend', 'Connecting', 'Connected']);
+  assert.deepEqual(lob.LOBBY_STEPS.roomGuest, ['Join room', 'Connecting', 'Connected']);
+  assert.deepEqual(states(R({ owner: true, phase: 'wait' })), ['done', 'now', 'todo', 'todo']);
+  assert.deepEqual(states(R({ owner: false, phase: 'invite' })), ['now', 'todo', 'todo']);
+  assert.deepEqual(states(R({ owner: false, role: 'guest', phase: 'connecting' })), ['done', 'now', 'todo']);
+  assert.match(lob.lobbyView(R({ owner: true, phase: 'wait' })).msg, /10 minutes/);
+  const gone = lob.lobbyView(R({ owner: false, phase: 'failed', reason: 'noroom' }));
+  assert.ok(gone.bad && !gone.retry, 'a dead link cannot be retried by the friend');
+  assert.ok(lob.lobbyView(R({ owner: true, phase: 'failed', reason: 'roomexp' })).retry);
 });

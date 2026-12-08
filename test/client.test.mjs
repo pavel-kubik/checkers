@@ -45,18 +45,18 @@ test('inline client crypto matches shared/crypto.js', async () => {
   assert.ok(await inline.verifyObj(pair.publicKey, o, await C.sign(pair.privateKey, o)));
 });
 
-const router = new Function(block('/*ROUTER*/', '/*END ROUTER*/') + 'return {parseRoute,parentOf,gameRunning};')();
+const router = new Function(block('/*ROUTER*/', '/*END ROUTER*/') + 'return {parseRoute,parentOf,gameRunning,roomCode};')();
 
 test('hash routes map to screens, unknown hashes go home', () => {
-  assert.deepEqual(router.parseRoute(''), { screen: 'home', join: null });
-  assert.deepEqual(router.parseRoute('#'), { screen: 'home', join: null });
-  for (const s of ['home', 'setup-ai', 'setup-online', 'game']) assert.deepEqual(router.parseRoute('#' + s), { screen: s, join: null });
-  assert.deepEqual(router.parseRoute('#tabs'), { screen: 'home', join: null });
+  assert.deepEqual(router.parseRoute(''), { screen: 'home', join: null, room: null });
+  assert.deepEqual(router.parseRoute('#'), { screen: 'home', join: null, room: null });
+  for (const s of ['home', 'setup-ai', 'setup-online', 'game']) assert.deepEqual(router.parseRoute('#' + s), { screen: s, join: null, room: null });
+  assert.deepEqual(router.parseRoute('#tabs'), { screen: 'home', join: null, room: null });
 });
 
 test('#join= links open the online setup with the code', () => {
-  assert.deepEqual(router.parseRoute('#join=zAbC-_9'), { screen: 'setup-online', join: 'zAbC-_9' });
-  assert.deepEqual(router.parseRoute('#join='), { screen: 'setup-online', join: '' });
+  assert.deepEqual(router.parseRoute('#join=zAbC-_9'), { screen: 'setup-online', join: 'zAbC-_9', room: null });
+  assert.deepEqual(router.parseRoute('#join='), { screen: 'setup-online', join: '', room: null });
 });
 
 test('in-page back goes to home from every other screen', () => {
@@ -120,4 +120,19 @@ test('slide keyframes run from the start square through each jump to the destina
   assert.equal(ui.slideMs(1), 140);
   assert.ok(ui.slideMs(2) > ui.slideMs(1));
   assert.ok(ui.slideMs(20) <= 480);
+});
+
+test('room links: #r=CODE in any case, bad codes give an empty room', () => {
+  assert.deepEqual(router.parseRoute('#r=ABCDE'), { screen: 'setup-online', join: null, room: 'ABCDE' });
+  assert.deepEqual(router.parseRoute('#r=abcde'), { screen: 'setup-online', join: null, room: 'ABCDE' });
+  assert.deepEqual(router.parseRoute('#R=xyzab'), { screen: 'setup-online', join: null, room: 'XYZAB' });
+  assert.deepEqual(router.parseRoute('#r=ABCDI'), { screen: 'setup-online', join: null, room: '' });
+  assert.deepEqual(router.parseRoute('#r='), { screen: 'setup-online', join: null, room: '' });
+  assert.equal(router.roomCode('ab1de'), null);
+});
+
+test('client and server agree on room codes', async () => {
+  const M = await import('../shared/match.js');
+  assert.ok(html.includes(`const ROOM_ALPHABET='${M.ROOM_ALPHABET}'`));
+  for (let i = 0; i < 100; i++) { const c = M.newRoomCode(); assert.equal(router.roomCode(c.toLowerCase()), M.roomCode(c)); }
 });
