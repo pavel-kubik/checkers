@@ -334,12 +334,12 @@ details.code textarea{margin-bottom:10px}
 <script>
 {
 /*I18N*/
-// Localisation (T3.3; Portuguese T3.4, Russian and plurals T3.5, French T3.6, Turkish T3.7, Ukrainian T3.8): every UI string lives in STR, English first. t(key,{name}) fills
+// Localisation (T3.3; Portuguese T3.4, Russian and plurals T3.5, French T3.6, Turkish T3.7, Ukrainian T3.8, Italian T3.9): every UI string lives in STR, English first. t(key,{name}) fills
 // {name} placeholders and falls back to English, then to the key. The language is picked
 // once from the saved choice, else the browser languages, else English; the profile
 // editor switches it. Static markup carries data-i18n (text), data-i18n-aria (aria-label)
 // and data-i18n-ph (placeholder) keys; applyI18n() fills them.
-const LANGS={en:'English',es:'Español',pt:'Português (Brasil)',ru:'Русский',fr:'Français',tr:'Türkçe',uk:'Українська'};
+const LANGS={en:'English',es:'Español',pt:'Português (Brasil)',ru:'Русский',fr:'Français',tr:'Türkçe',uk:'Українська',it:'Italiano'};
 const LANG_KEY='checkers.lang';
 const STR={
 en:{
@@ -1027,6 +1027,104 @@ uk:{
 'sig.setName':'Вкажіть ім\'я, щоб отримати підтверджений профіль','sig.signing':'Підписуємо результат із суперником...',
 'sig.noReply':'Результат не підписано - суперник не відповів','sig.oppUnverified':'Профіль суперника не підтверджено - результат не підписано',
 'sig.ok':'Результат підписано сервером - {s}','sig.fail':'Результат не підписано: {e}'
+},
+it:{
+'a.back':'Indietro','a.profile':'Profilo','a.menu':'Menu della partita','a.steps':'Passaggi della connessione','a.board':'Damiera',
+'a.invite':'Codice di invito','a.answer':'Codice di risposta','a.cam':'Anteprima della fotocamera','a.colour':'Colore {c}',
+'title.home':'Dama','title.ai':'Computer','title.online':'Online',
+'mode.local':'2 giocatori','mode.ai':'Computer','mode.online':'Online',
+'home.choose':'Scegli come vuoi giocare','home.local':'2 giocatori su questo dispositivo','home.localSub':'Passatevi il telefono a ogni mossa',
+'home.ai':'Gioca contro il computer','home.aiSub':'Facile, normale o difficile','home.online':'Gioca online',
+'home.onlineSub':'Con un amico, peer-to-peer','home.onlineOff':'Serve una connessione a internet',
+'inst.install':'Installa l\'app','inst.no':'Non ora',
+'pwa.prompt':'Installa Dama su questo dispositivo: si apre dalla schermata Home e funziona anche offline contro il computer o con un amico sullo stesso dispositivo.',
+'pwa.ios':'Installa Dama: tocca il pulsante Condividi, poi Aggiungi alla schermata Home. L\'app si apre a schermo intero e funziona offline.',
+'ai.level':'Difficoltà','lvl.2':'Facile','lvl.4':'Normale','lvl.6':'Difficile','ai.colour':'Il tuo colore','ai.redFirst':'Rosso - muove per primo',
+'side.r':'Rosso','side.w':'Bianco','btn.start':'Inizia la partita',
+'on.offline':'Sei offline. Il gioco online richiede internet - le partite su questo dispositivo e contro il computer funzionano comunque.',
+'on.quick':'Gioca contro un avversario a caso','on.friend':'Gioca con un amico','on.manual':'Oppure scambiatevi i codici a mano (funziona senza server):',
+'on.host':'Crea una partita','on.join':'Unisciti a una partita','on.roomCode':'Codice stanza','on.share':'Condividi il link','on.copy':'Copia il link','on.copied':'Copiato',
+'on.keepWait':'Continua ad aspettare','on.invite':'Invita un amico','on.aiInstead':'Gioca contro il computer',
+'host.s1':'1. Fai scansionare questo codice con la fotocamera del telefono del tuo avversario, o mandagli il link','host.copyCode':'Copia il codice',
+'host.show':'Mostra il codice di invito','host.s2':'2. Scansiona il QR di risposta sul suo schermo, o incolla il suo codice di risposta','host.scan':'Scansiona la risposta',
+'host.ansPh':'Codice di risposta...','host.connect':'Connetti',
+'join.s1':'1. Incolla il codice di invito di chi ha creato la partita','join.ph':'Codice di invito...','join.create':'Crea la risposta',
+'join.s2':'2. Fai scansionare questo QR di risposta a chi ha creato la partita, o copia la risposta e rimandagliela, poi attendi','join.show':'Mostra il codice di risposta','join.copy':'Copia la risposta',
+'btn.retry':'Riprova','btn.cancel':'Annulla','btn.back':'Indietro','btn.reconnect':'Riconnetti','btn.discard':'Abbandona la partita',
+'st.invite':'Invito','st.waitAns':'Attesa risposta','st.connecting':'Connessione','st.connected':'Connesso','st.sendAns':'Invia risposta',
+'st.find':'Cerca avversario','st.waitOpp':'Attesa avversario','st.share':'Condividi il link','st.waitFriend':'Attesa amico','st.joinRoom':'Entra nella stanza',
+'fail.expiredHost':'L\'invito è scaduto: nessuna risposta entro 10 minuti. Riprova crea un nuovo invito.',
+'fail.expiredGuest':'Chi ha creato la partita non si è connesso entro 10 minuti. Riprova, o chiedigli un nuovo invito.',
+'fail.nat':'I vostri dispositivi non sono riusciti a comunicare. Alcune reti (dati mobili, Wi-Fi dell\'ufficio o della scuola, alcuni modem di casa) bloccano le connessioni dirette. Riprova con entrambi i dispositivi sulla stessa rete Wi-Fi, o sposta uno dei due su un\'altra rete.',
+'fail.natRelay':' Neanche il server relay è riuscito a collegarvi.',
+'fail.noreply':'Connesso, ma l\'altro gioco non ha risposto. Chiedi al tuo avversario di ricaricare la pagina, poi riprova.',
+'fail.closed':'Il tuo avversario è uscito prima dell\'inizio della partita.',
+'fail.nortc':'Questo browser non riesce a stabilire una connessione peer-to-peer (WebRTC). Prova una versione aggiornata di Chrome, Safari o Firefox.',
+'fail.nomatch':'La partita rapida non è disponibile al momento. Scambiatevi i codici a mano - funziona senza server.',
+'fail.noroom':'Questa stanza non esiste più. Le stanze valgono una sola volta e scadono dopo 10 minuti - chiedi al tuo amico un nuovo link.',
+'fail.roomexp':'La stanza è scaduta: nessuno è entrato entro 10 minuti. Riprova crea una nuova stanza.',
+'fail.nobody':'Nessuno si è unito entro 10 minuti. Riprova per continuare a cercare, o invita un amico.',
+'fail.gone':'Il tuo avversario è uscito prima dell\'inizio della partita. Riprova per trovare un altro avversario.',
+'fail.norejoin':'Il tuo avversario non si è riconnesso entro 10 minuti. Riprova per continuare ad aspettare, o abbandona la partita.',
+'fail.other':'Qualcosa è andato storto.',
+'lob.idle':'Nessun server: tu e il tuo avversario vi scambiate due codici (chat, e-mail, quello che volete). Chi crea la partita manda un invito, l\'ospite risponde con una risposta.',
+'lob.idleMatch':'Gioca subito contro un avversario a caso, o manda un link breve a un amico. In entrambi i casi, una volta abbinati, la connessione è peer-to-peer.',
+'lob.rejoin':'Riconnessione: in attesa del tuo avversario. Anche lui deve aprire il gioco e toccare Riconnetti.',
+'lob.slow':'Al momento non c\'è nessuno online. Continua ad aspettare, invita un amico o gioca contro il computer.',
+'lob.looking':'Ricerca di un avversario...','lob.roomMake':'Creazione della stanza...','lob.roomJoin':'Ingresso nella stanza del tuo amico...',
+'lob.resHost':'Riconnessione: preparazione di un nuovo invito...',
+'lob.resGuest':'Riconnessione: incolla il nuovo invito del tuo avversario, o apri il suo nuovo link di invito.',
+'lob.prep':'Preparazione del tuo invito...','lob.paste':'Incolla il codice di invito di chi ha creato la partita, o apri il suo link di invito.',
+'lob.roomWait':'Manda questo link o mostra il codice QR al tuo amico. La partita inizia appena lo apre. La stanza vale 10 minuti.',
+'lob.resPrefix':'Riconnessione della partita. ',
+'lob.waitHost':'Manda l\'invito al tuo avversario, poi scansiona o incolla qui sotto la sua risposta. L\'invito vale 10 minuti.',
+'lob.waitGuest':'Rimanda questa risposta a chi ha creato la partita. La connessione parte appena la scansiona o la incolla.',
+'lob.oppBack':'Il tuo avversario è tornato - connessione...','lob.connecting':'Connessione al tuo avversario...',
+'lob.restoring':'Connesso - ripristino della partita...','lob.exchanging':'Connesso - scambio dei profili...',
+'lob.starting':'Pronto - la partita sta per iniziare...','lob.readyHost':'Pronto. Inizia la partita quando vuoi.',
+'lob.readyGuest':'Pronto. In attesa che chi ha creato la partita la faccia iniziare.',
+'lob.noSaved':'Il tuo avversario non ha più questa partita salvata. Inizia una nuova partita.',
+'opp.verified':'✓ Record verificato: {s}','opp.unverified':'Profilo non verificato - il risultato non sarà firmato','opp.local':'Profilo locale (nessun server su questa pagina)',
+'code.badAnswer':'Questo non è un codice di risposta valido - chiedi al tuo avversario di copiarlo di nuovo.',
+'code.badInvite':'Questo non è un codice di invito valido - chiedi a chi ha creato la partita di copiarlo di nuovo.',
+'code.gathering':'Raccolta dei dati di rete...','inv.prep':'Preparazione dell\'invito...',
+'inv.long':'Invito troppo lungo per un codice QR - usa Condividi il link o Copia il link','ans.long':'Risposta troppo lunga per un codice QR - usa Copia la risposta',
+'qr.room':'Codice QR della stanza - scansionalo con la fotocamera di un telefono per entrare','qr.invite':'Codice QR di invito - scansionalo con la fotocamera di un telefono per entrare',
+'qr.answer':'Codice QR di risposta - chi ha creato la partita lo scansiona con Scansiona la risposta','share.text':'Gioca a dama con me - apri il link per entrare',
+'scan.ttl':'Scansiona la risposta','scan.starting':'Avvio della fotocamera...',
+'scan.blocked':'L\'accesso alla fotocamera è stato bloccato. Consenti la fotocamera per questa pagina, o incolla il codice di risposta.',
+'scan.noCam':'Nessuna fotocamera disponibile. Incolla il codice di risposta.',
+'scan.point':'Inquadra il QR di risposta sullo schermo del tuo avversario.',
+'scan.own':'Questo è il tuo invito. Scansiona il QR di risposta sullo schermo del tuo avversario.',
+'scan.notAnswer':'Questo QR non è un codice di risposta. Scansiona il QR di risposta dell\'altro gioco.',
+'game.toMove':'Tocca a','game.result':'Risultato','game.moves':'Mosse','game.noMoves':'Ancora nessuna mossa',
+'game.pieces':'{n} pedina|{n} pedine','game.kings':', {n} dama|, {n} dame','game.k':'D',
+'drop.codes':'Posizione salvata. Scambiatevi nuovi codici per continuare.','drop.tap':'Posizione salvata. Tocca Riconnetti - e anche il tuo avversario.',
+'g.drawR':'Patta - {reason}','g.winsR':'Vince {name} ({reason})','g.reconnecting':'Riconnessione...','g.lost':'Connessione persa',
+'g.oppGone':'Avversario disconnesso','g.thinking':'Il computer sta pensando...','g.yourMove':'Tocca a te','g.toMove':'Tocca a {name}',
+'g.capture':' - presa obbligatoria',
+'menu.undo':'Annulla mossa','menu.resign':'Abbandona','menu.new':'Nuova partita','menu.home':'Home','menu.close':'Chiudi',
+'over.head':'Partita finita','over.view':'Vedi la damiera','res.draw':'Patta','res.win':'Hai vinto!','res.lose':'Hai perso','res.wins':'Vince {name}',
+'rm.rematch':'Rivincita','rm.left':'L\'avversario è uscito','rm.signing':'Firma del risultato...','rm.swap':'Rivincita - cambia colore','rm.starting':'Inizio...',
+'reason.noMoves':'nessuna mossa possibile','reason.quiet':'40 mosse senza progressi','reason.resigned':'Il {side} ha abbandonato','reason.left':'Il {side} ha lasciato la partita',
+'end.sending':'Avviso al tuo avversario...','end.ok':'Avversario avvisato ✓','end.failed':'Impossibile raggiungere il tuo avversario',
+'leave.ttl':'Uscire da questa partita?','leave.stay':'Continua a giocare','leave.go':'Esci dalla partita','leave.local':'La partita in corso andrà persa.',
+'leave.resign':'Uscire significa abbandonare - vince il tuo avversario.','leave.giveUp':'Uscendo abbandoni questa partita - non potrai riconnetterti.',
+'b.waitSign':'Attendi - firma dell\'ultimo risultato','b.lostTap':'Connessione persa - tocca Riconnetti','b.youPlay':'Giochi con il {side}',
+'b.reconnected':'Riconnesso - giochi con il {side}',
+'resume':'La partita contro {opp} si è interrotta dopo {n} mossa. Giochi con il {side}.|La partita contro {opp} si è interrotta dopo {n} mosse. Giochi con il {side}.',
+'p.you':'Tu','p.opp':'Avversario','p.computer':'Computer ({lvl})','p.setName':'Scegli un nome','p.local':'Locale','p.won':'Vince il {side}',
+'prof.ttl':'Il tuo profilo','prof.name':'Nome','prof.colour':'Colore','prof.country':'Paese','prof.search':'Cerca un paese',
+'prof.lang':'Lingua','prof.device':'Questo dispositivo (tutte le modalità)','prof.wins':'Vittorie','prof.losses':'Sconfitte','prof.draws':'Patte',
+'prof.recent':'Partite recenti','prof.reset':'Azzera le statistiche','prof.save':'Salva','prof.noFlag':'Nessuna bandiera','prof.noCountry':'Nessun paese trovato',
+'prof.nowNone':'- nessuna bandiera','h.w':'Vinta','h.l':'Persa','h.d':'Patta','h.none':'Ancora nessuna partita',
+'v.local':'Solo profilo locale: apri la versione online per avere un profilo firmato dal server.','v.ok':'Verificato dal server','v.version':'versione',
+'v.record':'Record online firmato:','v.err':'Errore del server: {e}','v.save':'Salva un nome per creare un profilo firmato.',
+'store.ok':'Salvato solo in questo browser (localStorage).','store.no':'Memoria non disponibile - il profilo dura finché non chiudi la pagina.',
+'stats':'{w}V {l}S {d}P','stats.w':'V','stats.l':'S','stats.d':'P','badge.unverified':'non verificato',
+'sig.setName':'Scegli il tuo nome per avere un profilo verificato','sig.signing':'Firma del risultato con l\'avversario...',
+'sig.noReply':'Risultato non firmato - l\'avversario non ha risposto','sig.oppUnverified':'Il profilo dell\'avversario non è verificato - risultato non firmato',
+'sig.ok':'Risultato firmato dal server - {s}','sig.fail':'Risultato non firmato: {e}'
 }
 };
 let LANG='en';
@@ -1043,6 +1141,7 @@ const PLURAL_RULES={
 };
 // Ukrainian uses the same 1|2-4|5+ rule as Russian (1 хід, 2 ходи, 5 ходів).
 PLURAL_RULES.uk=PLURAL_RULES.ru;
+// Italian needs no entry: the default one|other rule fits (0 pedine, 1 pedina, 2 pedine).
 const pluralForm=(l,n)=>(PLURAL_RULES[l]||(x=>Math.abs(x)===1?0:1))(Math.trunc(Number(n)||0));
 function t(k,v){
   const d=STR[LANG]||STR.en,l=k in d?LANG:'en';

@@ -310,3 +310,36 @@ test('Ukrainian reaches the game-over dialog, the lobby and the resume prompt', 
   assert.equal(G.resumeLabel({ ...rec, moves: Array(11).fill([1, 2]) }), 'Партію перервано (суперник: Оксана), зроблено 11 ходів. Ваш колір: Червоні.');
   G.setLang('en');
 });
+
+test('Italian (T3.9): detection for Italy, Switzerland and San Marino, default one|other plurals', () => {
+  assert.equal(I.LANGS.it, 'Italiano');
+  for (const l of ['it', 'it-IT', 'it_IT', 'it-CH', 'it-SM']) assert.equal(I.pickLang(null, [l]), 'it', l);
+  assert.equal(I.pickLang(null, ['de-CH', 'it-CH', 'en']), 'it', 'Italian as a second browser language');
+  assert.equal(I.pickLang('en', ['it-IT']), 'en', 'a saved choice still wins');
+  assert.deepEqual([0, 1, 2, 11].map((n) => I.pluralForm('it', n)), [1, 0, 1, 1]);
+  I.setLang('it');
+  assert.deepEqual([0, 1, 2, 12].map((n) => I.tn('game.pieces', n)), ['0 pedine', '1 pedina', '2 pedine', '12 pedine']);
+  assert.deepEqual([1, 3].map((n) => I.tn('game.kings', n)), [', 1 dama', ', 3 dame']);
+  assert.equal(I.t('res.win'), 'Hai vinto!');
+  assert.equal(I.t('b.youPlay', { side: I.sideName(-1) }), 'Giochi con il Bianco');
+  assert.equal(I.t('res.wins', { name: 'Swift Otter 42' }), 'Vince Swift Otter 42');
+  assert.equal(I.t('stats', { w: 3, l: 1, d: 2 }), '3V 1S 2P');
+  // Straight apostrophes only, so the strings stay plain ASCII quotes in the source.
+  for (const [k, v] of Object.entries(I.STR.it)) assert.doesNotMatch(v, /[‘’]/, `${k}: straight apostrophes`);
+  I.setLang('en');
+});
+
+test('Italian reaches the game-over dialog, the lobby and the resume prompt', () => {
+  const G = load(block('/*GAMEUI*/', '/*END GAMEUI*/') + block('/*LOBBY*/', '/*END LOBBY*/') + block('/*PEEREND*/', '/*END PEEREND*/') +
+    block('/*RESUME*/', '/*END RESUME*/'), ',resultText,lobbyView,lobbySteps,resignReason,resumeLabel');
+  G.setLang('it');
+  assert.deepEqual(G.resultText({ winner: -1, reason: G.resignReason(1, false) }, 1, {}), { title: 'Hai perso', sub: 'Il Rosso ha abbandonato' });
+  assert.deepEqual(G.resultText({ winner: 1, reason: G.resignReason(-1, true) }, null, { 1: 'Ana', [-1]: 'Luca' }), { title: 'Vince Ana', sub: 'Il Bianco ha lasciato la partita' });
+  const L = { role: 'host', phase: 'wait', reason: '', failedAt: 0, relay: false, opp: false };
+  assert.deepEqual(G.lobbySteps(L).map((s) => s.label), ['Invito', 'Attesa risposta', 'Connessione', 'Connesso']);
+  assert.equal(G.lobbyView({ ...L, phase: 'failed', reason: 'weird' }).msg, 'Qualcosa è andato storto.');
+  const rec = { opp: 'Giulia', side: 1, moves: [[1, 2]] };
+  assert.equal(G.resumeLabel(rec), 'La partita contro Giulia si è interrotta dopo 1 mossa. Giochi con il Rosso.');
+  assert.equal(G.resumeLabel({ ...rec, moves: [[1, 2], [3, 4]] }), 'La partita contro Giulia si è interrotta dopo 2 mosse. Giochi con il Rosso.');
+  G.setLang('en');
+});
