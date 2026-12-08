@@ -334,12 +334,12 @@ details.code textarea{margin-bottom:10px}
 <script>
 {
 /*I18N*/
-// Localisation (T3.3; Portuguese T3.4, Russian and plurals T3.5, French T3.6, Turkish T3.7, Ukrainian T3.8, Italian T3.9, Dutch T3.10): every UI string lives in STR, English first. t(key,{name}) fills
+// Localisation (T3.3; Portuguese T3.4, Russian and plurals T3.5, French T3.6, Turkish T3.7, Ukrainian T3.8, Italian T3.9, Dutch T3.10, Polish T3.11): every UI string lives in STR, English first. t(key,{name}) fills
 // {name} placeholders and falls back to English, then to the key. The language is picked
 // once from the saved choice, else the browser languages, else English; the profile
 // editor switches it. Static markup carries data-i18n (text), data-i18n-aria (aria-label)
 // and data-i18n-ph (placeholder) keys; applyI18n() fills them.
-const LANGS={en:'English',es:'Español',pt:'Português (Brasil)',ru:'Русский',fr:'Français',tr:'Türkçe',uk:'Українська',it:'Italiano',nl:'Nederlands'};
+const LANGS={en:'English',es:'Español',pt:'Português (Brasil)',ru:'Русский',fr:'Français',tr:'Türkçe',uk:'Українська',it:'Italiano',nl:'Nederlands',pl:'Polski'};
 const LANG_KEY='checkers.lang';
 const STR={
 en:{
@@ -1223,6 +1223,104 @@ nl:{
 'sig.setName':'Kies je naam voor een geverifieerd profiel','sig.signing':'Uitslag ondertekenen met tegenstander...',
 'sig.noReply':'Uitslag niet ondertekend - tegenstander reageerde niet','sig.oppUnverified':'Profiel van tegenstander is niet geverifieerd - uitslag niet ondertekend',
 'sig.ok':'Uitslag ondertekend door de server - {s}','sig.fail':'Uitslag niet ondertekend: {e}'
+},
+pl:{
+'a.back':'Wstecz','a.profile':'Profil','a.menu':'Menu gry','a.steps':'Etapy połączenia','a.board':'Plansza do warcabów',
+'a.invite':'Kod zaproszenia','a.answer':'Kod odpowiedzi','a.cam':'Podgląd z kamery','a.colour':'Kolor {c}',
+'title.home':'Warcaby','title.ai':'Komputer','title.online':'Gra online',
+'mode.local':'2 graczy','mode.ai':'Komputer','mode.online':'Online',
+'home.choose':'Wybierz, jak chcesz grać','home.local':'2 graczy na tym urządzeniu','home.localSub':'Podawaj telefon po każdym ruchu',
+'home.ai':'Graj z komputerem','home.aiSub':'Łatwy, normalny lub trudny','home.online':'Graj online',
+'home.onlineSub':'Ze znajomym, peer-to-peer','home.onlineOff':'Wymaga połączenia z internetem',
+'inst.install':'Zainstaluj aplikację','inst.no':'Nie teraz',
+'pwa.prompt':'Zainstaluj Warcaby na tym urządzeniu: otworzysz je z ekranu głównego i zagrasz offline z komputerem lub ze znajomym na tym samym urządzeniu.',
+'pwa.ios':'Zainstaluj Warcaby: stuknij przycisk Udostępnij, a potem Do ekranu początkowego. Gra otworzy się wtedy na pełnym ekranie i zadziała offline.',
+'ai.level':'Poziom trudności','lvl.2':'Łatwy','lvl.4':'Normalny','lvl.6':'Trudny','ai.colour':'Twój kolor','ai.redFirst':'Czerwone - zaczynają',
+'side.r':'Czerwone','side.w':'Białe','btn.start':'Zacznij grę',
+'on.offline':'Jesteś offline. Gra online wymaga internetu - gra na tym urządzeniu i z komputerem nadal działa.',
+'on.quick':'Graj z losowym przeciwnikiem','on.friend':'Graj ze znajomym','on.manual':'Albo wymień kody ręcznie (działa bez serwera):',
+'on.host':'Utwórz grę','on.join':'Dołącz do gry','on.roomCode':'Kod pokoju','on.share':'Udostępnij link','on.copy':'Kopiuj link','on.copied':'Skopiowano',
+'on.keepWait':'Czekaj dalej','on.invite':'Zaproś znajomego','on.aiInstead':'Zagraj z komputerem',
+'host.s1':'1. Niech przeciwnik zeskanuje to aparatem w telefonie albo wyślij mu link','host.copyCode':'Kopiuj kod',
+'host.show':'Pokaż kod zaproszenia','host.s2':'2. Zeskanuj kod QR odpowiedzi z jego ekranu albo wklej jego kod odpowiedzi','host.scan':'Skanuj odpowiedź',
+'host.ansPh':'Kod odpowiedzi...','host.connect':'Połącz',
+'join.s1':'1. Wklej kod zaproszenia od gospodarza','join.ph':'Kod zaproszenia...','join.create':'Utwórz odpowiedź',
+'join.s2':'2. Niech gospodarz zeskanuje ten kod QR odpowiedzi albo skopiuj odpowiedź i odeślij ją, a potem czekaj','join.show':'Pokaż kod odpowiedzi','join.copy':'Kopiuj odpowiedź',
+'btn.retry':'Ponów','btn.cancel':'Anuluj','btn.back':'Wstecz','btn.reconnect':'Połącz ponownie','btn.discard':'Odrzuć grę',
+'st.invite':'Zaproszenie','st.waitAns':'Czekam na odpowiedź','st.connecting':'Łączenie','st.connected':'Połączono','st.sendAns':'Wyślij odpowiedź',
+'st.find':'Szukaj przeciwnika','st.waitOpp':'Czekaj na przeciwnika','st.share':'Udostępnij link','st.waitFriend':'Czekam na znajomego','st.joinRoom':'Wejdź do pokoju',
+'fail.expiredHost':'Zaproszenie wygasło: w ciągu 10 minut nie przyszła odpowiedź. Ponów, aby utworzyć nowe zaproszenie.',
+'fail.expiredGuest':'Gospodarz nie połączył się w ciągu 10 minut. Ponów albo poproś gospodarza o nowe zaproszenie.',
+'fail.nat':'Wasze urządzenia nie mogły się ze sobą połączyć. Niektóre sieci (dane komórkowe, Wi-Fi w biurze lub szkole, niektóre domowe routery) blokują bezpośrednie połączenia. Spróbuj ponownie z obydwoma urządzeniami w tej samej sieci Wi-Fi albo przełącz jedno urządzenie na inną sieć.',
+'fail.natRelay':' Serwer pośredniczący też nie zdołał was połączyć.',
+'fail.noreply':'Połączono, ale druga gra nie odpowiedziała. Poproś przeciwnika o odświeżenie strony i ponów.',
+'fail.closed':'Przeciwnik wyszedł, zanim gra się zaczęła.',
+'fail.nortc':'Ta przeglądarka nie obsługuje połączeń peer-to-peer (WebRTC). Spróbuj aktualnej wersji Chrome, Safari lub Firefoksa.',
+'fail.nomatch':'Szybka gra jest teraz niedostępna. Wymień kody ręcznie - to działa bez serwera.',
+'fail.noroom':'Ten pokój już nie istnieje. Pokój działa jeden raz i wygasa po 10 minutach - poproś znajomego o nowy link.',
+'fail.roomexp':'Pokój wygasł: w ciągu 10 minut nikt nie dołączył. Ponów, aby utworzyć nowy pokój.',
+'fail.nobody':'W ciągu 10 minut nikt nie dołączył. Ponów, aby szukać dalej, albo zaproś znajomego.',
+'fail.gone':'Przeciwnik wyszedł, zanim gra się zaczęła. Ponów, aby znaleźć innego przeciwnika.',
+'fail.norejoin':'Przeciwnik nie połączył się ponownie w ciągu 10 minut. Ponów, aby czekać dalej, albo odrzuć grę.',
+'fail.other':'Coś poszło nie tak.',
+'lob.idle':'Bez serwera: ty i przeciwnik wymieniacie dwa kody (czat, e-mail, cokolwiek). Gospodarz wysyła zaproszenie, gość odsyła odpowiedź.',
+'lob.idleMatch':'Zagraj teraz z losowym przeciwnikiem albo wyślij znajomemu krótki link. Po dobraniu pary łączycie się peer-to-peer.',
+'lob.rejoin':'Ponowne łączenie: czekam na przeciwnika. On też musi otworzyć grę i stuknąć Połącz ponownie.',
+'lob.slow':'Nikogo teraz nie ma online. Czekaj dalej, zaproś znajomego albo zagraj z komputerem.',
+'lob.looking':'Szukam przeciwnika...','lob.roomMake':'Tworzę pokój...','lob.roomJoin':'Wchodzę do pokoju znajomego...',
+'lob.resHost':'Ponowne łączenie: przygotowuję nowe zaproszenie...',
+'lob.resGuest':'Ponowne łączenie: wklej nowe zaproszenie od przeciwnika albo otwórz jego nowy link z zaproszeniem.',
+'lob.prep':'Przygotowuję zaproszenie...','lob.paste':'Wklej kod zaproszenia od gospodarza albo otwórz link z zaproszeniem.',
+'lob.roomWait':'Wyślij ten link albo pokaż znajomemu kod QR. Gra zacznie się, gdy tylko go otworzy. Pokój jest ważny 10 minut.',
+'lob.resPrefix':'Przywracam twoją grę. ',
+'lob.waitHost':'Wyślij zaproszenie przeciwnikowi, a potem zeskanuj lub wklej poniżej jego odpowiedź. Zaproszenie jest ważne 10 minut.',
+'lob.waitGuest':'Odeślij tę odpowiedź gospodarzowi. Połączenie nastąpi, gdy tylko ją zeskanuje lub wklei.',
+'lob.oppBack':'Przeciwnik wrócił - łączenie...','lob.connecting':'Łączenie z przeciwnikiem...',
+'lob.restoring':'Połączono - przywracam grę...','lob.exchanging':'Połączono - wymiana profili...',
+'lob.starting':'Gotowe - gra się zaczyna...','lob.readyHost':'Gotowe. Zacznij grę, kiedy chcesz.',
+'lob.readyGuest':'Gotowe. Czekam, aż gospodarz zacznie grę.',
+'lob.noSaved':'Przeciwnik nie ma już zapisanej tej gry. Zacznij nową grę.',
+'opp.verified':'✓ Zweryfikowany wynik: {s}','opp.unverified':'Niezweryfikowany profil - wynik nie zostanie podpisany','opp.local':'Profil lokalny (brak serwera na tej stronie)',
+'code.badAnswer':'To nie jest poprawny kod odpowiedzi - poproś przeciwnika, aby skopiował go ponownie.',
+'code.badInvite':'To nie jest poprawny kod zaproszenia - poproś gospodarza, aby skopiował go ponownie.',
+'code.gathering':'Zbieram dane sieci...','inv.prep':'Przygotowuję zaproszenie...',
+'inv.long':'Zaproszenie za długie na kod QR - użyj Udostępnij link lub Kopiuj link','ans.long':'Odpowiedź za długa na kod QR - użyj Kopiuj odpowiedź',
+'qr.room':'Kod QR pokoju - zeskanuj go aparatem telefonu, aby dołączyć','qr.invite':'Kod QR zaproszenia - zeskanuj go aparatem telefonu, aby dołączyć',
+'qr.answer':'Kod QR odpowiedzi - gospodarz skanuje go przyciskiem Skanuj odpowiedź','share.text':'Zagraj ze mną w warcaby - otwórz link, aby dołączyć',
+'scan.ttl':'Skanuj odpowiedź','scan.starting':'Uruchamiam kamerę...',
+'scan.blocked':'Dostęp do kamery został zablokowany. Zezwól na kamerę dla tej strony albo wklej kod odpowiedzi.',
+'scan.noCam':'Brak dostępnej kamery. Wklej kod odpowiedzi.',
+'scan.point':'Skieruj kamerę na kod QR odpowiedzi na ekranie przeciwnika.',
+'scan.own':'To twoje zaproszenie. Zeskanuj kod QR odpowiedzi na ekranie przeciwnika.',
+'scan.notAnswer':'Ten kod QR nie jest kodem odpowiedzi. Zeskanuj kod QR odpowiedzi w drugiej grze.',
+'game.toMove':'Ruch','game.result':'Wynik','game.moves':'Ruchy','game.noMoves':'Jeszcze brak ruchów',
+'game.pieces':'{n} pionek|{n} pionki|{n} pionków','game.kings':', {n} damka|, {n} damki|, {n} damek','game.k':'D',
+'drop.codes':'Pozycja zapisana. Wymień nowe kody, aby grać dalej.','drop.tap':'Pozycja zapisana. Stuknij Połącz ponownie - przeciwnik też.',
+'g.drawR':'Remis - {reason}','g.winsR':'Wygrana: {name} ({reason})','g.reconnecting':'Ponowne łączenie...','g.lost':'Utracono połączenie',
+'g.oppGone':'Przeciwnik rozłączony','g.thinking':'Komputer myśli...','g.yourMove':'Twój ruch','g.toMove':'Ruch: {name}',
+'g.capture':' - bicie jest obowiązkowe',
+'menu.undo':'Cofnij','menu.resign':'Poddaj się','menu.new':'Nowa gra','menu.home':'Start','menu.close':'Zamknij',
+'over.head':'Koniec gry','over.view':'Zobacz planszę','res.draw':'Remis','res.win':'Wygrana!','res.lose':'Przegrana','res.wins':'Wygrana: {name}',
+'rm.rematch':'Rewanż','rm.left':'Przeciwnik wyszedł','rm.signing':'Podpisuję wynik...','rm.swap':'Rewanż - zamiana kolorów','rm.starting':'Start...',
+'reason.noMoves':'brak ruchów','reason.quiet':'40 ruchów bez postępu','reason.resigned':'{side} poddały się','reason.left':'{side} opuściły grę',
+'end.sending':'Powiadamiam przeciwnika...','end.ok':'Przeciwnik powiadomiony ✓','end.failed':'Nie udało się powiadomić przeciwnika',
+'leave.ttl':'Opuścić tę grę?','leave.stay':'Graj dalej','leave.go':'Opuść grę','leave.local':'Bieżąca gra zostanie utracona.',
+'leave.resign':'Wyjście oznacza poddanie gry - przeciwnik wygrywa.','leave.giveUp':'Wyjście oznacza rezygnację z tej gry - nie będzie można połączyć się ponownie.',
+'b.waitSign':'Chwila - podpisuję ostatni wynik','b.lostTap':'Utracono połączenie - stuknij Połącz ponownie','b.youPlay':'Twój kolor: {side}',
+'b.reconnected':'Połączono ponownie - twój kolor: {side}',
+'resume':'Gra (przeciwnik: {opp}) została przerwana po {n} ruchu. Twój kolor: {side}.|Gra (przeciwnik: {opp}) została przerwana po {n} ruchach. Twój kolor: {side}.|Gra (przeciwnik: {opp}) została przerwana po {n} ruchach. Twój kolor: {side}.',
+'p.you':'Ty','p.opp':'Przeciwnik','p.computer':'Komputer ({lvl})','p.setName':'Ustaw imię','p.local':'Lokalnie','p.won':'{side} wygrały',
+'prof.ttl':'Twój profil','prof.name':'Imię','prof.colour':'Kolor','prof.country':'Kraj','prof.search':'Szukaj kraju',
+'prof.lang':'Język','prof.device':'To urządzenie (wszystkie tryby)','prof.wins':'Wygrane','prof.losses':'Przegrane','prof.draws':'Remisy',
+'prof.recent':'Ostatnie gry','prof.reset':'Wyzeruj statystyki','prof.save':'Zapisz','prof.noFlag':'Bez flagi','prof.noCountry':'Nie znaleziono kraju',
+'prof.nowNone':'- bez flagi','h.w':'Wygrana','h.l':'Przegrana','h.d':'Remis','h.none':'Jeszcze brak gier',
+'v.local':'Profil tylko lokalny: otwórz wersję online, aby dostać profil podpisany przez serwer.','v.ok':'Zweryfikowany przez serwer','v.version':'wersja',
+'v.record':'Podpisany wynik online:','v.err':'Błąd serwera: {e}','v.save':'Zapisz imię, aby zarejestrować podpisany profil.',
+'store.ok':'Zapisano tylko w tej przeglądarce (localStorage).','store.no':'Pamięć niedostępna - profil zniknie po zamknięciu strony.',
+'stats':'{w}W {l}P {d}R','stats.w':'W','stats.l':'P','stats.d':'R','badge.unverified':'niezweryfikowany',
+'sig.setName':'Ustaw imię, aby mieć zweryfikowany profil','sig.signing':'Podpisuję wynik z przeciwnikiem...',
+'sig.noReply':'Wynik niepodpisany - przeciwnik nie odpowiedział','sig.oppUnverified':'Profil przeciwnika nie jest zweryfikowany - wynik niepodpisany',
+'sig.ok':'Wynik podpisany przez serwer - {s}','sig.fail':'Wynik niepodpisany: {e}'
 }
 };
 let LANG='en';
@@ -1235,7 +1333,9 @@ const PLURAL_RULES={
   // French counts 0 and 1 as singular (0 pion, 1 pion, 2 pions).
   fr:n=>Math.abs(n)<2?0:1,
   // Turkish keeps the noun singular after a number (1 taş, 2 taş): one form.
-  tr:()=>0
+  tr:()=>0,
+  // Polish 1|2-4|5+ like Russian, but only exactly 1 is singular (21 pionków, not 21 pionek).
+  pl:n=>{const a=Math.abs(n)%100,b=a%10;return Math.abs(n)===1?0:b>=2&&b<=4&&(a<12||a>14)?1:2;}
 };
 // Ukrainian uses the same 1|2-4|5+ rule as Russian (1 хід, 2 ходи, 5 ходів).
 PLURAL_RULES.uk=PLURAL_RULES.ru;

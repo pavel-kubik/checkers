@@ -376,3 +376,39 @@ test('Dutch reaches the game-over dialog, the lobby and the resume prompt', () =
   assert.equal(G.resumeLabel({ ...rec, moves: [[1, 2], [3, 4]] }), 'Het spel tegen Sanne is onderbroken na 2 zetten. Je speelt met Rood.');
   G.setLang('en');
 });
+
+test('Polish (T3.11): detection, own 1|2-4|5+ rule (only exactly 1 is singular), counted strings', () => {
+  assert.equal(I.LANGS.pl, 'Polski');
+  for (const l of ['pl', 'pl-PL', 'pl_PL']) assert.equal(I.pickLang(null, [l]), 'pl', l);
+  assert.equal(I.pickLang(null, ['de-DE', 'pl-PL', 'en']), 'pl', 'Polish as a second browser language');
+  assert.equal(I.pickLang('en', ['pl-PL']), 'en', 'a saved choice still wins');
+  const ns = [0, 1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 101, 111, 112, 122];
+  assert.deepEqual(ns.map((n) => I.pluralForm('pl', n)), [2, 0, 1, 1, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 1]);
+  assert.notEqual(I.pluralForm('pl', 21), I.pluralForm('ru', 21), '21 differs from Russian');
+  I.setLang('pl');
+  assert.deepEqual([0, 1, 2, 5, 12, 21, 22].map((n) => I.tn('game.pieces', n)),
+    ['0 pionków', '1 pionek', '2 pionki', '5 pionków', '12 pionków', '21 pionków', '22 pionki']);
+  assert.deepEqual([1, 3, 11].map((n) => I.tn('game.kings', n)), [', 1 damka', ', 3 damki', ', 11 damek']);
+  assert.equal(I.t('res.win'), 'Wygrana!');
+  assert.equal(I.t('b.youPlay', { side: I.sideName(-1) }), 'Twój kolor: Białe');
+  assert.equal(I.t('res.wins', { name: 'Swift Otter 42' }), 'Wygrana: Swift Otter 42');
+  assert.equal(I.t('stats', { w: 3, l: 1, d: 2 }), '3W 1P 2R');
+  for (const [k, v] of Object.entries(I.STR.pl)) assert.doesNotMatch(v, /[‘’„”]/, `${k}: no curly quotes`);
+  I.setLang('en');
+});
+
+test('Polish reaches the game-over dialog, the lobby and the resume prompt', () => {
+  const G = load(block('/*GAMEUI*/', '/*END GAMEUI*/') + block('/*LOBBY*/', '/*END LOBBY*/') + block('/*PEEREND*/', '/*END PEEREND*/') +
+    block('/*RESUME*/', '/*END RESUME*/'), ',resultText,lobbyView,lobbySteps,resignReason,resumeLabel');
+  G.setLang('pl');
+  assert.deepEqual(G.resultText({ winner: -1, reason: G.resignReason(1, false) }, 1, {}), { title: 'Przegrana', sub: 'Czerwone poddały się' });
+  assert.deepEqual(G.resultText({ winner: 1, reason: G.resignReason(-1, true) }, null, { 1: 'Ana', [-1]: 'Kuba' }), { title: 'Wygrana: Ana', sub: 'Białe opuściły grę' });
+  const L = { role: 'host', phase: 'wait', reason: '', failedAt: 0, relay: false, opp: false };
+  assert.deepEqual(G.lobbySteps(L).map((s) => s.label), ['Zaproszenie', 'Czekam na odpowiedź', 'Łączenie', 'Połączono']);
+  assert.equal(G.lobbyView({ ...L, phase: 'failed', reason: 'weird' }).msg, 'Coś poszło nie tak.');
+  const rec = { opp: 'Zosia', side: 1, moves: [[1, 2]] };
+  assert.equal(G.resumeLabel(rec), 'Gra (przeciwnik: Zosia) została przerwana po 1 ruchu. Twój kolor: Czerwone.');
+  assert.equal(G.resumeLabel({ ...rec, moves: [[1, 2], [3, 4], [5, 6]] }), 'Gra (przeciwnik: Zosia) została przerwana po 3 ruchach. Twój kolor: Czerwone.');
+  assert.equal(G.resumeLabel({ ...rec, moves: Array(11).fill([1, 2]) }), 'Gra (przeciwnik: Zosia) została przerwana po 11 ruchach. Twój kolor: Czerwone.');
+  G.setLang('en');
+});
