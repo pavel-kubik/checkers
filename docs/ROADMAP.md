@@ -47,6 +47,24 @@ Depends: T1.3
 Depends: T1.1
 - Visible steps *Invite -> Waiting for answer -> Connecting -> Connected*, Cancel at every step, timeouts with Retry, a plain-language NAT failure message, opponent name and verified record shown before the game starts.
 
+### T1.6 Instant profile on first run (decided 2026-12-08)
+Depends: -
+- No profile dialog on first launch: the app opens straight on the home screen with a generated profile - a random friendly name (adjective + animal + 2 digits, e.g. *Swift Otter 42*, English word lists in the page), a random colour from the existing palette, and a country.
+- Country: on the hosted page from Cloudflare's IP lookup (`request.cf.country`, e.g. via `GET /api/whoami` returning only the 2-letter code, no IP); no browser location permission. From `file://` or when the call fails, fall back to the region of `navigator.language`, else none. Never stored on the server beyond what the profile already holds.
+- Country shown as a flag (regional-indicator emoji, no image assets) next to the name in the profile chip, the lobby opponent line and the player bars; included in `hello` and the signed cert like the name.
+- The profile chip still opens the editor: name, colour and country (searchable list plus *No flag* so players can hide it). Existing profiles keep their name and colour; they get a country only if they have none.
+- Tests for the name generator, the country fallback chain and the flag conversion.
+
+### T1.7 Quick match and room codes (decided 2026-12-08)
+Depends: T1.5, T1.6
+- *Play online* offers *Play a random opponent* first, then *Play a friend*; the current manual code / QR exchange stays as the fallback (and the only way from `file://`).
+- One Durable Object (SQLite-backed) in the existing Worker: a matchmaking queue over WebSocket (`/api/match`). Two waiting players are paired, colours assigned by the server, and the WebRTC offer / answer relayed through the socket; then the game runs peer-to-peer as today (profiles, signed results and reconnect unchanged). Socket closes after connecting.
+- *Play a friend*: the same Durable Object hands out a 5-letter room code and link (`<origin>/#r=CODE`, upper case, no ambiguous letters, expires after 10 minutes); opening the link joins the room and connects with no answer to send back. The invite QR shows this short link.
+- Empty queue: after about 20 s say "No one is online right now" with *Keep waiting*, *Invite a friend* and *Play the computer meanwhile*. Never present a bot as a human. Cancel at every step.
+- Per-IP rate limit on queue joins and room creation (KV, like `/api/turn`).
+- This task may add the Durable Object binding and its migration to `wrangler.toml` (the only Cloudflare change allowed); the PR states the Free plan limits that apply, any Worker Preview limitation, and anything Pavel must do. Tests: pairing, room codes, expiry, rate limit, with a fake socket in `node --test`.
+- Follow-up (not in this task): relay moves through the server when peer-to-peer fails, as groundwork for T5.1.
+
 ## M2 - Business decision and worldwide reach
 Business value: know how the app can earn before investing in stores; make connections work for players everywhere.
 
