@@ -122,6 +122,26 @@ p.bad,#lobMsg.bad{color:var(--bad)}
 #resCard p{margin:0 0 8px}
 .inst p{margin:0 0 10px;color:var(--ink)}
 .big.off .small{color:var(--bad)}
+/* Home: a board to set the mood, then Play (random opponent), Play a friend (link / QR), Play offline (computer or 2 players). */
+.home{gap:10px}
+.hboard{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;width:min(100%,37vh,340px);margin:2px auto 8px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 5px #4a2c14,0 0 0 6px #ffffff22,0 12px 28px #0009}
+.hboard .pc{box-shadow:0 2px 0 #0006}
+.home .big{min-height:68px;padding:12px 14px}
+.big.hero{background:var(--acc);border-color:transparent;color:#2a1a05}
+.big.hero:hover{background:#ffc24f;border-color:transparent}
+.big.hero b{font-size:21px}
+.big.hero .small{color:#2a1a05cc}
+.big.hero .ic{background:#2a1a05}.big.hero .ic svg{fill:var(--acc)}
+.big.hero.off{background:#f2b33db3}.big.hero.off .small{color:#7a141b}
+.big .grow{flex:1;min-width:0}
+.big .chev{width:24px;height:24px;flex:none;color:var(--mut);transition:transform .15s}
+.big[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.offbox{display:flex;flex-direction:column;gap:8px;padding-left:18px;border-left:2px solid #ffffff22;margin-left:22px}
+.offbox[hidden]{display:none}
+.home .big.sm{min-height:60px;padding:10px 12px}
+.big.sm .ic{width:40px;height:40px}.big.sm .ic svg{width:24px;height:24px}.big.sm b{font-size:16px}
+button.lnk{align-self:center;background:none;border:0;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:0 12px}
+button.lnk:hover{color:var(--ink)}
 .opp{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;background:#ffffff10;margin-bottom:4px}
 .opp .av{width:44px;height:44px;font-size:16px}
 .opp b{display:block}
@@ -154,7 +174,7 @@ dialog::backdrop{background:#000a}
 details.code summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 details.code textarea{margin-bottom:10px}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.pc,.big,.banner,.pbar{transition:none}.steps li.now::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.pc,.big,.big .chev,.banner,.pbar{transition:none}.steps li.now::before{animation:none}}
 </style>
 </head>
 <body>
@@ -167,11 +187,16 @@ details.code textarea{margin-bottom:10px}
   <button class="iconbtn" id="menuBtn" aria-label="Game menu" data-i18n-aria="a.menu" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="2.4" rx="1.2"/><rect x="3" y="10.8" width="18" height="2.4" rx="1.2"/><rect x="3" y="16.6" width="18" height="2.4" rx="1.2"/></svg></button>
 </header>
 <main>
-<section id="scrHome" class="screen narrow" hidden>
-  <p class="small" style="margin:0" data-i18n="home.choose">Choose how you want to play</p>
-  <button class="big" id="goLocal"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3.2"/><circle cx="16" cy="9" r="3.2"/><path d="M2.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5zM10.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5z"/></svg></span><span><b data-i18n="home.local">2 players on this device</b><span class="small" data-i18n="home.localSub">Pass the phone between moves</span></span></button>
-  <button class="big" id="goAI"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><rect x="11" y="3" width="2" height="4"/><circle cx="9" cy="13" r="1.6" fill="#f2b33d"/><circle cx="15" cy="13" r="1.6" fill="#f2b33d"/></svg></span><span><b data-i18n="home.ai">Play the computer</b><span class="small" data-i18n="home.aiSub">Easy, normal or hard</span></span></button>
-  <button class="big" id="goOnline"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 2c.9 0 2.3 2 2.8 5.5H9.2C9.7 6.5 11.1 4.5 12 4.5zm-6.9 7.5h2.1c0 1 .1 2 .3 3H5.6a7.5 7.5 0 0 1-.5-3zm.5-2a7.5 7.5 0 0 1 2.9-3.9c-.4 1.1-.7 2.4-.8 3.9zm3.6 2h5.6c0 1.1-.1 2.1-.3 3H9.5c-.2-.9-.3-1.9-.3-3zm.4 5h4.8c-.6 2.6-1.8 4.5-2.4 4.5s-1.8-1.9-2.4-4.5zm7.2-2c.2-1 .3-2 .3-3h2.1a7.5 7.5 0 0 1-.5 3zm1.8-5h-2.1c-.1-1.5-.4-2.8-.8-3.9a7.5 7.5 0 0 1 2.9 3.9z"/></svg></span><span><b data-i18n="home.online">Play online</b><span class="small" id="onlineSub">With a friend, peer-to-peer</span></span></button>
+<section id="scrHome" class="screen narrow home" hidden>
+  <div class="hboard" id="homeBoard" aria-hidden="true"></div>
+  <button class="big hero" id="goPlay"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5v15l12-7.5z"/></svg></span><span><b data-i18n="home.play">Play</b><span class="small" id="playSub">Random opponent online</span></span></button>
+  <button class="big" id="goFriend"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3z"/></svg></span><span><b data-i18n="on.friend">Play a friend</b><span class="small" id="friendSub">Send a link or show a QR code</span></span></button>
+  <button class="big" id="goOffline" aria-expanded="false" aria-controls="offBox"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7.5 1.5h9a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-17a2 2 0 0 1 2-2zm.5 3v14h8v-14zM11 19.5h2v1.5h-2z"/></svg></span><span class="grow"><b data-i18n="home.offline">Play offline</b><span class="small" data-i18n="home.offlineSub">Computer or 2 players</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div id="offBox" class="offbox" hidden>
+    <button class="big sm" id="goAI"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><rect x="11" y="3" width="2" height="4"/><circle cx="9" cy="13" r="1.6" fill="#f2b33d"/><circle cx="15" cy="13" r="1.6" fill="#f2b33d"/></svg></span><span><b data-i18n="home.ai">Play the computer</b><span class="small" data-i18n="home.aiSub">Easy, normal or hard</span></span></button>
+    <button class="big sm" id="goLocal"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3.2"/><circle cx="16" cy="9" r="3.2"/><path d="M2.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5zM10.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5z"/></svg></span><span><b data-i18n="home.local">2 players on this device</b><span class="small" data-i18n="home.localSub">Pass the phone between moves</span></span></button>
+  </div>
+  <button class="lnk" id="goManual" data-i18n="home.manual">No server? Swap codes by hand</button>
   <div class="card inst" id="instCard" hidden>
     <p class="small" id="instTxt"></p>
     <div class="row"><button class="b" id="instBtn" hidden data-i18n="inst.install">Install app</button><button class="b g" id="instNo" data-i18n="inst.no">Not now</button></div>
@@ -347,9 +372,9 @@ en:{
 'a.invite':'Invite code','a.answer':'Answer code','a.cam':'Camera preview','a.colour':'Colour {c}',
 'title.home':'Checkers','title.ai':'Vs computer','title.online':'Play online',
 'mode.local':'2 players','mode.ai':'Computer','mode.online':'Online',
-'home.choose':'Choose how you want to play','home.local':'2 players on this device','home.localSub':'Pass the phone between moves',
-'home.ai':'Play the computer','home.aiSub':'Easy, normal or hard','home.online':'Play online',
-'home.onlineSub':'With a friend, peer-to-peer','home.onlineOff':'Needs an internet connection',
+'home.local':'2 players on this device','home.localSub':'Pass the phone between moves',
+'home.ai':'Play the computer','home.aiSub':'Easy, normal or hard','home.onlineOff':'Needs an internet connection',
+'home.play':'Play','home.playSub':'Random opponent online','home.friendSub':'Send a link or show a QR code','home.offline':'Play offline','home.offlineSub':'Computer or 2 players','home.manual':'No server? Swap codes by hand',
 'inst.install':'Install app','inst.no':'Not now',
 'pwa.prompt':'Install Checkers on this device: it opens from your home screen and plays offline against the computer or a friend on the same device.',
 'pwa.ios':'Install Checkers: tap the Share button, then Add to Home Screen. It then opens full screen and plays offline.',
@@ -445,9 +470,9 @@ es:{
 'a.invite':'Código de invitación','a.answer':'Código de respuesta','a.cam':'Vista de la cámara','a.colour':'Color {c}',
 'title.home':'Damas','title.ai':'Contra la computadora','title.online':'Jugar en línea',
 'mode.local':'2 jugadores','mode.ai':'Computadora','mode.online':'En línea',
-'home.choose':'Elige cómo quieres jugar','home.local':'2 jugadores en este dispositivo','home.localSub':'Pásense el teléfono en cada jugada',
-'home.ai':'Jugar contra la computadora','home.aiSub':'Fácil, normal o difícil','home.online':'Jugar en línea',
-'home.onlineSub':'Con un amigo, de igual a igual','home.onlineOff':'Necesita conexión a internet',
+'home.local':'2 jugadores en este dispositivo','home.localSub':'Pásense el teléfono en cada jugada',
+'home.ai':'Jugar contra la computadora','home.aiSub':'Fácil, normal o difícil','home.onlineOff':'Necesita conexión a internet',
+'home.play':'Jugar','home.playSub':'Rival al azar en línea','home.friendSub':'Envía un enlace o muestra un código QR','home.offline':'Jugar sin conexión','home.offlineSub':'Computadora o 2 jugadores','home.manual':'¿Sin servidor? Intercambien códigos a mano',
 'inst.install':'Instalar app','inst.no':'Ahora no',
 'pwa.prompt':'Instala Damas en este dispositivo: se abre desde tu pantalla de inicio y funciona sin conexión contra la computadora o con un amigo en el mismo dispositivo.',
 'pwa.ios':'Instala Damas: toca el botón Compartir y luego Agregar a inicio. Se abrirá en pantalla completa y funcionará sin conexión.',
@@ -543,9 +568,9 @@ pt:{
 'a.invite':'Código de convite','a.answer':'Código de resposta','a.cam':'Visualização da câmera','a.colour':'Cor {c}',
 'title.home':'Damas','title.ai':'Computador','title.online':'Online',
 'mode.local':'2 jogadores','mode.ai':'Computador','mode.online':'Online',
-'home.choose':'Escolha como você quer jogar','home.local':'2 jogadores neste aparelho','home.localSub':'Passem o celular a cada jogada',
-'home.ai':'Jogar contra o computador','home.aiSub':'Fácil, normal ou difícil','home.online':'Jogar online',
-'home.onlineSub':'Com um amigo, ponto a ponto','home.onlineOff':'Precisa de conexão com a internet',
+'home.local':'2 jogadores neste aparelho','home.localSub':'Passem o celular a cada jogada',
+'home.ai':'Jogar contra o computador','home.aiSub':'Fácil, normal ou difícil','home.onlineOff':'Precisa de conexão com a internet',
+'home.play':'Jogar','home.playSub':'Adversário aleatório online','home.friendSub':'Envie um link ou mostre um QR code','home.offline':'Jogar offline','home.offlineSub':'Computador ou 2 jogadores','home.manual':'Sem servidor? Troquem códigos manualmente',
 'inst.install':'Instalar app','inst.no':'Agora não',
 'pwa.prompt':'Instale o Damas neste aparelho: ele abre na sua tela inicial e funciona offline contra o computador ou com um amigo no mesmo aparelho.',
 'pwa.ios':'Instale o Damas: toque no botão Compartilhar e depois em Adicionar à Tela de Início. Ele abre em tela cheia e funciona offline.',
@@ -641,9 +666,9 @@ ru:{
 'a.invite':'Код приглашения','a.answer':'Код ответа','a.cam':'Изображение с камеры','a.colour':'Цвет {c}',
 'title.home':'Шашки','title.ai':'Компьютер','title.online':'Онлайн',
 'mode.local':'2 игрока','mode.ai':'Компьютер','mode.online':'Онлайн',
-'home.choose':'Выберите, как играть','home.local':'2 игрока на одном устройстве','home.localSub':'Передавайте телефон после каждого хода',
-'home.ai':'Играть с компьютером','home.aiSub':'Легко, средне или сложно','home.online':'Играть онлайн',
-'home.onlineSub':'С другом, напрямую (P2P)','home.onlineOff':'Нужно подключение к интернету',
+'home.local':'2 игрока на одном устройстве','home.localSub':'Передавайте телефон после каждого хода',
+'home.ai':'Играть с компьютером','home.aiSub':'Легко, средне или сложно','home.onlineOff':'Нужно подключение к интернету',
+'home.play':'Играть','home.playSub':'Случайный соперник онлайн','home.friendSub':'Отправьте ссылку или покажите QR-код','home.offline':'Играть офлайн','home.offlineSub':'Компьютер или 2 игрока','home.manual':'Нет сервера? Обменяйтесь кодами вручную',
 'inst.install':'Установить','inst.no':'Не сейчас',
 'pwa.prompt':'Установите Шашки на это устройство: игра открывается с главного экрана и работает без интернета против компьютера или с другом на одном устройстве.',
 'pwa.ios':'Установите Шашки: нажмите «Поделиться», затем «На экран Домой». Игра откроется на весь экран и будет работать без интернета.',
@@ -739,9 +764,9 @@ fr:{
 'a.invite':'Code d\'invitation','a.answer':'Code de réponse','a.cam':'Aperçu de la caméra','a.colour':'Couleur {c}',
 'title.home':'Dames','title.ai':'Contre l\'ordinateur','title.online':'Jouer en ligne',
 'mode.local':'2 joueurs','mode.ai':'Ordinateur','mode.online':'En ligne',
-'home.choose':'Choisissez comment jouer','home.local':'2 joueurs sur cet appareil','home.localSub':'Passez-vous le téléphone à chaque coup',
-'home.ai':'Jouer contre l\'ordinateur','home.aiSub':'Facile, normal ou difficile','home.online':'Jouer en ligne',
-'home.onlineSub':'Avec un ami, en pair-à-pair','home.onlineOff':'Nécessite une connexion internet',
+'home.local':'2 joueurs sur cet appareil','home.localSub':'Passez-vous le téléphone à chaque coup',
+'home.ai':'Jouer contre l\'ordinateur','home.aiSub':'Facile, normal ou difficile','home.onlineOff':'Nécessite une connexion internet',
+'home.play':'Jouer','home.playSub':'Adversaire au hasard en ligne','home.friendSub':'Envoyez un lien ou montrez un QR code','home.offline':'Jouer hors ligne','home.offlineSub':'Ordinateur ou 2 joueurs','home.manual':'Pas de serveur ? Échangez des codes à la main',
 'inst.install':'Installer l\'app','inst.no':'Plus tard',
 'pwa.prompt':'Installez Dames sur cet appareil : l\'app s\'ouvre depuis l\'écran d\'accueil et fonctionne hors ligne contre l\'ordinateur ou avec un ami sur le même appareil.',
 'pwa.ios':'Installez Dames : touchez le bouton Partager, puis Sur l\'écran d\'accueil. L\'app s\'ouvre alors en plein écran et fonctionne hors ligne.',
@@ -837,9 +862,9 @@ tr:{
 'a.invite':'Davet kodu','a.answer':'Yanıt kodu','a.cam':'Kamera önizlemesi','a.colour':'Renk {c}',
 'title.home':'Dama','title.ai':'Bilgisayara karşı','title.online':'Çevrim içi oyna',
 'mode.local':'2 oyuncu','mode.ai':'Bilgisayar','mode.online':'Çevrim içi',
-'home.choose':'Nasıl oynamak istediğinizi seçin','home.local':'Bu cihazda 2 oyuncu','home.localSub':'Her hamlede telefonu birbirinize verin',
-'home.ai':'Bilgisayara karşı oyna','home.aiSub':'Kolay, normal veya zor','home.online':'Çevrim içi oyna',
-'home.onlineSub':'Bir arkadaşla, eşler arası','home.onlineOff':'İnternet bağlantısı gerekir',
+'home.local':'Bu cihazda 2 oyuncu','home.localSub':'Her hamlede telefonu birbirinize verin',
+'home.ai':'Bilgisayara karşı oyna','home.aiSub':'Kolay, normal veya zor','home.onlineOff':'İnternet bağlantısı gerekir',
+'home.play':'Oyna','home.playSub':'Çevrim içi rastgele rakip','home.friendSub':'Bağlantı gönderin veya QR kodu gösterin','home.offline':'Çevrim dışı oyna','home.offlineSub':'Bilgisayar veya 2 oyuncu','home.manual':'Sunucu yok mu? Kodları elle paylaşın',
 'inst.install':'Uygulamayı yükle','inst.no':'Şimdi değil',
 'pwa.prompt':'Dama uygulamasını bu cihaza yükleyin: ana ekrandan açılır ve bilgisayara ya da aynı cihazdaki bir arkadaşa karşı çevrim dışı da çalışır.',
 'pwa.ios':'Dama uygulamasını yükleyin: Paylaş düğmesine, ardından Ana Ekrana Ekle\'ye dokunun. Uygulama tam ekran açılır ve çevrim dışı çalışır.',
@@ -935,9 +960,9 @@ uk:{
 'a.invite':'Код запрошення','a.answer':'Код відповіді','a.cam':'Зображення з камери','a.colour':'Колір {c}',
 'title.home':'Шашки','title.ai':'Комп\'ютер','title.online':'Онлайн',
 'mode.local':'2 гравці','mode.ai':'Комп\'ютер','mode.online':'Онлайн',
-'home.choose':'Оберіть, як грати','home.local':'2 гравці на одному пристрої','home.localSub':'Передавайте телефон після кожного ходу',
-'home.ai':'Грати з комп\'ютером','home.aiSub':'Легко, середньо або складно','home.online':'Грати онлайн',
-'home.onlineSub':'З другом, напряму (P2P)','home.onlineOff':'Потрібне підключення до інтернету',
+'home.local':'2 гравці на одному пристрої','home.localSub':'Передавайте телефон після кожного ходу',
+'home.ai':'Грати з комп\'ютером','home.aiSub':'Легко, середньо або складно','home.onlineOff':'Потрібне підключення до інтернету',
+'home.play':'Грати','home.playSub':'Випадковий суперник онлайн','home.friendSub':'Надішліть посилання або покажіть QR-код','home.offline':'Грати офлайн','home.offlineSub':'Комп\'ютер або 2 гравці','home.manual':'Немає сервера? Обміняйтеся кодами вручну',
 'inst.install':'Встановити','inst.no':'Не зараз',
 'pwa.prompt':'Встановіть Шашки на цей пристрій: гра відкривається з головного екрана і працює без інтернету проти комп\'ютера або з другом на одному пристрої.',
 'pwa.ios':'Встановіть Шашки: натисніть «Поділитися», потім «На початковий екран». Гра відкриється на весь екран і працюватиме без інтернету.',
@@ -1033,9 +1058,9 @@ it:{
 'a.invite':'Codice di invito','a.answer':'Codice di risposta','a.cam':'Anteprima della fotocamera','a.colour':'Colore {c}',
 'title.home':'Dama','title.ai':'Computer','title.online':'Online',
 'mode.local':'2 giocatori','mode.ai':'Computer','mode.online':'Online',
-'home.choose':'Scegli come vuoi giocare','home.local':'2 giocatori su questo dispositivo','home.localSub':'Passatevi il telefono a ogni mossa',
-'home.ai':'Gioca contro il computer','home.aiSub':'Facile, normale o difficile','home.online':'Gioca online',
-'home.onlineSub':'Con un amico, peer-to-peer','home.onlineOff':'Serve una connessione a internet',
+'home.local':'2 giocatori su questo dispositivo','home.localSub':'Passatevi il telefono a ogni mossa',
+'home.ai':'Gioca contro il computer','home.aiSub':'Facile, normale o difficile','home.onlineOff':'Serve una connessione a internet',
+'home.play':'Gioca','home.playSub':'Avversario a caso online','home.friendSub':'Invia un link o mostra un codice QR','home.offline':'Gioca offline','home.offlineSub':'Computer o 2 giocatori','home.manual':'Niente server? Scambiatevi i codici a mano',
 'inst.install':'Installa l\'app','inst.no':'Non ora',
 'pwa.prompt':'Installa Dama su questo dispositivo: si apre dalla schermata Home e funziona anche offline contro il computer o con un amico sullo stesso dispositivo.',
 'pwa.ios':'Installa Dama: tocca il pulsante Condividi, poi Aggiungi alla schermata Home. L\'app si apre a schermo intero e funziona offline.',
@@ -1131,9 +1156,9 @@ nl:{
 'a.invite':'Uitnodigingscode','a.answer':'Antwoordcode','a.cam':'Camerabeeld','a.colour':'Kleur {c}',
 'title.home':'Dammen','title.ai':'Computer','title.online':'Online',
 'mode.local':'2 spelers','mode.ai':'Computer','mode.online':'Online',
-'home.choose':'Kies hoe je wilt spelen','home.local':'2 spelers op dit apparaat','home.localSub':'Geef de telefoon door na elke zet',
-'home.ai':'Speel tegen de computer','home.aiSub':'Makkelijk, normaal of moeilijk','home.online':'Online spelen',
-'home.onlineSub':'Met een vriend, peer-to-peer','home.onlineOff':'Heeft een internetverbinding nodig',
+'home.local':'2 spelers op dit apparaat','home.localSub':'Geef de telefoon door na elke zet',
+'home.ai':'Speel tegen de computer','home.aiSub':'Makkelijk, normaal of moeilijk','home.onlineOff':'Heeft een internetverbinding nodig',
+'home.play':'Spelen','home.playSub':'Willekeurige tegenstander online','home.friendSub':'Stuur een link of laat een QR-code zien','home.offline':'Offline spelen','home.offlineSub':'Computer of 2 spelers','home.manual':'Geen server? Wissel codes met de hand uit',
 'inst.install':'App installeren','inst.no':'Niet nu',
 'pwa.prompt':'Installeer Dammen op dit apparaat: het opent vanaf je beginscherm en werkt offline tegen de computer of met een vriend op hetzelfde apparaat.',
 'pwa.ios':'Installeer Dammen: tik op de knop Deel en dan op Zet op beginscherm. Daarna opent het schermvullend en werkt het offline.',
@@ -1229,9 +1254,9 @@ pl:{
 'a.invite':'Kod zaproszenia','a.answer':'Kod odpowiedzi','a.cam':'Podgląd z kamery','a.colour':'Kolor {c}',
 'title.home':'Warcaby','title.ai':'Komputer','title.online':'Gra online',
 'mode.local':'2 graczy','mode.ai':'Komputer','mode.online':'Online',
-'home.choose':'Wybierz, jak chcesz grać','home.local':'2 graczy na tym urządzeniu','home.localSub':'Podawaj telefon po każdym ruchu',
-'home.ai':'Graj z komputerem','home.aiSub':'Łatwy, normalny lub trudny','home.online':'Graj online',
-'home.onlineSub':'Ze znajomym, peer-to-peer','home.onlineOff':'Wymaga połączenia z internetem',
+'home.local':'2 graczy na tym urządzeniu','home.localSub':'Podawaj telefon po każdym ruchu',
+'home.ai':'Graj z komputerem','home.aiSub':'Łatwy, normalny lub trudny','home.onlineOff':'Wymaga połączenia z internetem',
+'home.play':'Graj','home.playSub':'Losowy przeciwnik online','home.friendSub':'Wyślij link albo pokaż kod QR','home.offline':'Graj offline','home.offlineSub':'Komputer albo 2 graczy','home.manual':'Brak serwera? Wymień kody ręcznie',
 'inst.install':'Zainstaluj aplikację','inst.no':'Nie teraz',
 'pwa.prompt':'Zainstaluj Warcaby na tym urządzeniu: otworzysz je z ekranu głównego i zagrasz offline z komputerem lub ze znajomym na tym samym urządzeniu.',
 'pwa.ios':'Zainstaluj Warcaby: stuknij przycisk Udostępnij, a potem Do ekranu początkowego. Gra otworzy się wtedy na pełnym ekranie i zadziała offline.',
@@ -1327,9 +1352,9 @@ cs:{
 'a.invite':'Kód pozvánky','a.answer':'Kód odpovědi','a.cam':'Náhled kamery','a.colour':'Barva {c}',
 'title.home':'Dáma','title.ai':'Počítač','title.online':'Hra online',
 'mode.local':'2 hráči','mode.ai':'Počítač','mode.online':'Online',
-'home.choose':'Vyber si, jak chceš hrát','home.local':'2 hráči na tomto zařízení','home.localSub':'Po každém tahu si předejte telefon',
-'home.ai':'Hrát proti počítači','home.aiSub':'Lehká, normální nebo těžká','home.online':'Hrát online',
-'home.onlineSub':'S kamarádem, peer-to-peer','home.onlineOff':'Vyžaduje připojení k internetu',
+'home.local':'2 hráči na tomto zařízení','home.localSub':'Po každém tahu si předejte telefon',
+'home.ai':'Hrát proti počítači','home.aiSub':'Lehká, normální nebo těžká','home.onlineOff':'Vyžaduje připojení k internetu',
+'home.play':'Hrát','home.playSub':'Náhodný soupeř online','home.friendSub':'Pošli odkaz nebo ukaž QR kód','home.offline':'Hrát offline','home.offlineSub':'Počítač nebo 2 hráči','home.manual':'Bez serveru? Vyměňte si kódy ručně',
 'inst.install':'Nainstalovat aplikaci','inst.no':'Teď ne',
 'pwa.prompt':'Nainstaluj si Dámu do tohoto zařízení: otevřeš ji z plochy a offline zahraješ proti počítači nebo s kamarádem na stejném zařízení.',
 'pwa.ios':'Nainstaluj si Dámu: klepni na tlačítko Sdílet a pak na Přidat na plochu. Hra se pak otevře na celou obrazovku a funguje offline.',
@@ -1425,9 +1450,9 @@ fil:{
 'a.invite':'Code ng imbitasyon','a.answer':'Code ng sagot','a.cam':'Preview ng camera','a.colour':'Kulay {c}',
 'title.home':'Dama','title.ai':'Kompyuter','title.online':'Online',
 'mode.local':'2 manlalaro','mode.ai':'Kompyuter','mode.online':'Online',
-'home.choose':'Piliin kung paano ka maglalaro','home.local':'2 manlalaro sa device na ito','home.localSub':'Ipasa ang phone sa bawat galaw',
-'home.ai':'Kalabanin ang kompyuter','home.aiSub':'Madali, normal o mahirap','home.online':'Maglaro online',
-'home.onlineSub':'Kasama ang kaibigan, peer-to-peer','home.onlineOff':'Kailangan ng internet',
+'home.local':'2 manlalaro sa device na ito','home.localSub':'Ipasa ang phone sa bawat galaw',
+'home.ai':'Kalabanin ang kompyuter','home.aiSub':'Madali, normal o mahirap','home.onlineOff':'Kailangan ng internet',
+'home.play':'Maglaro','home.playSub':'Random na kalaban online','home.friendSub':'Magpadala ng link o ipakita ang QR code','home.offline':'Maglaro offline','home.offlineSub':'Kompyuter o 2 manlalaro','home.manual':'Walang server? Magpalitan ng code nang mano-mano',
 'inst.install':'I-install ang app','inst.no':'Mamaya na',
 'pwa.prompt':'I-install ang Dama sa device na ito: bubukas ito mula sa home screen at puwedeng laruin offline laban sa kompyuter o sa kaibigan sa parehong device.',
 'pwa.ios':'I-install ang Dama: i-tap ang Share, tapos Add to Home Screen. Bubukas ito nang full screen at puwedeng laruin offline.',
@@ -2220,9 +2245,17 @@ $('leaveStay').onclick=()=>$('leaveDlg').close();
 $('leaveGo').onclick=()=>{$('leaveDlg').close();allowLeave=true;history.back();};
 window.addEventListener('hashchange',route);
 function startGame(m){mode=m;started=true;newGame();go('game');}
+// Home (redesign): Play finds a random opponent, Play a friend opens a room (link + QR),
+// Play offline unfolds computer / 2 players. Without the match server (file://, offline)
+// both online buttons open the online screen, which explains why and offers swapping codes.
+(function homeBoard(){let h='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const d=(r+c)%2===1,p=d&&r<3?'w':d&&r>4?'r':'';h+=`<div class="sq${d?' d':''}">${p?`<i class="pc ${p}"></i>`:''}</div>`;}$('homeBoard').innerHTML=h;})();
+function homeOnline(a){if(navigator.onLine&&canMatch())openMatch(a);go('setup-online');}
+$('goPlay').onclick=()=>homeOnline('queue');
+$('goFriend').onclick=()=>homeOnline('room');
+$('goManual').onclick=()=>go('setup-online');
+$('goOffline').onclick=()=>{const b=$('goOffline'),open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(open));$('offBox').hidden=!open;};
 $('goLocal').onclick=()=>startGame('local');
 $('goAI').onclick=()=>go('setup-ai');
-$('goOnline').onclick=()=>go('setup-online');
 $('homeBtn').onclick=()=>{closeMenu();go('home');};
 $('backBtn').onclick=()=>go(screen==='setup-online'&&dropped()?'game':parentOf(screen)||'home');
 function renderSeg(id,v){[...$(id).children].forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.v===v)));}
@@ -2809,8 +2842,8 @@ function pwaNow(){
 function renderPwa(){
   const v=pwaNow();
   $('instCard').hidden=!v.install;$('instBtn').hidden=v.install!=='prompt';$('instTxt').textContent=v.text;
-  $('offNote').hidden=!v.offline;$('goOnline').classList.toggle('off',v.offline);
-  $('onlineSub').textContent=t(v.offline?'home.onlineOff':'home.onlineSub');
+  $('offNote').hidden=!v.offline;$('goPlay').classList.toggle('off',v.offline);$('goFriend').classList.toggle('off',v.offline);
+  $('playSub').textContent=t(v.offline?'home.onlineOff':'home.playSub');$('friendSub').textContent=t(v.offline?'home.onlineOff':'home.friendSub');
   ['hostBtn','joinBtn','resGo','reconBtn','quickBtn','friendBtn'].forEach(id=>$(id).disabled=v.offline);
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instPrompt=e;renderPwa();});

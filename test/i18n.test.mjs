@@ -484,3 +484,16 @@ test('Filipino reaches the game-over dialog, the lobby and the resume prompt', (
   assert.equal(G.resumeLabel({ ...rec, moves: Array(7).fill([1, 2]) }), 'Naputol ang laro laban kay Maria pagkatapos ng 7 galaw. Ikaw ang Pula.');
   G.setLang('en');
 });
+
+test('home (redesign): board, Play, Play a friend, Play offline with computer and 2 players', () => {
+  const home = html.slice(html.indexOf('<section id="scrHome"'), html.indexOf('<section id="scrAI"'));
+  const ids = [...home.matchAll(/id="(\w+)"/g)].map((m) => m[1]);
+  for (const id of ['homeBoard', 'goPlay', 'goFriend', 'goOffline', 'offBox', 'goAI', 'goLocal', 'goManual']) assert.ok(ids.includes(id), id);
+  assert.ok(ids.indexOf('homeBoard') < ids.indexOf('goPlay') && ids.indexOf('goPlay') < ids.indexOf('goFriend') && ids.indexOf('goFriend') < ids.indexOf('goOffline'), 'board, then Play, Play a friend, Play offline');
+  assert.match(home, /id="goOffline" aria-expanded="false" aria-controls="offBox"/);
+  const off = home.slice(home.indexOf('id="offBox"'));
+  assert.ok(off.indexOf('goAI') < off.indexOf('goManual') && off.indexOf('goLocal') < off.indexOf('goManual'), 'computer and 2 players sit inside Play offline');
+  assert.match(script, /\$\('goPlay'\)\.onclick=\(\)=>homeOnline\('queue'\)/, 'Play finds a random opponent');
+  assert.match(script, /\$\('goFriend'\)\.onclick=\(\)=>homeOnline\('room'\)/, 'Play a friend opens a room with link and QR');
+  for (const l of Object.keys(I.STR)) for (const k of ['home.play', 'home.playSub', 'home.friendSub', 'home.offline', 'home.offlineSub', 'home.manual']) assert.ok(I.STR[l][k], `${l} ${k}`);
+});

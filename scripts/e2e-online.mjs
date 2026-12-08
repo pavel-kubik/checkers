@@ -39,7 +39,7 @@ async function pair(browser, aPatch) {
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(BASE + '/#home');
-    await page.click('#goOnline');
+    await page.click('#goManual');
     return page;
   };
   const A = await make({ viewport: { width: 360, height: 640 }, hasTouch: true }, aPatch);
