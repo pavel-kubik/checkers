@@ -334,12 +334,12 @@ details.code textarea{margin-bottom:10px}
 <script>
 {
 /*I18N*/
-// Localisation (T3.3; Portuguese T3.4, Russian and plurals T3.5, French T3.6, Turkish T3.7, Ukrainian T3.8, Italian T3.9): every UI string lives in STR, English first. t(key,{name}) fills
+// Localisation (T3.3; Portuguese T3.4, Russian and plurals T3.5, French T3.6, Turkish T3.7, Ukrainian T3.8, Italian T3.9, Dutch T3.10): every UI string lives in STR, English first. t(key,{name}) fills
 // {name} placeholders and falls back to English, then to the key. The language is picked
 // once from the saved choice, else the browser languages, else English; the profile
 // editor switches it. Static markup carries data-i18n (text), data-i18n-aria (aria-label)
 // and data-i18n-ph (placeholder) keys; applyI18n() fills them.
-const LANGS={en:'English',es:'Español',pt:'Português (Brasil)',ru:'Русский',fr:'Français',tr:'Türkçe',uk:'Українська',it:'Italiano'};
+const LANGS={en:'English',es:'Español',pt:'Português (Brasil)',ru:'Русский',fr:'Français',tr:'Türkçe',uk:'Українська',it:'Italiano',nl:'Nederlands'};
 const LANG_KEY='checkers.lang';
 const STR={
 en:{
@@ -1125,6 +1125,104 @@ it:{
 'sig.setName':'Scegli il tuo nome per avere un profilo verificato','sig.signing':'Firma del risultato con l\'avversario...',
 'sig.noReply':'Risultato non firmato - l\'avversario non ha risposto','sig.oppUnverified':'Il profilo dell\'avversario non è verificato - risultato non firmato',
 'sig.ok':'Risultato firmato dal server - {s}','sig.fail':'Risultato non firmato: {e}'
+},
+nl:{
+'a.back':'Terug','a.profile':'Profiel','a.menu':'Spelmenu','a.steps':'Verbindingsstappen','a.board':'Dambord',
+'a.invite':'Uitnodigingscode','a.answer':'Antwoordcode','a.cam':'Camerabeeld','a.colour':'Kleur {c}',
+'title.home':'Dammen','title.ai':'Computer','title.online':'Online',
+'mode.local':'2 spelers','mode.ai':'Computer','mode.online':'Online',
+'home.choose':'Kies hoe je wilt spelen','home.local':'2 spelers op dit apparaat','home.localSub':'Geef de telefoon door na elke zet',
+'home.ai':'Speel tegen de computer','home.aiSub':'Makkelijk, normaal of moeilijk','home.online':'Online spelen',
+'home.onlineSub':'Met een vriend, peer-to-peer','home.onlineOff':'Heeft een internetverbinding nodig',
+'inst.install':'App installeren','inst.no':'Niet nu',
+'pwa.prompt':'Installeer Dammen op dit apparaat: het opent vanaf je beginscherm en werkt offline tegen de computer of met een vriend op hetzelfde apparaat.',
+'pwa.ios':'Installeer Dammen: tik op de knop Deel en dan op Zet op beginscherm. Daarna opent het schermvullend en werkt het offline.',
+'ai.level':'Moeilijkheid','lvl.2':'Makkelijk','lvl.4':'Normaal','lvl.6':'Moeilijk','ai.colour':'Jouw kleur','ai.redFirst':'Rood - begint',
+'side.r':'Rood','side.w':'Wit','btn.start':'Start het spel',
+'on.offline':'Je bent offline. Online spelen heeft internet nodig - spelen op dit apparaat en tegen de computer werkt nog steeds.',
+'on.quick':'Speel tegen een willekeurige tegenstander','on.friend':'Speel tegen een vriend','on.manual':'Of wissel codes met de hand uit (werkt zonder server):',
+'on.host':'Spel aanmaken','on.join':'Meedoen','on.roomCode':'Kamercode','on.share':'Link delen','on.copy':'Link kopiëren','on.copied':'Gekopieerd',
+'on.keepWait':'Blijf wachten','on.invite':'Nodig een vriend uit','on.aiInstead':'Speel tegen de computer',
+'host.s1':'1. Laat je tegenstander dit scannen met de camera van zijn telefoon, of stuur de link','host.copyCode':'Code kopiëren',
+'host.show':'Uitnodigingscode tonen','host.s2':'2. Scan de antwoord-QR op zijn scherm, of plak zijn antwoordcode','host.scan':'Antwoord scannen',
+'host.ansPh':'Antwoordcode...','host.connect':'Verbinden',
+'join.s1':'1. Plak de uitnodigingscode van de maker','join.ph':'Uitnodigingscode...','join.create':'Antwoord maken',
+'join.s2':'2. Laat de maker deze antwoord-QR scannen, of kopieer het antwoord en stuur het terug, en wacht dan','join.show':'Antwoordcode tonen','join.copy':'Antwoord kopiëren',
+'btn.retry':'Opnieuw','btn.cancel':'Annuleren','btn.back':'Terug','btn.reconnect':'Opnieuw verbinden','btn.discard':'Spel weggooien',
+'st.invite':'Uitnodiging','st.waitAns':'Wacht op antwoord','st.connecting':'Verbinden','st.connected':'Verbonden','st.sendAns':'Antwoord sturen',
+'st.find':'Tegenstander zoeken','st.waitOpp':'Wacht op tegenstander','st.share':'Link delen','st.waitFriend':'Wacht op vriend','st.joinRoom':'Kamer binnengaan',
+'fail.expiredHost':'De uitnodiging is verlopen: binnen 10 minuten kwam er geen antwoord. Opnieuw maakt een nieuwe uitnodiging.',
+'fail.expiredGuest':'De maker heeft binnen 10 minuten geen verbinding gemaakt. Probeer opnieuw, of vraag de maker om een nieuwe uitnodiging.',
+'fail.nat':'Jullie apparaten konden elkaar niet bereiken. Sommige netwerken (mobiele data, wifi op kantoor of school, sommige routers thuis) blokkeren directe verbindingen. Probeer het opnieuw met beide apparaten op dezelfde wifi, of zet een van de apparaten op een ander netwerk.',
+'fail.natRelay':' Ook de relayserver kon jullie niet verbinden.',
+'fail.noreply':'Verbonden, maar het andere spel antwoordde niet. Vraag je tegenstander de pagina te herladen en probeer het dan opnieuw.',
+'fail.closed':'Je tegenstander is weggegaan voordat het spel begon.',
+'fail.nortc':'Deze browser kan geen peer-to-peerverbindingen maken (WebRTC). Probeer een recente versie van Chrome, Safari of Firefox.',
+'fail.nomatch':'Snel spelen is nu niet beschikbaar. Wissel codes met de hand uit - dat werkt zonder server.',
+'fail.noroom':'Die kamer bestaat niet meer. Kamers werken één keer en verlopen na 10 minuten - vraag je vriend om een nieuwe link.',
+'fail.roomexp':'De kamer is verlopen: binnen 10 minuten deed niemand mee. Opnieuw maakt een nieuwe kamer.',
+'fail.nobody':'Binnen 10 minuten deed niemand mee. Probeer opnieuw om verder te zoeken, of nodig een vriend uit.',
+'fail.gone':'Je tegenstander is weggegaan voordat het spel begon. Probeer opnieuw om een andere tegenstander te vinden.',
+'fail.norejoin':'Je tegenstander heeft binnen 10 minuten niet opnieuw verbonden. Probeer opnieuw om te blijven wachten, of gooi het spel weg.',
+'fail.other':'Er ging iets mis.',
+'lob.idle':'Geen server: jij en je tegenstander wisselen twee codes uit (chat, e-mail, wat je wilt). De maker stuurt een uitnodiging, de gast stuurt een antwoord terug.',
+'lob.idleMatch':'Speel nu tegen een willekeurige tegenstander, of stuur een vriend een korte link. Zodra jullie gekoppeld zijn, verbinden jullie peer-to-peer.',
+'lob.rejoin':'Opnieuw verbinden: wacht op je tegenstander. Die moet het spel ook openen en op Opnieuw verbinden tikken.',
+'lob.slow':'Er is nu niemand online. Blijf wachten, nodig een vriend uit of speel tegen de computer.',
+'lob.looking':'Tegenstander zoeken...','lob.roomMake':'Kamer maken...','lob.roomJoin':'Naar de kamer van je vriend...',
+'lob.resHost':'Opnieuw verbinden: nieuwe uitnodiging maken...',
+'lob.resGuest':'Opnieuw verbinden: plak de nieuwe uitnodiging van je tegenstander, of open de nieuwe uitnodigingslink.',
+'lob.prep':'Je uitnodiging wordt gemaakt...','lob.paste':'Plak de uitnodigingscode van de maker, of open de uitnodigingslink.',
+'lob.roomWait':'Stuur deze link of laat de QR-code aan je vriend zien. Het spel begint zodra hij hem opent. De kamer is 10 minuten geldig.',
+'lob.resPrefix':'Je spel wordt hersteld. ',
+'lob.waitHost':'Stuur de uitnodiging naar je tegenstander en scan of plak daarna zijn antwoord hieronder. De uitnodiging is 10 minuten geldig.',
+'lob.waitGuest':'Stuur dit antwoord terug naar de maker. De verbinding start zodra die het scant of plakt.',
+'lob.oppBack':'Je tegenstander is terug - verbinden...','lob.connecting':'Verbinden met je tegenstander...',
+'lob.restoring':'Verbonden - je spel wordt hersteld...','lob.exchanging':'Verbonden - profielen uitwisselen...',
+'lob.starting':'Klaar - het spel begint...','lob.readyHost':'Klaar. Start het spel wanneer je wilt.',
+'lob.readyGuest':'Klaar. Wacht tot de maker het spel start.',
+'lob.noSaved':'Je tegenstander heeft dit spel niet meer opgeslagen. Begin een nieuw spel.',
+'opp.verified':'✓ Geverifieerde score: {s}','opp.unverified':'Niet-geverifieerd profiel - de uitslag wordt niet ondertekend','opp.local':'Lokaal profiel (geen server op deze pagina)',
+'code.badAnswer':'Dat is geen geldige antwoordcode - vraag je tegenstander hem opnieuw te kopiëren.',
+'code.badInvite':'Dat is geen geldige uitnodigingscode - vraag de maker hem opnieuw te kopiëren.',
+'code.gathering':'Netwerkgegevens verzamelen...','inv.prep':'Uitnodiging maken...',
+'inv.long':'Uitnodiging te lang voor een QR-code - gebruik Link delen of Link kopiëren','ans.long':'Antwoord te lang voor een QR-code - gebruik Antwoord kopiëren',
+'qr.room':'QR-code van de kamer - scan hem met een telefooncamera om mee te doen','qr.invite':'QR-code van de uitnodiging - scan hem met een telefooncamera om mee te doen',
+'qr.answer':'QR-code van het antwoord - de maker scant hem met Antwoord scannen','share.text':'Speel een potje dammen met me - open de link om mee te doen',
+'scan.ttl':'Antwoord scannen','scan.starting':'Camera starten...',
+'scan.blocked':'Toegang tot de camera is geblokkeerd. Sta de camera toe voor deze pagina, of plak de antwoordcode.',
+'scan.noCam':'Geen camera beschikbaar. Plak de antwoordcode.',
+'scan.point':'Richt de camera op de antwoord-QR op het scherm van je tegenstander.',
+'scan.own':'Dat is je eigen uitnodiging. Scan de antwoord-QR op het scherm van je tegenstander.',
+'scan.notAnswer':'Die QR is geen antwoordcode. Scan de antwoord-QR in het andere spel.',
+'game.toMove':'Aan zet','game.result':'Uitslag','game.moves':'Zetten','game.noMoves':'Nog geen zetten',
+'game.pieces':'{n} schijf|{n} schijven','game.kings':', {n} dam|, {n} dammen','game.k':'D',
+'drop.codes':'Stelling opgeslagen. Wissel nieuwe codes uit om verder te spelen.','drop.tap':'Stelling opgeslagen. Tik op Opnieuw verbinden - je tegenstander ook.',
+'g.drawR':'Remise - {reason}','g.winsR':'{name} wint ({reason})','g.reconnecting':'Opnieuw verbinden...','g.lost':'Verbinding verbroken',
+'g.oppGone':'Tegenstander verbroken','g.thinking':'De computer denkt na...','g.yourMove':'Jij bent aan zet','g.toMove':'{name} is aan zet',
+'g.capture':' - slaan is verplicht',
+'menu.undo':'Zet terug','menu.resign':'Opgeven','menu.new':'Nieuw spel','menu.home':'Start','menu.close':'Sluiten',
+'over.head':'Spel voorbij','over.view':'Bord bekijken','res.draw':'Remise','res.win':'Je wint!','res.lose':'Je verliest','res.wins':'{name} wint',
+'rm.rematch':'Revanche','rm.left':'Tegenstander is weg','rm.signing':'Uitslag ondertekenen...','rm.swap':'Revanche - kleuren wisselen','rm.starting':'Starten...',
+'reason.noMoves':'geen zetten meer','reason.quiet':'40 zetten zonder vooruitgang','reason.resigned':'{side} heeft opgegeven','reason.left':'{side} heeft het spel verlaten',
+'end.sending':'Je tegenstander inlichten...','end.ok':'Tegenstander ingelicht ✓','end.failed':'Je tegenstander was niet bereikbaar',
+'leave.ttl':'Dit spel verlaten?','leave.stay':'Verder spelen','leave.go':'Spel verlaten','leave.local':'Het huidige spel gaat verloren.',
+'leave.resign':'Weggaan betekent opgeven - je tegenstander wint.','leave.giveUp':'Weggaan betekent dat je dit spel opgeeft - je kunt niet opnieuw verbinden.',
+'b.waitSign':'Even wachten - de laatste uitslag wordt ondertekend','b.lostTap':'Verbinding verbroken - tik op Opnieuw verbinden','b.youPlay':'Je speelt met {side}',
+'b.reconnected':'Opnieuw verbonden - je speelt met {side}',
+'resume':'Het spel tegen {opp} is onderbroken na {n} zet. Je speelt met {side}.|Het spel tegen {opp} is onderbroken na {n} zetten. Je speelt met {side}.',
+'p.you':'Jij','p.opp':'Tegenstander','p.computer':'Computer ({lvl})','p.setName':'Naam kiezen','p.local':'Lokaal','p.won':'{side} wint',
+'prof.ttl':'Jouw profiel','prof.name':'Naam','prof.colour':'Kleur','prof.country':'Land','prof.search':'Land zoeken',
+'prof.lang':'Taal','prof.device':'Dit apparaat (alle modi)','prof.wins':'Gewonnen','prof.losses':'Verloren','prof.draws':'Remises',
+'prof.recent':'Recente spellen','prof.reset':'Statistieken wissen','prof.save':'Opslaan','prof.noFlag':'Geen vlag','prof.noCountry':'Geen land gevonden',
+'prof.nowNone':'- geen vlag','h.w':'Gewonnen','h.l':'Verloren','h.d':'Remise','h.none':'Nog geen spellen',
+'v.local':'Alleen een lokaal profiel: open de online versie voor een profiel dat de server ondertekent.','v.ok':'Geverifieerd door de server','v.version':'versie',
+'v.record':'Ondertekende online score:','v.err':'Serverfout: {e}','v.save':'Sla een naam op om een ondertekend profiel aan te maken.',
+'store.ok':'Alleen in deze browser opgeslagen (localStorage).','store.no':'Opslag niet beschikbaar - het profiel blijft tot je de pagina sluit.',
+'stats':'{w}G {l}V {d}R','stats.w':'G','stats.l':'V','stats.d':'R','badge.unverified':'niet geverifieerd',
+'sig.setName':'Kies je naam voor een geverifieerd profiel','sig.signing':'Uitslag ondertekenen met tegenstander...',
+'sig.noReply':'Uitslag niet ondertekend - tegenstander reageerde niet','sig.oppUnverified':'Profiel van tegenstander is niet geverifieerd - uitslag niet ondertekend',
+'sig.ok':'Uitslag ondertekend door de server - {s}','sig.fail':'Uitslag niet ondertekend: {e}'
 }
 };
 let LANG='en';
@@ -1142,6 +1240,7 @@ const PLURAL_RULES={
 // Ukrainian uses the same 1|2-4|5+ rule as Russian (1 хід, 2 ходи, 5 ходів).
 PLURAL_RULES.uk=PLURAL_RULES.ru;
 // Italian needs no entry: the default one|other rule fits (0 pedine, 1 pedina, 2 pedine).
+// Dutch needs none either (0 schijven, 1 schijf, 2 schijven).
 const pluralForm=(l,n)=>(PLURAL_RULES[l]||(x=>Math.abs(x)===1?0:1))(Math.trunc(Number(n)||0));
 function t(k,v){
   const d=STR[LANG]||STR.en,l=k in d?LANG:'en';
