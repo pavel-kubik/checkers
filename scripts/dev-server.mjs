@@ -12,6 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { handle } from '../shared/server.js';
 import { Matchmaker, roomCode, rejoinParams } from '../shared/match.js';
+import { Counter, isStatsPath, statsRoute } from '../shared/stats.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const varsPath = join(root, '.dev.vars');
@@ -32,6 +33,12 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const port = Number(process.argv[2] || 8788);
 
 const mm = new Matchmaker();
+// Usage counters in memory (the Worker keeps them in the "stats" Durable Object).
+const statMem = new Map();
+const counter = new Counter({
+  async get(k) { return statMem.get(k); }, async put(k, v) { statMem.set(k, v); },
+  async delete(k) { statMem.delete(k); }, async list({ prefix }) { return new Map([...statMem].filter(([k]) => k.startsWith(prefix))); },
+});
 // Minimal RFC 6455 server side: handshake, unmasking client text frames, unmasked replies.
 function wsAccept(req, socket) {
   const key = req.headers['sec-websocket-key'];
@@ -70,7 +77,7 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${port}`);
   if (url.pathname.startsWith('/api/')) {
     const chunks = []; for await (const c of req) chunks.push(c);
-    const r = await handle(new Request(url, { method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) }), env);
+    const r = await (isStatsPath(url.pathname) ? (rq) => statsRoute(rq, env, counter) : (rq) => handle(rq, env))(new Request(url, { method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) }));
     res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer()));
     return;
   }

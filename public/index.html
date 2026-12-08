@@ -549,6 +549,20 @@ function pwaView(e){
 }
 /*END PWA*/
 
+/*ANALYTICS*/
+// Privacy-friendly analytics (T3.2), hosted page only (never from file://). Cloudflare Web
+// Analytics (cookieless) loads only when the Worker hands out a beacon token. The game sends
+// bare event names to POST /api/count, which adds 1 to a daily counter: no id, no cookie.
+const TRACK_EVENTS=['game_local','game_ai','game_online','online_ok','online_fail'];
+// Lobby failures that mean "could not connect" (not "nobody answered" or "cancelled").
+const FAIL_EVENT_REASONS=['nat','noreply','nortc','nomatch'];
+function trackUrl(proto,ev){return /^https?:$/.test(proto||'')&&TRACK_EVENTS.includes(ev)?'/api/count?e='+ev:null;}
+const failEvent=reason=>FAIL_EVENT_REASONS.includes(reason)?'online_fail':null;
+function beaconAttrs(proto,token){
+  return /^https?:$/.test(proto||'')&&/^[0-9a-f]{32}$/i.test(token||'')?{src:'https://static.cloudflareinsights.com/beacon.min.js',data:JSON.stringify({token})}:null;
+}
+/*END ANALYTICS*/
+
 /*RESUME*/
 // Reconnect and resume (T2.3): each device keeps the online game (id, its side and the
 // move list) in localStorage. After a drop the players swap new codes; the host sends
@@ -695,7 +709,7 @@ function clearResume(){RS=null;try{localStorage.removeItem(RESUME_KEY);}catch(e)
 const onlineSide=()=>peer&&peer.mySide||(started&&mode==='online'&&RS?RS.side:0);
 const dropped=()=>mode==='online'&&started&&!!G&&!G.over&&!(peer&&peer.live);
 const freshGame=()=>({board:initBoard(),turn:1,quiet:0,log:[],last:null,over:null});
-function newGame(){G=freshGame();undoStack=[];sel=null;aiBusy=false;anim=null;closeOver();render();maybeAI();}
+function newGame(){if(mode!=='online')track('game_'+mode);G=freshGame();undoStack=[];sel=null;aiBusy=false;anim=null;closeOver();render();maybeAI();}
 const sideName=s=>s===1?'Red':'White';
 // Country per side for the player bars: me in computer and online games, the opponent online.
 function flags(){
@@ -1144,7 +1158,7 @@ function lobby(phase,extra){
 function lobbyFail(reason,detail){
   if(L.phase==='idle'||L.phase==='failed')return;
   dlog('lobby failed',reason,'in phase',L.phase,detail||'');
-  const at=stepIndex(L);closePeer();closeMatch();lobby('failed',{reason,failedAt:at,detail:detail||('Failed in phase "'+L.phase+'" with reason "'+reason+'"')});
+  const at=stepIndex(L),ev=failEvent(reason);if(ev)track(ev);closePeer();closeMatch();lobby('failed',{reason,failedAt:at,detail:detail||('Failed in phase "'+L.phase+'" with reason "'+reason+'"')});
 }
 function lobbyReset(){stopScan();closePeer();closeMatch();$('ansBox').hidden=true;lobby('idle',{role:null,reason:'',opp:false,relay:false,resume:false,via:null,owner:false,slow:false,side:0});if(screen==='game')render();}
 function renderLobby(){
@@ -1197,7 +1211,7 @@ async function makePC(host){
 }
 function wireDC(dc){
   peer.dc=dc;const p=peer;
-  dc.onopen=()=>{if(peer!==p)return;peer.live=true;if(L.via)peer.via=L.via==='rejoin'?'match':L.via;closeMatch();if(inLobby())lobby('connected',{opp:false});send(hello());};
+  dc.onopen=()=>{if(peer!==p)return;peer.live=true;if(L.via)peer.via=L.via==='rejoin'?'match':L.via;closeMatch();if(inLobby()){track('online_ok');lobby('connected',{opp:false});}send(hello());};
   dc.onclose=()=>{
     if(peer!==p)return;
     if(inLobby()){peer.live=false;lobbyFail('closed','Data channel closed by the other side before the game started');return;}
@@ -1214,7 +1228,7 @@ function onDrop(p){
 }
 function startOnline(mySide,gid){
   peer.mySide=mySide;peer.gid=gid;setRes('');closeOver();anim=null;
-  mode='online';started=true;undoStack=[];
+  mode='online';started=true;undoStack=[];if(peer.host)track('game_online');
   if(L.phase!=='idle'){clearTimeout(lobT);L.phase='idle';L.role=null;L.resume=false;L.via=null;L.owner=false;}closeMatch();
   // via: the game was paired by the server, so a reconnect goes through the server as well.
   RS={v:1,gid,side:mySide,host:!!peer.host,opp:peer.opp?peer.opp.name:'',moves:[],t:Date.now(),via:peer.via||null};saveResume();
@@ -1510,6 +1524,21 @@ $('instBtn').onclick=async()=>{const p=instPrompt;if(!p)return;instPrompt=null;t
 $('instNo').onclick=()=>{try{localStorage.setItem(INSTALL_HINT_KEY,'no');}catch(e){}instPrompt=null;renderPwa();};
 if(pwaNow().sw)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+// ---------- analytics (ANALYTICS block) ----------
+function track(ev){
+  const u=trackUrl(location.protocol,ev);if(!u||!navigator.onLine)return;
+  try{if(!(navigator.sendBeacon&&navigator.sendBeacon(u)))fetch(u,{method:'POST',keepalive:true}).catch(()=>{});}catch(e){}
+}
+async function loadBeacon(){
+  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
+  try{
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),4000);
+    const r=await fetch('/api/config',{signal:ctl.signal});clearTimeout(t);if(!r.ok)return;
+    const a=beaconAttrs(location.protocol,(await r.json()).beacon);if(!a)return;
+    const sc=document.createElement('script');sc.defer=true;sc.src=a.src;sc.setAttribute('data-cf-beacon',a.data);document.head.appendChild(sc);
+  }catch(e){}
+}
+
 // ---------- boot ----------
 renderPwa();
 renderChip();G=freshGame();renderLobby();
@@ -1517,6 +1546,7 @@ if(!location.hash)history.replaceState(null,'','#home');
 route();
 const countryReady=resolveCountry();
 initServer();
+loadBeacon();
 // Debug mode: inspect the connection from the console (checkersDebug.lobby(), .peer(), .drop()).
 if(DEBUG)window.checkersDebug={lobby:()=>L,peer:()=>peer,saved:()=>RS,drop:()=>{try{peer&&peer.dc&&peer.dc.close();}catch(e){}}};
 }
