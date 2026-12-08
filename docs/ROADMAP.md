@@ -131,7 +131,11 @@ Depends: T3.5
 ### T3.12 Czech - Czechia, Slovakia
 Depends: T3.5
 
-### T3.13 Arabic - Middle East, North Africa
+### T3.13 Filipino (Tagalog) - Philippines
+Depends: T3.3
+- English stays a full option there (it is an official language); detect `fil` and `tl`.
+
+### T3.14 Arabic - Middle East, North Africa
 Depends: T3.3
 - Right-to-left layout (`dir="rtl"`, mirrored bars and back arrow; the board itself is not mirrored), checked at 360 px.
 
