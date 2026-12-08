@@ -104,6 +104,10 @@ textarea{height:84px;font:12px/1.3 ui-monospace,Menlo,monospace;resize:vertical;
 .steps li.done+li::after,.steps li.done+li.now::after{background:var(--ok)}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #f2b33d33}}
 p.bad,#lobMsg.bad{color:var(--bad)}
+.drop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:#ff7a6b1f;border:1px solid #ff7a6b66}
+.drop[hidden]{display:none}.drop span{flex:1 1 140px}
+#resCard{margin-bottom:12px;padding:10px;border-radius:10px;background:#ffffff0f;border:1px solid #ffffff1f}
+#resCard p{margin:0 0 8px}
 .opp{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;background:#ffffff10;margin-bottom:4px}
 .opp .av{width:44px;height:44px;font-size:16px}
 .opp b{display:block}
@@ -166,6 +170,10 @@ details.code textarea{margin-bottom:10px}
       <p class="small" id="lobMsg" role="status" aria-live="polite"></p>
       <p class="small bad" id="lobNote" role="alert" hidden></p>
       <div id="lobOpp" class="opp" hidden><span class="av" id="oppAv"></span><span><b id="oppName"></b><span class="small" id="oppRec"></span></span></div>
+      <div id="resCard" hidden>
+        <p class="small" id="resTxt"></p>
+        <div class="row"><button class="b" id="resGo">Reconnect</button><button class="b g" id="resDrop">Discard game</button></div>
+      </div>
       <div id="onStart" class="row">
         <button class="b" id="hostBtn">Host game</button>
         <button class="b g" id="joinBtn">Join game</button>
@@ -211,6 +219,7 @@ details.code textarea{margin-bottom:10px}
         <button class="b g" id="movesBtn" aria-expanded="false" aria-controls="moves">Moves</button>
       </div>
     </div>
+    <div class="drop" id="dropBar" role="alert" hidden><span>Position saved. Swap new codes to continue.</span><button class="b" id="reconBtn">Reconnect</button></div>
     <p class="small" id="resLine" style="margin:0" hidden></p>
     <div id="moves" hidden></div>
   </div>
@@ -341,10 +350,10 @@ function parseRoute(hash){
 // Where the in-page back button goes (the phone back button uses history instead).
 const parentOf=s=>s==='home'?null:'home';
 // A game is "running" when leaving it would throw away play: a local or computer game
-// with at least one move made, or a live online game that is not over.
+// with at least one move made, or an online game that is not over and is live or can be resumed.
 function gameRunning(s){
   if(!s.started||s.over)return false;
-  return s.mode==='online'?!!s.live:s.plies>0;
+  return s.mode==='online'?!!(s.live||s.resumable):s.plies>0;
 }
 /*END ROUTER*/
 
@@ -358,7 +367,7 @@ const LOBBY_LIMIT={wait:600000,connecting:30000,hello:15000};
 function lobbyLimit(L){
   if(L.phase==='wait')return LOBBY_LIMIT.wait;
   if(L.phase==='connecting')return LOBBY_LIMIT.connecting;
-  if(L.phase==='connected'&&!L.opp)return LOBBY_LIMIT.hello;
+  if(L.phase==='connected'&&(!L.opp||L.resume))return LOBBY_LIMIT.hello;
   return 0;
 }
 // Which failure a timed-out phase means.
@@ -383,10 +392,12 @@ function lobbyView(L){
   const host=L.role==='host',v={steps:lobbySteps(L),msg:'',bad:false,retry:false,cancel:L.phase!=='idle',start:false};
   switch(L.phase){
     case 'idle':v.msg='No server: you and your opponent swap two codes (chat, email, anything). The host sends an invite, the guest replies with an answer.';break;
-    case 'invite':v.msg=host?'Preparing your invite...':'Paste the host\'s invite code, or open their invite link.';break;
-    case 'wait':v.msg=host?'Send the invite to your opponent, then scan or paste their answer below. The invite is valid for 10 minutes.':'Send this answer back to the host. You connect as soon as they scan or paste it.';break;
+    case 'invite':v.msg=L.resume?(host?'Reconnecting: preparing a new invite...':'Reconnecting: paste the new invite from your opponent, or open their new invite link.'):
+      host?'Preparing your invite...':'Paste the host\'s invite code, or open their invite link.';break;
+    case 'wait':v.msg=(L.resume?'Reconnecting your game. ':'')+(host?'Send the invite to your opponent, then scan or paste their answer below. The invite is valid for 10 minutes.':'Send this answer back to the host. You connect as soon as they scan or paste it.');break;
     case 'connecting':v.msg='Connecting to your opponent...';break;
-    case 'connected':v.msg=!L.opp?'Connected - exchanging profiles...':host?'Ready. Start the game when you are.':'Ready. Waiting for the host to start the game.';v.start=host&&!!L.opp;break;
+    case 'connected':if(L.resume&&L.opp){v.msg='Connected - restoring your game...';break;}
+      v.msg=!L.opp?'Connected - exchanging profiles...':host?'Ready. Start the game when you are.':'Ready. Waiting for the host to start the game.';v.start=host&&!!L.opp;break;
     case 'failed':{
       const t=FAIL_TEXT[L.reason]||'Something went wrong.';
       v.msg=typeof t==='string'?t:t[host?'host':'guest'];
@@ -437,6 +448,54 @@ function slideFrames(pts){
 }
 const slideMs=steps=>Math.min(480,140+120*Math.max(0,steps-1));
 /*END GAMEUI*/
+/*RESUME*/
+// Reconnect and resume (T2.3): each device keeps the online game (id, its side and the
+// move list) in localStorage. After a drop the players swap new codes; the host sends
+// its move list, the guest answers with the agreed list and both replay it.
+const RESUME_TTL=6*3600*1000;
+const samePath=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((x,k)=>x===b[k]);
+function commonPrefix(a,b){let k=0;while(k<a.length&&k<b.length&&samePath(a[k],b[k]))k++;return k;}
+// If one list extends the other, the longer one wins: a move that was sent but never
+// arrived was still played by its mover. Lists that disagree keep only the shared start.
+function agreeMoves(a,b){const k=commonPrefix(a,b);return k===a.length?b.slice():k===b.length?a.slice():a.slice(0,k);}
+// Replays a move list from the opening with the engine (eng = {initBoard,genMoves,applyMove,notation}).
+// Returns the game state, or null when a move is illegal or comes after the game ended.
+function replayMoves(paths,eng){
+  const g={board:eng.initBoard(),turn:1,quiet:0,log:[],last:null,over:null};
+  for(const path of paths){
+    if(g.over)return null;
+    const m=eng.genMoves(g.board,g.turn).find(x=>samePath(x.path,path));
+    if(!m)return null;
+    const pc=g.board[m.path[0]];
+    g.board=eng.applyMove(g.board,m);
+    g.quiet=(m.caps.length||Math.abs(pc)===1)?0:g.quiet+1;
+    g.log.push(eng.notation(m));g.last=m.path.slice();g.turn=-g.turn;
+    if(!eng.genMoves(g.board,g.turn).length)g.over={winner:-g.turn,reason:'no moves left'};
+    else if(g.quiet>=80)g.over={winner:0,reason:'40 moves without progress'};
+  }
+  return g;
+}
+// A stored record that can still be resumed (well-formed, recent, game not over).
+function resumable(r,now){
+  return !!(r&&r.v===1&&typeof r.gid==='string'&&r.gid&&(r.side===1||r.side===-1)&&Array.isArray(r.moves)&&
+    !r.over&&now-(+r.t||0)<RESUME_TTL);
+}
+// Guest side: the agreed move list for a host's resume request, or null to refuse
+// (different game, same colour on both sides, or a list that does not replay).
+function resumeAnswer(r,m,eng,now){
+  if(!r||r.v!==1||typeof r.gid!=='string'||now-(+r.t||0)>=RESUME_TTL)return null;
+  if(!m||m.gid!==r.gid||m.side!==-r.side||!Array.isArray(m.moves)||m.moves.length>1000)return null;
+  const agreed=agreeMoves(m.moves,r.moves);
+  return replayMoves(agreed,eng)?agreed:null;
+}
+// Host side: accept the guest's agreed list only if it is consistent with ours.
+function resumeAccept(r,m,eng){
+  if(!r||!m||m.gid!==r.gid||!Array.isArray(m.moves))return false;
+  const agreed=agreeMoves(m.moves,r.moves);
+  return agreed.length===m.moves.length&&commonPrefix(agreed,m.moves)===agreed.length&&!!replayMoves(m.moves,eng);
+}
+const resumeLabel=r=>'Game vs '+(r.opp||'Opponent')+' was interrupted after '+r.moves.length+(r.moves.length===1?' move':' moves')+'. You play '+(r.side===1?'Red':'White')+'.';
+/*END RESUME*/
 
 // ---------- storage / profile ----------
 const KEY='checkers.profile.v1';
@@ -461,6 +520,15 @@ function recordResult(res,mode,opp){
 const $=id=>document.getElementById(id);
 let mode='local',G,undoStack=[],sel=null,aiBusy=false,started=false,screen=null,anim=null;
 let peer=null; // {pc,dc,host,mySide,opp:{name,color},live}
+let L={role:null,phase:'idle',reason:'',failedAt:0,relay:false,opp:false,resume:false},lobT=null; // online lobby state
+// Saved online game for reconnecting (RESUME block): {v,gid,side,host,opp,moves:[path],t,over}
+const RESUME_KEY='checkers.resume.v1',ENG={initBoard,genMoves,applyMove,notation};
+let RS=(()=>{try{return JSON.parse(localStorage.getItem(RESUME_KEY)||'null');}catch(e){return null;}})(),reconnecting=false;
+function saveResume(){if(!RS)return;RS.t=Date.now();try{localStorage.setItem(RESUME_KEY,JSON.stringify(RS));}catch(e){}}
+function clearResume(){RS=null;try{localStorage.removeItem(RESUME_KEY);}catch(e){}}
+// The side this device plays online: from the live peer, else from the saved game while reconnecting.
+const onlineSide=()=>peer&&peer.mySide||(started&&mode==='online'&&RS?RS.side:0);
+const dropped=()=>mode==='online'&&started&&!!G&&!G.over&&!(peer&&peer.live);
 const freshGame=()=>({board:initBoard(),turn:1,quiet:0,log:[],last:null,over:null});
 function newGame(){G=freshGame();undoStack=[];sel=null;aiBusy=false;anim=null;closeOver();render();maybeAI();}
 const sideName=s=>s===1?'Red':'White';
@@ -468,7 +536,8 @@ function players(){
   const me=prof.name||'You';
   if(mode==='local')return{1:'Red',[-1]:'White'};
   if(mode==='ai'){const hs=aiCfg.side;return{[hs]:me,[-hs]:'Computer ('+LEVELS[aiCfg.lvl]+')'};}
-  if(peer&&peer.mySide){return{[peer.mySide]:me,[-peer.mySide]:peer.opp?peer.opp.name:'Opponent'};}
+  const os=onlineSide();
+  if(mode==='online'&&os){const on=peer&&peer.mySide&&peer.opp?peer.opp.name:RS&&RS.opp||'Opponent';return{[os]:me,[-os]:on};}
   return{1:'Red',[-1]:'White'};
 }
 function canControl(side){
@@ -477,7 +546,7 @@ function canControl(side){
   if(mode==='ai')return side===aiCfg.side;
   return !!(peer&&peer.live&&peer.mySide===side);
 }
-function viewSide(){if(mode==='ai')return aiCfg.side;if(mode==='online'&&peer&&peer.mySide)return peer.mySide;return 1;}
+function viewSide(){if(mode==='ai')return aiCfg.side;if(mode==='online'&&onlineSide())return onlineSide();return 1;}
 
 function doMove(m,fromNet){
   if(G.over)return;
@@ -488,6 +557,7 @@ function doMove(m,fromNet){
   G.log.push(notation(m));G.last=m.path;G.turn=-G.turn;sel=null;
   anim={g:G,path:m.path.slice(),t:performance.now()};
   if(mode==='online'&&!fromNet&&peer&&peer.live)send({t:'move',path:m.path});
+  if(mode==='online'&&RS&&peer&&RS.gid===peer.gid){RS.moves.push(m.path.slice());saveResume();}
   if(!genMoves(G.board,G.turn).length)finish(-G.turn,'no moves left');
   else if(G.quiet>=80)finish(0,'40 moves without progress');
   render();maybeAI();
@@ -500,11 +570,11 @@ function finish(winner,reason){
   const opp=mode==='ai'?'Computer':mode==='online'?(peer&&peer.opp?peer.opp.name:'Opponent'):'Local';
   if(mine!==null)recordResult(winner===0?'d':winner===mine?'w':'l',mode,opp);
   else recordResult(winner===0?'d':'w',mode,winner===0?'Draw':sideName(winner)+' won');
-  if(mode==='online')beginSigning();
+  if(mode==='online'){if(RS){RS.over=true;saveResume();}beginSigning();}
   // Let the last move finish sliding before the overlay covers the board.
   const g0=G;setTimeout(()=>{if(G===g0&&G.over&&screen==='game')showOver();},reducedMotion()?0:slideMs(4)+150);
 }
-function mySide(){if(mode==='ai')return aiCfg.side;if(mode==='online'&&peer)return peer.mySide;return null;}
+function mySide(){if(mode==='ai')return aiCfg.side;if(mode==='online')return onlineSide()||null;return null;}
 function showOver(){
   if(!G.over)return;
   const t=resultText(G.over,mySide(),players());
@@ -568,7 +638,7 @@ function render(){
   badges();
   let st;
   if(G.over)st=G.over.winner===0?'Draw - '+G.over.reason:P[G.over.winner]+' wins ('+G.over.reason+')';
-  else if(mode==='online'&&!(peer&&peer.live))st='Opponent disconnected';
+  else if(mode==='online'&&!(peer&&peer.live))st=L.phase!=='idle'?'Reconnecting...':resumable(RS,Date.now())?'Connection lost':'Opponent disconnected';
   else if(aiBusy)st='Computer is thinking...';
   else st=(ctl&&mode!=='local'?'Your move':P[G.turn]+' to move')+(mustCap?' - capture required':'');
   $('status').textContent=st;
@@ -577,6 +647,7 @@ function render(){
   const ms2=menuState({mode,over:!!G.over,live:!!(peer&&peer.live),undo:undoStack.length,aiBusy});
   for(const[id,k]of[['undoBtn','undo'],['resignBtn','resign'],['newBtn','newGame'],['homeBtn','home']]){$(id).hidden=!ms2[k].show;$(id).disabled=!ms2[k].on;}
   $('resultBtn').hidden=!G.over;
+  $('dropBar').hidden=!(dropped()&&L.phase==='idle'&&resumable(RS,Date.now()));
   if($('overDlg').open)renderOver();
 }
 // Slide the piece that just moved from its start square, through each jump, to where it now
@@ -646,7 +717,7 @@ const SCR={home:'scrHome','setup-ai':'scrAI','setup-online':'scrOnline',game:'sc
 const TITLES={home:'Checkers','setup-ai':'Vs computer','setup-online':'Play online'};
 const TITLE_GAME={local:'2 players',ai:'Computer',online:'Online'};
 let allowLeave=false;
-const running=()=>gameRunning({started,over:!!G.over,plies:G.log.length,mode,live:!!(peer&&peer.live)});
+const running=()=>gameRunning({started,over:!!G.over,plies:G.log.length,mode,live:!!(peer&&peer.live),resumable:dropped()&&resumable(RS,Date.now())});
 function go(s){if('#'+s!==location.hash)location.hash='#'+s;else route();}
 function showScreen(s){
   screen=s;
@@ -662,7 +733,7 @@ function showScreen(s){
 }
 function leaveGame(){
   // Ends whatever was going on in the game screen; online games disconnect the peer.
-  if(mode==='online'&&peer)lobbyReset();
+  if(mode==='online'){if(peer||L.phase!=='idle')lobbyReset();clearResume();}
   started=false;aiBusy=false;G=freshGame();undoStack=[];sel=null;anim=null;closeMenu();closeOver();
 }
 function route(){
@@ -673,11 +744,12 @@ function route(){
   }
   let s=r.screen;
   if(s==='game'&&!started){s='home';history.replaceState(null,'','#home');}
-  if(screen==='game'&&s!=='game'){
+  const toReconnect=reconnecting&&s==='setup-online';reconnecting=false;
+  if(screen==='game'&&s!=='game'&&!toReconnect){
     if(running()&&!allowLeave){
       // Undo the navigation for now and ask; "Leave game" then goes back for real.
       history.pushState(null,'','#game');
-      $('leaveTxt').textContent=mode==='online'?'Leaving ends the game and disconnects your opponent.':'The current game will be lost.';
+      $('leaveTxt').textContent=mode!=='online'?'The current game will be lost.':peer&&peer.live?'Leaving ends the game and disconnects your opponent.':'Leaving gives up this game - you will not be able to reconnect.';
       closeMenu();if(!$('leaveDlg').open)$('leaveDlg').showModal();
       return;
     }
@@ -694,7 +766,7 @@ $('goLocal').onclick=()=>startGame('local');
 $('goAI').onclick=()=>go('setup-ai');
 $('goOnline').onclick=()=>go('setup-online');
 $('homeBtn').onclick=()=>{closeMenu();go('home');};
-$('backBtn').onclick=()=>go(parentOf(screen)||'home');
+$('backBtn').onclick=()=>go(screen==='setup-online'&&dropped()?'game':parentOf(screen)||'home');
 function renderSeg(id,v){[...$(id).children].forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.v===v)));}
 function segPick(id,key){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;aiCfg[key]=+b.dataset.v;renderSeg(id,aiCfg[key]);prof.ai={lvl:aiCfg.lvl,side:aiCfg.side};saveProfile();};renderSeg(id,aiCfg[key]);}
 segPick('lvlSeg','lvl');segPick('sideSeg','side');
@@ -869,7 +941,6 @@ async function unpack(code){
 }
 function gathered(pc){return new Promise(res=>{if(pc.iceGatheringState==='complete')return res();const t=setTimeout(res,5000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);res();}});});}
 // ---------- online lobby UI (state logic in the LOBBY block) ----------
-let L={role:null,phase:'idle',reason:'',failedAt:0,relay:false,opp:false},lobT=null;
 function lobby(phase,extra){
   Object.assign(L,{phase},extra||{});
   clearTimeout(lobT);lobT=null;
@@ -881,7 +952,7 @@ function lobbyFail(reason){
   if(L.phase==='idle'||L.phase==='failed')return;
   const at=PHASE_STEP[L.phase]||0;closePeer();lobby('failed',{reason,failedAt:at});
 }
-function lobbyReset(){stopScan();closePeer();$('ansBox').hidden=true;lobby('idle',{role:null,reason:'',opp:false,relay:false});}
+function lobbyReset(){stopScan();closePeer();$('ansBox').hidden=true;lobby('idle',{role:null,reason:'',opp:false,relay:false,resume:false});if(screen==='game')render();}
 function renderLobby(){
   const v=lobbyView(L),ol=$('lobSteps');
   ol.hidden=!v.steps;
@@ -889,6 +960,8 @@ function renderLobby(){
   $('lobMsg').textContent=v.msg;$('lobMsg').classList.toggle('bad',v.bad);
   const pane=L.phase==='idle'?'onStart':(L.phase==='invite'||L.phase==='wait')?(L.role==='host'?'onHost':'onJoin'):null;
   showPane(pane);
+  const rc=L.phase==='idle'&&resumable(RS,Date.now());
+  $('resCard').hidden=!rc;if(rc)$('resTxt').textContent=resumeLabel(RS);
   const opp=L.phase==='connected'&&L.opp&&peer&&peer.opp;
   $('lobOpp').hidden=!opp;
   if(opp){
@@ -907,7 +980,7 @@ function setConn(txt,cls){$('lobNote').textContent=txt||'';$('lobNote').hidden=!
 function showPane(id){['onStart','onHost','onJoin'].forEach(p=>$(p).hidden=p!==id);}
 const hello=()=>({t:'hello',name:prof.name||'Player',color:prof.color,cert:SV.cert});
 function send(o){try{if(peer&&peer.dc&&peer.dc.readyState==='open')peer.dc.send(JSON.stringify(o));}catch(e){}}
-const inLobby=()=>!(started&&mode==='online');
+const inLobby=()=>L.phase!=='idle'||!(started&&mode==='online');
 async function makePC(host){
   closePeer();
   if(!window.RTCPeerConnection){lobbyFail('nortc');return null;}
@@ -917,7 +990,11 @@ async function makePC(host){
   peer={pc,dc:null,host,mySide:0,opp:null,live:false};L.relay=hasRelay(list);
   // Only the "connecting" phase can fail on ICE: before the host pastes the answer the
   // guest's checks get no reply, which is expected and covered by the 10 minute wait.
-  const check=()=>{if(peer&&peer.pc===pc&&L.phase==='connecting'&&iceFailed(pc.connectionState,pc.iceConnectionState))lobbyFail('nat');};
+  const check=()=>{
+    if(!peer||peer.pc!==pc)return;
+    if(L.phase==='connecting'&&iceFailed(pc.connectionState,pc.iceConnectionState))lobbyFail('nat');
+    else if(!inLobby()&&peer.live&&pc.connectionState==='failed')onDrop(peer);
+  };
   pc.onconnectionstatechange=check;pc.oniceconnectionstatechange=check;
   return pc;
 }
@@ -926,17 +1003,43 @@ function wireDC(dc){
   dc.onopen=()=>{if(peer!==p)return;peer.live=true;if(inLobby())lobby('connected',{opp:false});send(hello());};
   dc.onclose=()=>{
     if(peer!==p)return;
-    peer.live=false;
-    if(inLobby()){lobbyFail('closed');return;}
-    if(!G.over)banner('Opponent disconnected');render();
+    if(inLobby()){peer.live=false;lobbyFail('closed');return;}
+    onDrop(p);
   };
   dc.onmessage=e=>{if(peer!==p)return;let m;try{m=JSON.parse(e.data);}catch(x){return;}onMsg(m);};
+}
+// The channel dropped during a game: keep the position and offer Reconnect.
+function onDrop(p){
+  if(peer!==p||!p.live)return;
+  p.live=false;
+  if(started&&!G.over)banner(resumable(RS,Date.now())?'Connection lost - tap Reconnect':'Opponent disconnected');
+  render();
 }
 function startOnline(mySide,gid){
   peer.mySide=mySide;peer.gid=gid;setRes('');closeOver();anim=null;
   mode='online';started=true;undoStack=[];
-  if(L.phase!=='idle'){clearTimeout(lobT);L.phase='idle';L.role=null;}
+  if(L.phase!=='idle'){clearTimeout(lobT);L.phase='idle';L.role=null;L.resume=false;}
+  RS={v:1,gid,side:mySide,host:!!peer.host,opp:peer.opp?peer.opp.name:'',moves:[],t:Date.now()};saveResume();
   G=freshGame();sel=null;render();banner('You play '+sideName(mySide));
+  if(screen!=='game')go('game');
+}
+// Start the new code exchange for the saved game: the original host hosts again.
+function reconnect(){
+  if(!resumable(RS,Date.now()))return;
+  if(RS.host)startHost(true);else startJoin('',true);
+  if(screen!=='setup-online'){reconnecting=true;go('setup-online');}
+}
+// Rebuild the saved game from the agreed move list and continue it.
+function resumeGame(moves){
+  const R=RS;peer.mySide=R.side;peer.gid=R.gid;setRes('');closeOver();anim=null;
+  mode='online';started=true;undoStack=[];sel=null;
+  clearTimeout(lobT);L.phase='idle';L.role=null;L.resume=false;
+  // Moves both sides already had are replayed silently; moves this device missed are
+  // played as if just received, so a game that ended on a lost move finishes here too.
+  const k=commonPrefix(R.moves,moves);
+  G=replayMoves(moves.slice(0,k),ENG);R.moves=moves.slice(0,k);R.over=!!G.over;saveResume();
+  for(const path of moves.slice(k)){const mv=genMoves(G.board,G.turn).find(x=>samePath(x.path,path));if(mv)doMove(mv,true);}
+  render();banner('Reconnected - you play '+sideName(R.side));
   if(screen!=='game')go('game');
 }
 function onMsg(m){
@@ -944,7 +1047,20 @@ function onMsg(m){
     peer.opp={name:String(m.name||'Opponent').slice(0,20),color:m.color};
     onOppCert(m.cert);
     if(inLobby()&&L.phase==='connected')lobby('connected',{opp:true});
+    if(peer.host&&L.resume&&L.phase==='connected'&&resumable(RS,Date.now()))send({t:'resume',gid:RS.gid,side:RS.side,moves:RS.moves});
     render();
+  }else if(m.t==='resume'){
+    if(peer.host||!inLobby())return;
+    const agreed=resumeAnswer(RS,m,ENG,Date.now());
+    if(!agreed){send({t:'resumeNo',gid:String(m.gid||'').slice(0,64)});return;}
+    send({t:'resumed',gid:RS.gid,moves:agreed});resumeGame(agreed);
+  }else if(m.t==='resumed'){
+    if(!peer.host||!L.resume||L.phase!=='connected')return;
+    if(resumeAccept(RS,m,ENG))resumeGame(m.moves);else onMsg({t:'resumeNo'});
+  }else if(m.t==='resumeNo'){
+    if(!peer.host||!L.resume||L.phase!=='connected')return;
+    lobby('connected',{opp:true,resume:false});
+    setConn('Your opponent no longer has this game saved. Start a new game instead.');
   }else if(m.t==='start'){if(!peer.host)startOnline(m.side===1?1:-1,typeof m.gid==='string'?m.gid.slice(0,64):'');}
   else if(m.t==='seat'&&typeof m.gid==='string'){const rs=rsFor(m.gid);rs.oppCert=m.cert;onOppCert(m.cert);stepSign(rs);}
   else if(m.t==='rsig'&&typeof m.gid==='string'){const rs=rsFor(m.gid);rs.oppSig=String(m.sig||'');stepSign(rs);}
@@ -957,8 +1073,9 @@ function onMsg(m){
   else if(m.t==='rematch'){if(peer.host&&started){if(signingPending())return setTimeout(()=>onMsg(m),500);const s=-peer.mySide,gid=b64u(crypto.getRandomValues(new Uint8Array(12)));startOnline(s,gid);send({t:'start',side:-s,gid});}}
 }
 function closePeer(){if(peer){try{peer.dc&&peer.dc.close();}catch(e){}try{peer.pc.close();}catch(e){}}peer=null;}
-async function startHost(){
-  closePeer();$('ansBox').hidden=true;$('answerIn').value='';lobby('invite',{role:'host',opp:false,reason:''});
+async function startHost(resume){
+  closePeer();$('ansBox').hidden=true;$('answerIn').value='';$('offerOut').value='';showInvite(''); // never show an old invite
+  lobby('invite',{role:'host',opp:false,reason:'',resume:resume===true});
   const pc=await makePC(true);if(!pc)return;
   wireDC(pc.createDataChannel('checkers'));
   $('offerOut').value='Gathering network info...';showInvite('');
@@ -968,17 +1085,20 @@ async function startHost(){
   $('offerOut').value=code;showInvite(code);
   lobby('wait');
 }
-function startJoin(code){
-  closePeer();$('ansBox').hidden=true;if(code!==undefined)$('offerIn').value=code;
-  lobby('invite',{role:'guest',opp:false,reason:''});
+function startJoin(code,resume){
+  closePeer();$('ansBox').hidden=true;$('answerOut').value='';if(code!==undefined)$('offerIn').value=code;
+  // A guest with a saved game answers a host's resume request whatever the flag says;
+  // the flag only changes the texts. Invite links for a saved game count as reconnects.
+  if(resume===undefined)resume=!!(code&&resumable(RS,Date.now())&&!RS.host);
+  lobby('invite',{role:'guest',opp:false,reason:'',resume});
 }
-$('hostBtn').onclick=startHost;
+$('hostBtn').onclick=()=>startHost(false);
 async function connectAnswer(){
   try{const o=await unpack($('answerIn').value);if(o.t!=='a')throw 0;await peer.pc.setRemoteDescription({type:'answer',sdp:o.sdp});lobby('connecting');return true;}
   catch(e){setConn('That is not a valid answer code - ask your opponent to copy it again.','bad');return false;}
 }
 $('connectBtn').onclick=connectAnswer;
-$('joinBtn').onclick=()=>startJoin();
+$('joinBtn').onclick=()=>startJoin(undefined,false);
 $('answerBtn').onclick=async()=>{
   let o;try{o=await unpack($('offerIn').value);if(o.t!=='o')throw 0;}catch(e){setConn('That is not a valid invite code - ask the host to copy it again.','bad');return;}
   setConn('');
@@ -993,8 +1113,10 @@ $('answerBtn').onclick=async()=>{
   showAnswerQr($('answerOut').value);
   if(L.phase==='invite')lobby('wait');
 };
-$('lobCancel').onclick=lobbyReset;
-$('lobRetry').onclick=()=>{if(L.role==='host')startHost();else startJoin();};
+$('lobCancel').onclick=()=>{const back=L.resume&&dropped();lobbyReset();if(back)go('game');};
+$('reconBtn').onclick=reconnect;$('resGo').onclick=reconnect;
+$('resDrop').onclick=()=>{clearResume();if(dropped()){started=false;G=freshGame();}renderLobby();};
+$('lobRetry').onclick=()=>{if(L.role==='host')startHost(!!L.resume);else startJoin(undefined,!!L.resume);};
 $('lobStart').onclick=()=>{
   if(!peer||!peer.live||!peer.host||!L.opp)return;
   const gid=b64u(crypto.getRandomValues(new Uint8Array(12)));

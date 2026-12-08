@@ -17,6 +17,10 @@ Serverless checkers: moves travel browser-to-browser over a WebRTC data channel,
 
 A result names each player's exact `seq`, so it can advance a profile by one step only. With the optional `PROFILES` KV binding the server also rejects older certs (no rolling back to hide losses). Without KV the server is fully stateless.
 
+## Reconnect and resume
+
+Each device saves the running online game in `localStorage` (`checkers.resume.v1`: game id, its colour, host or guest, opponent name, move list; kept 6 hours). If the data channel drops mid-game, the game screen offers *Reconnect*: the original host makes a new invite, the guest answers as usual (also after a page reload, from the card on the *Play online* screen). Once connected the host sends `resume {gid, side, moves}`; the guest checks the game id and colours, agrees on the move list (the longer list wins when one extends the other, because a move sent but never received was still played) and replies `resumed {gid, moves}`, or `resumeNo` if it does not have that game. Both rebuild the position by replaying the list with the engine; the game id stays the same, so result signing works as before.
+
 **Not covered yet:** sybil accounts (playing yourself from a second browser), and rage-quits (a loser who closes the tab never signs). See the plan doc.
 
 ## Run locally
