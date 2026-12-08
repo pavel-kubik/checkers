@@ -75,3 +75,49 @@ test('leaving asks for confirmation only while a game is running', () => {
   assert.equal(r({ mode: 'online', live: false, plies: 5 }), false, 'opponent already gone');
   assert.equal(r({ mode: 'online', live: true, over: true }), false);
 });
+
+const ui = new Function(block('/*GAMEUI*/', '/*END GAMEUI*/') + 'return {barSides,resultText,menuState,rematchState,slideFrames,slideMs};')();
+
+test('your own side sits in the bottom bar', () => {
+  assert.deepEqual(ui.barSides(1), { top: -1, bottom: 1 });
+  assert.deepEqual(ui.barSides(-1), { top: 1, bottom: -1 });
+});
+
+test('game-over text is written from your point of view', () => {
+  const names = { 1: 'Red', [-1]: 'White' };
+  assert.deepEqual(ui.resultText({ winner: 1, reason: 'no moves left' }, 1, names), { title: 'You win!', sub: 'No moves left' });
+  assert.deepEqual(ui.resultText({ winner: 1, reason: 'White resigned' }, -1, names), { title: 'You lose', sub: 'White resigned' });
+  assert.deepEqual(ui.resultText({ winner: 0, reason: '40 moves without progress' }, 1, names), { title: 'Draw', sub: '40 moves without progress' });
+  assert.equal(ui.resultText({ winner: -1, reason: 'no moves left' }, null, names).title, 'White wins');
+  assert.equal(ui.resultText({ winner: 1, reason: 'x' }, null, { 1: 'Ann', [-1]: 'Bob' }).title, 'Ann wins');
+});
+
+test('game menu: undo offline only, resign only while playing', () => {
+  const local = ui.menuState({ mode: 'local', over: false, live: false, undo: 2, aiBusy: false });
+  assert.deepEqual([local.undo.show, local.undo.on, local.resign.on, local.newGame.show], [true, true, true, true]);
+  assert.equal(ui.menuState({ mode: 'ai', over: false, undo: 2, aiBusy: true }).undo.on, false);
+  assert.equal(ui.menuState({ mode: 'ai', over: false, undo: 0 }).undo.on, false);
+  assert.equal(ui.menuState({ mode: 'ai', over: true, undo: 3 }).resign.on, false);
+  const online = ui.menuState({ mode: 'online', over: false, live: true, undo: 0 });
+  assert.deepEqual([online.undo.show, online.newGame.show, online.resign.on, online.home.on], [false, false, true, true]);
+  assert.equal(ui.menuState({ mode: 'online', over: false, live: false }).resign.on, false);
+});
+
+test('rematch needs a live opponent and a finished signature online', () => {
+  assert.deepEqual(ui.rematchState({ mode: 'ai' }), { label: 'Rematch', on: true });
+  assert.deepEqual(ui.rematchState({ mode: 'online', live: false }), { label: 'Opponent left', on: false });
+  assert.equal(ui.rematchState({ mode: 'online', live: true, signing: true }).on, false);
+  assert.deepEqual(ui.rematchState({ mode: 'online', live: true, signing: false }), { label: 'Rematch - swap colours', on: true });
+});
+
+test('slide keyframes run from the start square through each jump to the destination', () => {
+  const f = ui.slideFrames([{ x: 0, y: 0 }, { x: 50, y: 50 }, { x: 100, y: 0 }]);
+  assert.deepEqual(f, [
+    { transform: 'translate(-100px,0px)', offset: 0 },
+    { transform: 'translate(-50px,50px)', offset: 0.5 },
+    { transform: 'translate(0px,0px)', offset: 1 },
+  ]);
+  assert.equal(ui.slideMs(1), 140);
+  assert.ok(ui.slideMs(2) > ui.slideMs(1));
+  assert.ok(ui.slideMs(20) <= 480);
+});
