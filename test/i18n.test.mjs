@@ -121,3 +121,29 @@ test('Spanish reaches the game-over dialog, the lobby and the resign texts', () 
   G.setLang('en');
   assert.equal(G.resultText({ winner: 0, reason: 'x' }, 1, {}).title, 'Draw');
 });
+
+test('Portuguese (T3.4): Brazilian wording, also picked for pt-PT', () => {
+  assert.equal(I.LANGS.pt, 'Português (Brasil)');
+  assert.equal(I.pickLang(null, ['pt-BR', 'en']), 'pt');
+  assert.equal(I.pickLang(null, ['pt-PT']), 'pt', 'Portugal uses the Brazilian table');
+  assert.equal(I.pickLang(null, ['pt_AO']), 'pt', 'Angola');
+  assert.equal(I.pickLang(null, ['pt-MZ', 'es']), 'pt', 'Mozambique');
+  assert.equal(I.pickLang('en', ['pt-BR']), 'en', 'a saved choice still wins');
+  I.setLang('pt');
+  assert.equal(I.t('res.win'), 'Você venceu!');
+  assert.equal(I.t('b.youPlay', { side: I.sideName(1) }), 'Você joga com Vermelho');
+  assert.equal(I.t('res.wins', { name: 'Swift Otter 42' }), 'Swift Otter 42 vence');
+  assert.equal(I.t('stats', { w: 3, l: 1, d: 2 }), '3V 1D 2E');
+  I.setLang('en');
+});
+
+test('Portuguese reaches the game-over dialog and the lobby', () => {
+  const G = load(block('/*GAMEUI*/', '/*END GAMEUI*/') + block('/*LOBBY*/', '/*END LOBBY*/') + block('/*PEEREND*/', '/*END PEEREND*/'),
+    ',resultText,lobbyView,lobbySteps,resignReason');
+  G.setLang('pt');
+  assert.deepEqual(G.resultText({ winner: 1, reason: G.resignReason(-1, false) }, -1, {}), { title: 'Você perdeu', sub: 'Branco desistiu' });
+  const L = { role: 'host', phase: 'wait', reason: '', failedAt: 0, relay: false, opp: false };
+  assert.deepEqual(G.lobbySteps(L).map((s) => s.label), ['Convidar', 'Aguardando resposta', 'Conectando', 'Conectado']);
+  assert.equal(G.lobbyView({ ...L, phase: 'failed', reason: 'weird' }).msg, 'Algo deu errado.');
+  G.setLang('en');
+});
