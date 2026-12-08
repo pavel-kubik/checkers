@@ -2,7 +2,7 @@
 // /api/match to the matchmaking Durable Object, everything else is served
 // from static assets (public/).
 import { handle } from '../shared/server.js';
-import { Matchmaker, matchRoute } from '../shared/match.js';
+import { Matchmaker, matchRoute, rejoinParams } from '../shared/match.js';
 
 export default {
   async fetch(request, env) {
@@ -26,7 +26,8 @@ export class MatchLobby {
     server.addEventListener('message', e => this.mm.message(server, typeof e.data === 'string' ? e.data : ''));
     server.addEventListener('close', () => { this.mm.close(server); try { server.close(1000, 'bye'); } catch {} });
     server.addEventListener('error', () => this.mm.close(server));
-    this.mm.connect(server, url.searchParams.get('a'), url.searchParams.get('code'));
+    const a = url.searchParams.get('a'), q = url.searchParams;
+    this.mm.connect(server, a, a === 'rejoin' ? rejoinParams(q.get('gid'), q.get('side'), q.get('host')) : q.get('code'));
     return new Response(null, { status: 101, webSocket: client });
   }
 }

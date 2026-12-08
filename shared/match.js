@@ -7,15 +7,19 @@
 // GET /api/match?a=queue            join the random-opponent queue
 // GET /api/match?a=room             create a room, server replies {t:'room', code, exp}
 // GET /api/match?a=join&code=ABCDE  join that room
+// GET /api/match?a=rejoin&gid=G&side=1|-1&host=1|0
+//                                   reconnect a dropped game: waits for the other player
+//                                   of game G (opposite side); the original host offers again
 // (all three are WebSocket upgrades)
 //
 // Server -> client messages:
-//   {t:'queued'}                         waiting in the queue
+//   {t:'queued'}                         waiting in the queue (or for the rejoining partner)
 //   {t:'room', code, exp}                room created (exp = ms timestamp)
 //   {t:'paired', role:'host'|'guest', side:1|-1}   host makes the WebRTC offer; side 1 = red
 //   {t:'sig', data}                      offer / answer from the partner
 //   {t:'gone'}                           partner left before you connected
 //   {t:'error', e:'noroom'|'expired'|'full'|'bad'}  then the socket is closed
+//                                        (expired = room or rejoin wait older than ROOM_TTL)
 // Client -> server: {t:'sig', data} only (data = string, max SIG_MAX chars).
 
 export const ROOM_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ'; // no I, L, O (look like 1 and 0)
@@ -23,6 +27,14 @@ export const ROOM_LEN = 5;
 export const ROOM_TTL = 10 * 60 * 1000;
 export const SIG_MAX = 8192;
 const ROOM_RE = new RegExp(`^[${ROOM_ALPHABET}]{${ROOM_LEN}}$`);
+const GID_RE = /^[A-Za-z0-9_-]{8,64}$/;
+
+// Parameters of a rejoin request, or null when malformed.
+export function rejoinParams(gid, side, host) {
+  const s = Number(side);
+  if (!GID_RE.test(String(gid || '')) || (s !== 1 && s !== -1) || !['0', '1'].includes(String(host))) return null;
+  return { gid: String(gid), side: s, host: String(host) === '1' };
+}
 
 // Room codes from links are upper-cased; anything else is rejected.
 export function roomCode(s) {
@@ -46,6 +58,8 @@ export class Matchmaker {
     this.rooms = new Map();     // code -> {owner, exp}
     this.partner = new Map();   // socket -> paired socket
     this.roomOf = new Map();    // owner socket -> code
+    this.rejoins = new Map();   // game id -> {sock, side, host, exp}: first player back after a drop
+    this.rejoinOf = new Map();  // waiting socket -> game id
   }
 
   // Drop expired rooms and tell their owners.
@@ -56,6 +70,34 @@ export class Matchmaker {
       this.rooms.delete(code); this.roomOf.delete(r.owner);
       send(r.owner, { t: 'error', e: 'expired' }); shut(r.owner, 1000, 'expired');
     }
+    for (const [gid, w] of this.rejoins) {
+      if (w.exp > t) continue;
+      this.rejoins.delete(gid); this.rejoinOf.delete(w.sock);
+      send(w.sock, { t: 'error', e: 'expired' }); shut(w.sock, 1000, 'expired');
+    }
+  }
+
+  // Both players of a dropped game are back: keep their colours and roles.
+  repair(host, guest, hostSide) {
+    this.partner.set(host, guest); this.partner.set(guest, host);
+    send(host, { t: 'paired', role: 'host', side: hostSide });
+    send(guest, { t: 'paired', role: 'guest', side: -hostSide });
+  }
+
+  rejoin(sock, p) {
+    if (!p) { send(sock, { t: 'error', e: 'bad' }); shut(sock, 1008, 'bad rejoin'); return; }
+    const w = this.rejoins.get(p.gid);
+    if (w && w.side === -p.side && w.host !== p.host) {
+      this.rejoins.delete(p.gid); this.rejoinOf.delete(w.sock);
+      if (p.host) this.repair(sock, w.sock, p.side); else this.repair(w.sock, sock, w.side);
+      return;
+    }
+    // Nobody waiting, or the same seat again (e.g. a reload): this socket waits.
+    if (w && w.side === p.side) { this.rejoinOf.delete(w.sock); shut(w.sock, 1000, 'replaced'); }
+    else if (w) { send(sock, { t: 'error', e: 'bad' }); shut(sock, 1008, 'seat mismatch'); return; }
+    this.rejoins.set(p.gid, { sock, side: p.side, host: p.host, exp: this.now() + ROOM_TTL });
+    this.rejoinOf.set(sock, p.gid);
+    send(sock, { t: 'queued' });
   }
 
   pair(a, b) {
@@ -65,9 +107,10 @@ export class Matchmaker {
     send(b, { t: 'paired', role: 'guest', side: -side });
   }
 
-  // action: 'queue' | 'room' | 'join'
+  // action: 'queue' | 'room' | 'join' | 'rejoin' (code = rejoinParams(...) for rejoin)
   connect(sock, action, code) {
     this.sweep();
+    if (action === 'rejoin') { this.rejoin(sock, code); return; }
     if (action === 'queue') {
       const other = this.queue.shift();
       if (other) this.pair(other, sock);
@@ -104,6 +147,8 @@ export class Matchmaker {
     if (i >= 0) this.queue.splice(i, 1);
     const c = this.roomOf.get(sock);
     if (c) { this.rooms.delete(c); this.roomOf.delete(sock); }
+    const g = this.rejoinOf.get(sock);
+    if (g) { this.rejoinOf.delete(sock); if (this.rejoins.get(g)?.sock === sock) this.rejoins.delete(g); }
     const p = this.partner.get(sock);
     if (p) {
       this.partner.delete(sock); this.partner.delete(p);
@@ -139,8 +184,9 @@ export async function matchRoute(request, env) {
   if (!env.MATCH) return jsonRes({ error: 'matchmaking not configured' }, 404);
   if ((request.headers.get('upgrade') || '').toLowerCase() !== 'websocket') return jsonRes({ error: 'expected websocket' }, 426);
   const url = new URL(request.url), a = url.searchParams.get('a');
-  if (!['queue', 'room', 'join'].includes(a)) return jsonRes({ error: 'bad action' }, 400);
+  if (!['queue', 'room', 'join', 'rejoin'].includes(a)) return jsonRes({ error: 'bad action' }, 400);
   if (a === 'join' && !roomCode(url.searchParams.get('code'))) return jsonRes({ error: 'bad room code' }, 400);
+  if (a === 'rejoin' && !rejoinParams(url.searchParams.get('gid'), url.searchParams.get('side'), url.searchParams.get('host'))) return jsonRes({ error: 'bad rejoin' }, 400);
   if (a !== 'join' && !(await matchRateLimit(env.PROFILES, request.headers.get('cf-connecting-ip')))) {
     return jsonRes({ error: 'too many requests - try again in a few minutes' }, 429);
   }

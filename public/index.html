@@ -259,7 +259,7 @@ details.code textarea{margin-bottom:10px}
         <button class="b g" id="movesBtn" aria-expanded="false" aria-controls="moves">Moves</button>
       </div>
     </div>
-    <div class="drop" id="dropBar" role="alert" hidden><span>Position saved. Swap new codes to continue.</span><button class="b" id="reconBtn">Reconnect</button></div>
+    <div class="drop" id="dropBar" role="alert" hidden><span id="dropTxt">Position saved. Swap new codes to continue.</span><button class="b" id="reconBtn">Reconnect</button></div>
     <p class="small" id="resLine" style="margin:0" hidden></p>
     <div id="moves" hidden></div>
   </div>
@@ -409,10 +409,11 @@ function gameRunning(s){
 // Quick match (via:'match') and room codes (via:'room', owner = created the room) use the
 // matchmaking server instead of the manual code swap; L.role stays the WebRTC role.
 const LOBBY_STEPS={host:['Invite','Waiting for answer','Connecting','Connected'],guest:['Invite','Send answer','Connecting','Connected'],
-  match:['Find opponent','Connecting','Connected'],roomOwner:['Share link','Waiting for friend','Connecting','Connected'],roomGuest:['Join room','Connecting','Connected']};
+  match:['Find opponent','Connecting','Connected'],rejoin:['Wait for opponent','Connecting','Connected'],roomOwner:['Share link','Waiting for friend','Connecting','Connected'],roomGuest:['Join room','Connecting','Connected']};
 const PHASE_STEP={invite:0,wait:1,connecting:2,connected:3};
-const STEP_PHASES={match:['search','connecting','connected'],roomGuest:['invite','connecting','connected']};
-const stepsKey=L=>L.via==='match'?'match':L.via==='room'?(L.owner?'roomOwner':'roomGuest'):L.role;
+const STEP_PHASES={match:['search','connecting','connected'],rejoin:['search','connecting','connected'],roomGuest:['invite','connecting','connected']};
+// A reconnect of a quick-match or room game goes through the server too (via:'rejoin').
+const stepsKey=L=>L.via==='rejoin'?'rejoin':L.via==='match'?'match':L.via==='room'?(L.owner?'roomOwner':'roomGuest'):L.role;
 function stepIndex(L){const ph=STEP_PHASES[stepsKey(L)];return ph?Math.max(0,ph.indexOf(L.phase)):(PHASE_STEP[L.phase]||0);}
 // After this long in the quick-match queue the lobby offers other ways to play.
 const QUEUE_NOTICE=20000;
@@ -447,19 +448,21 @@ const FAIL_TEXT={
   noroom:'That room does not exist any more. Rooms work once and expire after 10 minutes - ask your friend for a new link.',
   roomexp:'The room expired: nobody joined within 10 minutes. Retry makes a new room.',
   nobody:'Nobody joined within 10 minutes. Retry to keep looking, or invite a friend.',
-  gone:'Your opponent left before the game started. Retry to find another opponent.'
+  gone:'Your opponent left before the game started. Retry to find another opponent.',
+  norejoin:'Your opponent did not reconnect within 10 minutes. Retry to keep waiting, or discard the game.'
 };
 function lobbyView(L){
   const host=L.role==='host',v={steps:lobbySteps(L),msg:'',bad:false,retry:false,cancel:L.phase!=='idle',start:false,slow:false};
   switch(L.phase){
     case 'idle':v.msg='No server: you and your opponent swap two codes (chat, email, anything). The host sends an invite, the guest replies with an answer.';break;
-    case 'search':v.msg=L.slow?'No one is online right now. Keep waiting, invite a friend, or play the computer instead.':'Looking for an opponent...';v.slow=!!L.slow;break;
+    case 'search':if(L.via==='rejoin'){v.msg='Reconnecting: waiting for your opponent. They need to open the game and tap Reconnect too.';break;}
+      v.msg=L.slow?'No one is online right now. Keep waiting, invite a friend, or play the computer instead.':'Looking for an opponent...';v.slow=!!L.slow;break;
     case 'invite':if(L.via==='room'){v.msg=L.owner?'Creating a room...':'Joining your friend\'s room...';break;}
       v.msg=L.resume?(host?'Reconnecting: preparing a new invite...':'Reconnecting: paste the new invite from your opponent, or open their new invite link.'):
       host?'Preparing your invite...':'Paste the host\'s invite code, or open their invite link.';break;
     case 'wait':if(L.via==='room'){v.msg='Send this link or show the QR code to your friend. The game starts as soon as they open it. The room is valid for 10 minutes.';break;}
       v.msg=(L.resume?'Reconnecting your game. ':'')+(host?'Send the invite to your opponent, then scan or paste their answer below. The invite is valid for 10 minutes.':'Send this answer back to the host. You connect as soon as they scan or paste it.');break;
-    case 'connecting':v.msg='Connecting to your opponent...';break;
+    case 'connecting':v.msg=L.via==='rejoin'?'Your opponent is back - connecting...':'Connecting to your opponent...';break;
     case 'connected':if(L.resume&&L.opp){v.msg='Connected - restoring your game...';break;}
       v.msg=!L.opp?'Connected - exchanging profiles...':L.via?'Ready - starting the game...':host?'Ready. Start the game when you are.':'Ready. Waiting for the host to start the game.';v.start=host&&!!L.opp&&!L.via;break;
     case 'failed':{
@@ -817,6 +820,7 @@ function render(){
   for(const[id,k]of[['undoBtn','undo'],['resignBtn','resign'],['newBtn','newGame'],['homeBtn','home']]){$(id).hidden=!ms2[k].show;$(id).disabled=!ms2[k].on;}
   $('resultBtn').hidden=!G.over;
   $('dropBar').hidden=!(dropped()&&L.phase==='idle'&&resumable(RS,Date.now()));
+  $('dropTxt').textContent=RS&&RS.via&&canMatch()?'Position saved. Tap Reconnect - your opponent taps it too.':'Position saved. Swap new codes to continue.';
   if($('overDlg').open)renderOver();
 }
 // Slide the piece that just moved from its start square, through each jump, to where it now
@@ -1134,7 +1138,7 @@ function lobby(phase,extra){
   Object.assign(L,{phase},extra||{});
   clearTimeout(lobT);lobT=null;
   const ms=lobbyLimit(L);
-  if(ms){const p=peer,ph=L.phase;lobT=setTimeout(()=>{if(peer===p&&L.phase===ph)lobbyFail(TIMEOUT_REASON[ph],'Timed out in phase "'+ph+'" after '+Math.round(ms/1000)+' s');},ms);}
+  if(ms){const p=peer,ph=L.phase;lobT=setTimeout(()=>{if(peer===p&&L.phase===ph)lobbyFail(L.via==='rejoin'&&ph==='search'?'norejoin':TIMEOUT_REASON[ph],'Timed out in phase "'+ph+'" after '+Math.round(ms/1000)+' s');},ms);}
   setConn('');
 }
 function lobbyFail(reason,detail){
@@ -1193,7 +1197,7 @@ async function makePC(host){
 }
 function wireDC(dc){
   peer.dc=dc;const p=peer;
-  dc.onopen=()=>{if(peer!==p)return;peer.live=true;closeMatch();if(inLobby())lobby('connected',{opp:false});send(hello());};
+  dc.onopen=()=>{if(peer!==p)return;peer.live=true;if(L.via)peer.via=L.via==='rejoin'?'match':L.via;closeMatch();if(inLobby())lobby('connected',{opp:false});send(hello());};
   dc.onclose=()=>{
     if(peer!==p)return;
     if(inLobby()){peer.live=false;lobbyFail('closed','Data channel closed by the other side before the game started');return;}
@@ -1212,14 +1216,16 @@ function startOnline(mySide,gid){
   peer.mySide=mySide;peer.gid=gid;setRes('');closeOver();anim=null;
   mode='online';started=true;undoStack=[];
   if(L.phase!=='idle'){clearTimeout(lobT);L.phase='idle';L.role=null;L.resume=false;L.via=null;L.owner=false;}closeMatch();
-  RS={v:1,gid,side:mySide,host:!!peer.host,opp:peer.opp?peer.opp.name:'',moves:[],t:Date.now()};saveResume();
+  // via: the game was paired by the server, so a reconnect goes through the server as well.
+  RS={v:1,gid,side:mySide,host:!!peer.host,opp:peer.opp?peer.opp.name:'',moves:[],t:Date.now(),via:peer.via||null};saveResume();
   G=freshGame();sel=null;render();banner('You play '+sideName(mySide));
   if(screen!=='game')go('game');
 }
 // Start the new code exchange for the saved game: the original host hosts again.
 function reconnect(){
   if(!resumable(RS,Date.now()))return;
-  if(RS.host)startHost(true);else startJoin('',true);
+  if(RS.via&&canMatch())openMatch('rejoin');
+  else if(RS.host)startHost(true);else startJoin('',true);
   if(screen!=='setup-online'){reconnecting=true;go('setup-online');}
 }
 // Rebuild the saved game from the agreed move list and continue it.
@@ -1241,7 +1247,7 @@ function onMsg(m){
     onOppCert(m.cert);
     if(inLobby()&&L.phase==='connected')lobby('connected',{opp:true});
     // Quick match and rooms start at once, with the colours the server assigned.
-    if(peer.host&&L.via&&L.phase==='connected'&&L.opp){const gid=b64u(crypto.getRandomValues(new Uint8Array(12)));send({t:'start',side:-L.side,gid});startOnline(L.side,gid);return;}
+    if(peer.host&&L.via&&!L.resume&&L.phase==='connected'&&L.opp){const gid=b64u(crypto.getRandomValues(new Uint8Array(12)));send({t:'start',side:-L.side,gid});startOnline(L.side,gid);return;}
     if(peer.host&&L.resume&&L.phase==='connected'&&resumable(RS,Date.now()))send({t:'resume',gid:RS.gid,side:RS.side,moves:RS.moves});
     render();
   }else if(m.t==='resume'){
@@ -1311,7 +1317,7 @@ $('answerBtn').onclick=async()=>{
 $('lobCancel').onclick=()=>{const back=L.resume&&dropped();lobbyReset();if(back)go('game');};
 $('reconBtn').onclick=reconnect;$('resGo').onclick=reconnect;
 $('resDrop').onclick=()=>{clearResume();if(dropped()){started=false;G=freshGame();}renderLobby();};
-$('lobRetry').onclick=()=>{if(L.via){openMatch(L.via==='match'?'queue':'room');return;}if(L.role==='host')startHost(!!L.resume);else startJoin(undefined,!!L.resume);};
+$('lobRetry').onclick=()=>{if(L.via==='rejoin'){reconnect();return;}if(L.via){openMatch(L.via==='match'?'queue':'room');return;}if(L.role==='host')startHost(!!L.resume);else startJoin(undefined,!!L.resume);};
 $('lobStart').onclick=()=>{
   if(!peer||!peer.live||!peer.host||!L.opp)return;
   const gid=b64u(crypto.getRandomValues(new Uint8Array(12)));
@@ -1327,10 +1333,10 @@ function sendMatch(o){try{if(MS&&MS.readyState===1)MS.send(JSON.stringify(o));}c
 function armQueueNotice(){clearTimeout(qT);qT=setTimeout(()=>{if(L.phase==='search'&&L.via==='match'){L.slow=true;renderLobby();}},QUEUE_NOTICE);}
 function openMatch(a,code){
   lobbyReset();
-  const via=a==='queue'?'match':'room';
-  lobby(a==='queue'?'search':'invite',{role:null,via,owner:a==='room',reason:'',opp:false,slow:false,resume:false,side:0});
+  const rj=a==='rejoin',via=rj?'rejoin':a==='queue'?'match':'room';
+  lobby(a==='queue'||rj?'search':'invite',{role:null,via,owner:a==='room',reason:'',opp:false,slow:false,resume:rj,side:0});
   if(!canMatch()||!window.RTCPeerConnection){lobbyFail(window.RTCPeerConnection?'nomatch':'nortc',window.RTCPeerConnection?'No WebSocket support or not served over http(s)':'RTCPeerConnection missing');return;}
-  const q='a='+a+(code?'&code='+encodeURIComponent(code):'');
+  const q='a='+a+(rj?'&gid='+encodeURIComponent(RS.gid)+'&side='+RS.side+'&host='+(RS.host?1:0):code?'&code='+encodeURIComponent(code):'');
   let ws;try{ws=new WebSocket(matchUrl(q));}catch(e){lobbyFail('nomatch','new WebSocket() threw: '+e);return;}
   MS=ws;sigDone=false;let got=0,sockError=false;dlog('match socket open',matchUrl(q));
   ws.onerror=()=>{sockError=true;dlog('match socket error');};
@@ -1339,6 +1345,8 @@ function openMatch(a,code){
     const info={closeCode:e.code,closeReason:e.reason,got,sockError,what:'Matchmaking socket closed in phase "'+L.phase+'"'};
     // Closed before anything arrived: no server here (404, file host, blocked socket).
     const reason=!got?(a==='join'?'noroom':'nomatch'):['search','invite','wait'].includes(L.phase)?'nomatch':null;
+    // Closed while waiting after messages arrived: the server ended the wait (handled by onMatch).
+    if(L.phase==='failed')return;
     if(!reason)return;
     lobbyFail(reason,matchDetail(info));
     if(DEBUG)probeMatch(q,info);};
@@ -1376,7 +1384,7 @@ async function onMatch(m){
   // Once offer and answer are swapped the partner closes its socket as soon as its
   // channel opens, which can be before ours does: only an earlier leave is a failure.
   }else if(m.t==='gone'){if(!sigDone&&L.via)lobbyFail('gone','Server says the partner left before offer and answer were swapped');}
-  else if(m.t==='error'){lobbyFail(m.e==='expired'?'roomexp':m.e==='noroom'||m.e==='bad'?'noroom':'nomatch',matchDetail({server:String(m.e)}));}
+  else if(m.t==='error'){lobbyFail(m.e==='expired'?(L.via==='rejoin'?'norejoin':'roomexp'):m.e==='noroom'||m.e==='bad'?'noroom':'nomatch',matchDetail({server:String(m.e)}));}
 }
 const roomLink=code=>location.origin+location.pathname+'#r='+code;
 function showRoom(code){
@@ -1509,6 +1517,8 @@ if(!location.hash)history.replaceState(null,'','#home');
 route();
 const countryReady=resolveCountry();
 initServer();
+// Debug mode: inspect the connection from the console (checkersDebug.lobby(), .peer(), .drop()).
+if(DEBUG)window.checkersDebug={lobby:()=>L,peer:()=>peer,saved:()=>RS,drop:()=>{try{peer&&peer.dc&&peer.dc.close();}catch(e){}}};
 }
 </script>
 </body>

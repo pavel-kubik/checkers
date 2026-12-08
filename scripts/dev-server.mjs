@@ -11,7 +11,7 @@ import { extname, join, normalize } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { handle } from '../shared/server.js';
-import { Matchmaker, roomCode } from '../shared/match.js';
+import { Matchmaker, roomCode, rejoinParams } from '../shared/match.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const varsPath = join(root, '.dev.vars');
@@ -82,9 +82,10 @@ const server = createServer(async (req, res) => {
 });
 server.on('upgrade', (req, socket) => {
   const url = new URL(req.url, `http://localhost:${port}`), a = url.searchParams.get('a');
-  if (url.pathname !== '/api/match' || !['queue', 'room', 'join'].includes(a) || (a === 'join' && !roomCode(url.searchParams.get('code')))) {
+  const q = url.searchParams, rj = a === 'rejoin' ? rejoinParams(q.get('gid'), q.get('side'), q.get('host')) : null;
+  if (url.pathname !== '/api/match' || !['queue', 'room', 'join', 'rejoin'].includes(a) || (a === 'join' && !roomCode(q.get('code'))) || (a === 'rejoin' && !rj)) {
     socket.end('HTTP/1.1 400 Bad Request\r\n\r\n'); return;
   }
-  mm.connect(wsAccept(req, socket), a, url.searchParams.get('code'));
+  mm.connect(wsAccept(req, socket), a, a === 'rejoin' ? rj : q.get('code'));
 });
 server.listen(port, () => console.log(`Checkers dev server on http://localhost:${port}`));

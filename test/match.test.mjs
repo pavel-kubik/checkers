@@ -165,3 +165,62 @@ test('worker /api/match: 404 without binding, validates, rate limits, forwards t
   // joining a friend's room is not rate limited
   assert.equal((await worker.fetch(ws('http://x/api/match?a=join&code=abcde'), env)).status, 200);
 });
+
+test('rejoinParams validates game id, side and host flag', () => {
+  assert.deepEqual(M.rejoinParams('abcDEF12_-', '1', '1'), { gid: 'abcDEF12_-', side: 1, host: true });
+  assert.deepEqual(M.rejoinParams('abcDEF12', -1, 0), { gid: 'abcDEF12', side: -1, host: false });
+  for (const [g, s, h] of [['short', 1, 1], ['abcdefgh', 2, 1], ['abcdefgh', 1, 'x'], ['abc def gh', 1, 1], [null, 1, 1], ['a'.repeat(65), 1, 1]]) {
+    assert.equal(M.rejoinParams(g, s, h), null, String(g));
+  }
+});
+
+test('rejoin pairs the two players of a dropped game with their old colours and roles', () => {
+  const mm = new M.Matchmaker({ rnd: seq(0.9) });
+  const guest = sock('guest'), host = sock('host'), other = sock('other');
+  mm.connect(guest, 'rejoin', M.rejoinParams('game12345', -1, 0));
+  assert.deepEqual(guest.last(), { t: 'queued' });
+  mm.connect(other, 'rejoin', M.rejoinParams('otherGame1', -1, 1));
+  assert.deepEqual(other.last(), { t: 'queued' }, 'another game waits separately');
+  mm.connect(host, 'rejoin', M.rejoinParams('game12345', 1, 1));
+  assert.deepEqual(host.last(), { t: 'paired', role: 'host', side: 1 });
+  assert.deepEqual(guest.last(), { t: 'paired', role: 'guest', side: -1 });
+  mm.message(host, JSON.stringify({ t: 'sig', data: 'offer' }));
+  assert.deepEqual(guest.last(), { t: 'sig', data: 'offer' });
+  assert.equal(mm.rejoins.size, 1);
+});
+
+test('rejoin: the host may come back first, a reload replaces the waiting socket, wrong seats are refused', () => {
+  const mm = new M.Matchmaker();
+  const h1 = sock('h1'), h2 = sock('h2'), g = sock('g'), bad = sock('bad');
+  mm.connect(h1, 'rejoin', M.rejoinParams('game12345', -1, 1));
+  mm.connect(h2, 'rejoin', M.rejoinParams('game12345', -1, 1));
+  assert.ok(h1.closed, 'older socket of the same seat is closed');
+  mm.connect(bad, 'rejoin', M.rejoinParams('game12345', 1, 1));
+  assert.deepEqual(bad.last(), { t: 'error', e: 'bad' }, 'both claim to be host');
+  mm.connect(g, 'rejoin', M.rejoinParams('game12345', 1, 0));
+  assert.deepEqual(h2.last(), { t: 'paired', role: 'host', side: -1 });
+  assert.deepEqual(g.last(), { t: 'paired', role: 'guest', side: 1 });
+  const x = sock('x');
+  mm.connect(x, 'rejoin', null);
+  assert.deepEqual(x.last(), { t: 'error', e: 'bad' });
+});
+
+test('rejoin waits expire after ROOM_TTL and are dropped when the socket closes', () => {
+  let now = 0;
+  const mm = new M.Matchmaker({ now: () => now });
+  const a = sock('a'), b = sock('b');
+  mm.connect(a, 'rejoin', M.rejoinParams('game12345', 1, 1));
+  now = M.ROOM_TTL + 1;
+  mm.connect(b, 'rejoin', M.rejoinParams('game12345', -1, 0));
+  assert.deepEqual(a.last(), { t: 'error', e: 'expired' });
+  assert.deepEqual(b.last(), { t: 'queued' }, 'the late player now waits alone');
+  mm.close(b);
+  assert.equal(mm.rejoins.size, 0);
+});
+
+test('matchRoute rejects malformed rejoin requests before the Durable Object', async () => {
+  const env = { MATCH: { idFromName: () => 'x', get: () => ({ fetch: () => new Response(null, { status: 200 }) }) } };
+  const ws = { upgrade: 'websocket' };
+  assert.equal((await M.matchRoute(new Request('https://x/api/match?a=rejoin&gid=bad&side=1&host=1', { headers: ws }), env)).status, 400);
+  assert.equal((await M.matchRoute(new Request('https://x/api/match?a=rejoin&gid=game12345&side=1&host=1', { headers: ws }), env)).status, 200);
+});

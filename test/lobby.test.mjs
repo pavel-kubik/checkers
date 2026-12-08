@@ -138,3 +138,15 @@ test('wrangler.toml binds MATCH for Worker Previews too', () => {
   const toml = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
   assert.match(toml, /\[\[previews\.durable_objects\.bindings\]\]\s*\nname = "MATCH"\s*\nclass_name = "MatchLobby"/);
 });
+
+test('reconnecting a server-paired game waits for the opponent through the server', () => {
+  const R = (o) => ({ role: null, via: 'rejoin', resume: true, phase: 'search', reason: '', failedAt: 0, relay: false, opp: false, ...o });
+  assert.deepEqual(lob.lobbySteps(R({})).map((s) => s.label), ['Wait for opponent', 'Connecting', 'Connected']);
+  assert.match(lob.lobbyView(R({})).msg, /tap Reconnect too/);
+  assert.equal(lob.lobbyView(R({})).slow, false, 'no "nobody online" notice while reconnecting');
+  assert.match(lob.lobbyView(R({ phase: 'connecting', role: 'host' })).msg, /back/);
+  const f = lob.lobbyView(R({ phase: 'failed', reason: 'norejoin' }));
+  assert.ok(f.bad && f.retry);
+  assert.match(f.msg, /did not reconnect within 10 minutes/);
+  assert.equal(lob.lobbyLimit(R({})), lob.LOBBY_LIMIT.wait);
+});
