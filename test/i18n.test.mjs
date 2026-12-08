@@ -7,10 +7,10 @@ const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf
 const block = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
 const I18N = block('/*I18N*/', '/*END I18N*/');
 const load = (more = '', names = '') =>
-  new Function(I18N + more + `return {STR,LANGS,LANG_KEY,t,pickLang,setLang,sideName,applyI18n${names}};`)();
+  new Function(I18N + more + `return {STR,LANGS,LANG_KEY,PLURALS,pluralForm,t,tn,pickLang,setLang,sideName,applyI18n${names}};`)();
 const I = load();
 const script = html.slice(html.indexOf('/*END I18N*/'), html.lastIndexOf('</script>'));
-const placeholders = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+const placeholders = (s) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort();
 
 test('every language has exactly the English keys, with the same placeholders', () => {
   const en = Object.keys(I.STR.en).sort();
@@ -145,5 +145,68 @@ test('Portuguese reaches the game-over dialog and the lobby', () => {
   const L = { role: 'host', phase: 'wait', reason: '', failedAt: 0, relay: false, opp: false };
   assert.deepEqual(G.lobbySteps(L).map((s) => s.label), ['Convidar', 'Aguardando resposta', 'Conectando', 'Conectado']);
   assert.equal(G.lobbyView({ ...L, phase: 'failed', reason: 'weird' }).msg, 'Algo deu errado.');
+  G.setLang('en');
+});
+
+test('plural helper (T3.5): English one|other, Russian 1 | 2-4 | 5+', () => {
+  const ru = (n) => I.pluralForm('ru', n);
+  for (const n of [1, 21, 31, 101, 1001]) assert.equal(ru(n), 0, `ru ${n}`);
+  for (const n of [2, 3, 4, 22, 24, 33, 102, 104]) assert.equal(ru(n), 1, `ru ${n}`);
+  for (const n of [0, 5, 9, 10, 11, 12, 13, 14, 19, 20, 25, 100, 111, 112, 114]) assert.equal(ru(n), 2, `ru ${n}`);
+  assert.deepEqual([0, 1, 2, 5].map((n) => I.pluralForm('en', n)), [1, 0, 1, 1]);
+  assert.equal(I.pluralForm('xx', 1), 0, 'unknown languages use the one|other rule');
+  I.setLang('en');
+  assert.equal(I.tn('game.pieces', 1), '1 piece');
+  assert.equal(I.tn('game.pieces', 12), '12 pieces');
+  assert.equal(I.tn('game.kings', 1), ', 1 king');
+  assert.equal(I.t('game.pieces'), '{n} pieces', 'no count: counted as 0, placeholder stays visible');
+  I.setLang('ru');
+  assert.deepEqual([1, 2, 5, 11, 21, 22].map((n) => I.tn('game.pieces', n)),
+    ['1 шашка', '2 шашки', '5 шашек', '11 шашек', '21 шашка', '22 шашки']);
+  assert.deepEqual([1, 3, 12].map((n) => I.tn('game.kings', n)), [', 1 дамка', ', 3 дамки', ', 12 дамок']);
+  I.setLang('es');
+  assert.deepEqual([1, 2].map((n) => I.tn('game.pieces', n)), ['1 pieza', '2 piezas']);
+  I.setLang('en');
+});
+
+test('every counted string has exactly the forms of its language rule', () => {
+  const forms = (l) => Math.max(...Array.from({ length: 200 }, (_, n) => I.pluralForm(l, n))) + 1;
+  assert.equal(forms('en'), 2);
+  assert.equal(forms('ru'), 3);
+  for (const lang of Object.keys(I.STR)) {
+    for (const k of Object.keys(I.STR[lang])) {
+      const n = I.STR[lang][k].split('|').length;
+      if (I.PLURALS.has(k)) {
+        assert.equal(n, forms(lang), `${lang} ${k} forms`);
+        for (const f of I.STR[lang][k].split('|')) assert.match(f, /\{n\}/, `${lang} ${k} form shows the count`);
+      } else assert.equal(n, 1, `${lang} ${k} has a stray |`);
+    }
+  }
+});
+
+test('Russian (T3.5): detection for Russia and CIS locales, translations with placeholders', () => {
+  assert.equal(I.LANGS.ru, 'Русский');
+  assert.equal(I.pickLang(null, ['ru-RU', 'en']), 'ru');
+  assert.equal(I.pickLang(null, ['ru']), 'ru');
+  assert.equal(I.pickLang(null, ['ru_KZ']), 'ru', 'Kazakhstan');
+  assert.equal(I.pickLang(null, ['ru-BY']), 'ru', 'Belarus');
+  assert.equal(I.pickLang(null, ['kk-KZ', 'ru-KZ', 'en']), 'ru', 'Russian as a second browser language');
+  assert.equal(I.pickLang('en', ['ru-RU']), 'en', 'a saved choice still wins');
+  I.setLang('ru');
+  assert.equal(I.t('res.win'), 'Вы победили!');
+  assert.equal(I.t('b.youPlay', { side: I.sideName(-1) }), 'Ваш цвет: Белые');
+  assert.equal(I.t('res.wins', { name: 'Swift Otter 42' }), 'Победа: Swift Otter 42');
+  assert.equal(I.t('stats', { w: 3, l: 1, d: 2 }), '3В 1П 2Н');
+  I.setLang('en');
+});
+
+test('Russian reaches the game-over dialog, the lobby and the resume prompt', () => {
+  const G = load(block('/*GAMEUI*/', '/*END GAMEUI*/') + block('/*LOBBY*/', '/*END LOBBY*/') + block('/*PEEREND*/', '/*END PEEREND*/'),
+    ',resultText,lobbyView,lobbySteps,resignReason');
+  G.setLang('ru');
+  assert.deepEqual(G.resultText({ winner: -1, reason: G.resignReason(1, false) }, 1, {}), { title: 'Вы проиграли', sub: 'Красные сдались' });
+  const L = { role: 'host', phase: 'wait', reason: '', failedAt: 0, relay: false, opp: false };
+  assert.deepEqual(G.lobbySteps(L).map((s) => s.label), ['Приглашение', 'Ждём ответ', 'Связь', 'Готово']);
+  assert.equal(G.lobbyView({ ...L, phase: 'failed', reason: 'weird' }).msg, 'Что-то пошло не так.');
   G.setLang('en');
 });

@@ -334,12 +334,12 @@ details.code textarea{margin-bottom:10px}
 <script>
 {
 /*I18N*/
-// Localisation (T3.3, Portuguese T3.4): every UI string lives in STR, English first. t(key,{name}) fills
+// Localisation (T3.3; Portuguese T3.4, Russian and plurals T3.5): every UI string lives in STR, English first. t(key,{name}) fills
 // {name} placeholders and falls back to English, then to the key. The language is picked
 // once from the saved choice, else the browser languages, else English; the profile
 // editor switches it. Static markup carries data-i18n (text), data-i18n-aria (aria-label)
 // and data-i18n-ph (placeholder) keys; applyI18n() fills them.
-const LANGS={en:'English',es:'Español',pt:'Português (Brasil)'};
+const LANGS={en:'English',es:'Español',pt:'Português (Brasil)',ru:'Русский'};
 const LANG_KEY='checkers.lang';
 const STR={
 en:{
@@ -412,7 +412,7 @@ en:{
 'scan.own':'That is your invite. Scan the answer QR on your opponent\'s screen.',
 'scan.notAnswer':'That QR is not an answer code. Scan the answer QR in the other game.',
 'game.toMove':'To move','game.result':'Result','game.moves':'Moves','game.noMoves':'No moves yet',
-'game.pieces':'{n} pieces','game.kings':', {k} kings','game.k':'K',
+'game.pieces':'{n} piece|{n} pieces','game.kings':', {n} king|, {n} kings','game.k':'K',
 'drop.codes':'Position saved. Swap new codes to continue.','drop.tap':'Position saved. Tap Reconnect - your opponent taps it too.',
 'g.drawR':'Draw - {reason}','g.winsR':'{name} wins ({reason})','g.reconnecting':'Reconnecting...','g.lost':'Connection lost',
 'g.oppGone':'Opponent disconnected','g.thinking':'Computer is thinking...','g.yourMove':'Your move','g.toMove':'{name} to move',
@@ -426,8 +426,7 @@ en:{
 'leave.resign':'Leaving resigns this game - your opponent wins.','leave.giveUp':'Leaving gives up this game - you will not be able to reconnect.',
 'b.waitSign':'Wait - signing the last result','b.lostTap':'Connection lost - tap Reconnect','b.youPlay':'You play {side}',
 'b.reconnected':'Reconnected - you play {side}',
-'resume.one':'Game vs {opp} was interrupted after {n} move. You play {side}.',
-'resume.many':'Game vs {opp} was interrupted after {n} moves. You play {side}.',
+'resume':'Game vs {opp} was interrupted after {n} move. You play {side}.|Game vs {opp} was interrupted after {n} moves. You play {side}.',
 'p.you':'You','p.opp':'Opponent','p.computer':'Computer ({lvl})','p.setName':'Set name','p.local':'Local','p.won':'{side} won',
 'prof.ttl':'Your profile','prof.name':'Name','prof.colour':'Colour','prof.country':'Country','prof.search':'Search country',
 'prof.lang':'Language','prof.device':'This device (all modes)','prof.wins':'Wins','prof.losses':'Losses','prof.draws':'Draws',
@@ -511,7 +510,7 @@ es:{
 'scan.own':'Esa es tu invitación. Escanea el QR de respuesta en la pantalla de tu rival.',
 'scan.notAnswer':'Ese QR no es un código de respuesta. Escanea el QR de respuesta del otro juego.',
 'game.toMove':'Turno','game.result':'Resultado','game.moves':'Jugadas','game.noMoves':'Aún no hay jugadas',
-'game.pieces':'{n} piezas','game.kings':', {k} damas','game.k':'D',
+'game.pieces':'{n} pieza|{n} piezas','game.kings':', {n} dama|, {n} damas','game.k':'D',
 'drop.codes':'Posición guardada. Intercambien códigos nuevos para continuar.','drop.tap':'Posición guardada. Toca Reconectar; tu rival también.',
 'g.drawR':'Tablas - {reason}','g.winsR':'Gana {name} ({reason})','g.reconnecting':'Reconectando...','g.lost':'Conexión perdida',
 'g.oppGone':'El rival se desconectó','g.thinking':'La computadora está pensando...','g.yourMove':'Tu turno','g.toMove':'Turno de {name}',
@@ -525,8 +524,7 @@ es:{
 'leave.resign':'Salir cuenta como rendirse: gana tu rival.','leave.giveUp':'Salir abandona esta partida: no podrás reconectarte.',
 'b.waitSign':'Espera: firmando el último resultado','b.lostTap':'Conexión perdida: toca Reconectar','b.youPlay':'Juegas con {side}',
 'b.reconnected':'Reconectado: juegas con {side}',
-'resume.one':'La partida contra {opp} se interrumpió tras {n} jugada. Juegas con {side}.',
-'resume.many':'La partida contra {opp} se interrumpió tras {n} jugadas. Juegas con {side}.',
+'resume':'La partida contra {opp} se interrumpió tras {n} jugada. Juegas con {side}.|La partida contra {opp} se interrumpió tras {n} jugadas. Juegas con {side}.',
 'p.you':'Tú','p.opp':'Rival','p.computer':'Computadora ({lvl})','p.setName':'Elige un nombre','p.local':'Local','p.won':'Ganó {side}',
 'prof.ttl':'Tu perfil','prof.name':'Nombre','prof.colour':'Color','prof.country':'País','prof.search':'Buscar país',
 'prof.lang':'Idioma','prof.device':'Este dispositivo (todos los modos)','prof.wins':'Victorias','prof.losses':'Derrotas','prof.draws':'Tablas',
@@ -610,7 +608,7 @@ pt:{
 'scan.own':'Esse é o seu convite. Escaneie o QR de resposta na tela do seu adversário.',
 'scan.notAnswer':'Esse QR não é um código de resposta. Escaneie o QR de resposta no outro jogo.',
 'game.toMove':'Na vez','game.result':'Resultado','game.moves':'Jogadas','game.noMoves':'Nenhuma jogada ainda',
-'game.pieces':'{n} peças','game.kings':', {k} damas','game.k':'D',
+'game.pieces':'{n} peça|{n} peças','game.kings':', {n} dama|, {n} damas','game.k':'D',
 'drop.codes':'Posição salva. Troquem códigos novos para continuar.','drop.tap':'Posição salva. Toque em Reconectar - seu adversário também.',
 'g.drawR':'Empate - {reason}','g.winsR':'{name} vence ({reason})','g.reconnecting':'Reconectando...','g.lost':'Conexão perdida',
 'g.oppGone':'O adversário se desconectou','g.thinking':'O computador está pensando...','g.yourMove':'Sua vez','g.toMove':'Vez de {name}',
@@ -624,8 +622,7 @@ pt:{
 'leave.resign':'Sair conta como desistência - seu adversário vence.','leave.giveUp':'Sair abandona esta partida - você não poderá se reconectar.',
 'b.waitSign':'Aguarde - assinando o último resultado','b.lostTap':'Conexão perdida - toque em Reconectar','b.youPlay':'Você joga com {side}',
 'b.reconnected':'Reconectado - você joga com {side}',
-'resume.one':'A partida contra {opp} foi interrompida após {n} jogada. Você joga com {side}.',
-'resume.many':'A partida contra {opp} foi interrompida após {n} jogadas. Você joga com {side}.',
+'resume':'A partida contra {opp} foi interrompida após {n} jogada. Você joga com {side}.|A partida contra {opp} foi interrompida após {n} jogadas. Você joga com {side}.',
 'p.you':'Você','p.opp':'Adversário','p.computer':'Computador ({lvl})','p.setName':'Defina um nome','p.local':'Local','p.won':'{side} venceu',
 'prof.ttl':'Seu perfil','prof.name':'Nome','prof.colour':'Cor','prof.country':'País','prof.search':'Buscar país',
 'prof.lang':'Idioma','prof.device':'Este aparelho (todos os modos)','prof.wins':'Vitórias','prof.losses':'Derrotas','prof.draws':'Empates',
@@ -638,14 +635,123 @@ pt:{
 'sig.setName':'Defina seu nome para ter um perfil verificado','sig.signing':'Assinando o resultado com o adversário...',
 'sig.noReply':'Resultado não assinado - o adversário não respondeu','sig.oppUnverified':'O perfil do adversário não é verificado - resultado não assinado',
 'sig.ok':'Resultado assinado pelo servidor - {s}','sig.fail':'Resultado não assinado: {e}'
+},
+ru:{
+'a.back':'Назад','a.profile':'Профиль','a.menu':'Меню партии','a.steps':'Этапы подключения','a.board':'Доска для шашек',
+'a.invite':'Код приглашения','a.answer':'Код ответа','a.cam':'Изображение с камеры','a.colour':'Цвет {c}',
+'title.home':'Шашки','title.ai':'Компьютер','title.online':'Онлайн',
+'mode.local':'2 игрока','mode.ai':'Компьютер','mode.online':'Онлайн',
+'home.choose':'Выберите, как играть','home.local':'2 игрока на одном устройстве','home.localSub':'Передавайте телефон после каждого хода',
+'home.ai':'Играть с компьютером','home.aiSub':'Легко, средне или сложно','home.online':'Играть онлайн',
+'home.onlineSub':'С другом, напрямую (P2P)','home.onlineOff':'Нужно подключение к интернету',
+'inst.install':'Установить','inst.no':'Не сейчас',
+'pwa.prompt':'Установите Шашки на это устройство: игра открывается с главного экрана и работает без интернета против компьютера или с другом на одном устройстве.',
+'pwa.ios':'Установите Шашки: нажмите «Поделиться», затем «На экран Домой». Игра откроется на весь экран и будет работать без интернета.',
+'ai.level':'Сложность','lvl.2':'Легко','lvl.4':'Средне','lvl.6':'Сложно','ai.colour':'Ваш цвет','ai.redFirst':'Красные - первый ход',
+'side.r':'Красные','side.w':'Белые','btn.start':'Начать партию',
+'on.offline':'Вы не в сети. Для игры онлайн нужен интернет - игра на этом устройстве и против компьютера работает и так.',
+'on.quick':'Играть со случайным соперником','on.friend':'Играть с другом','on.manual':'Или обменяйтесь кодами вручную (работает без сервера):',
+'on.host':'Создать партию','on.join':'Присоединиться','on.roomCode':'Код комнаты','on.share':'Поделиться ссылкой','on.copy':'Копировать ссылку','on.copied':'Скопировано',
+'on.keepWait':'Ждать дальше','on.invite':'Пригласить друга','on.aiInstead':'Играть с компьютером',
+'host.s1':'1. Пусть соперник отсканирует это камерой телефона, или отправьте ему ссылку','host.copyCode':'Копировать код',
+'host.show':'Показать код приглашения','host.s2':'2. Отсканируйте QR-ответ на его экране или вставьте код ответа','host.scan':'Сканировать ответ',
+'host.ansPh':'Код ответа...','host.connect':'Подключить',
+'join.s1':'1. Вставьте код приглашения от создателя партии','join.ph':'Код приглашения...','join.create':'Создать ответ',
+'join.s2':'2. Дайте создателю партии отсканировать этот QR-ответ или скопируйте ответ и отправьте ему, затем ждите','join.show':'Показать код ответа','join.copy':'Копировать ответ',
+'btn.retry':'Повторить','btn.cancel':'Отмена','btn.back':'Назад','btn.reconnect':'Переподключиться','btn.discard':'Удалить партию',
+'st.invite':'Приглашение','st.waitAns':'Ждём ответ','st.connecting':'Связь','st.connected':'Готово','st.sendAns':'Отправить ответ',
+'st.find':'Поиск соперника','st.waitOpp':'Ждём соперника','st.share':'Отправить ссылку','st.waitFriend':'Ждём друга','st.joinRoom':'Вход в комнату',
+'fail.expiredHost':'Приглашение истекло: ответ не пришёл за 10 минут. «Повторить» создаст новое приглашение.',
+'fail.expiredGuest':'Создатель партии не подключился за 10 минут. Повторите или попросите новое приглашение.',
+'fail.nat':'Устройства не смогли связаться друг с другом. Некоторые сети (мобильный интернет, Wi-Fi в офисе или школе, некоторые домашние роутеры) блокируют прямые соединения. Попробуйте снова, подключив оба устройства к одному Wi-Fi, или переключите одно из них на другую сеть.',
+'fail.natRelay':' Сервер-ретранслятор тоже не смог вас соединить.',
+'fail.noreply':'Соединение есть, но другая игра не ответила. Попросите соперника перезагрузить страницу и повторите.',
+'fail.closed':'Соперник ушёл до начала партии.',
+'fail.nortc':'Этот браузер не поддерживает прямые соединения (WebRTC). Попробуйте свежую версию Chrome, Safari или Firefox.',
+'fail.nomatch':'Быстрая игра сейчас недоступна. Обменяйтесь кодами вручную - это работает без сервера.',
+'fail.noroom':'Такой комнаты больше нет. Комната работает один раз и истекает через 10 минут - попросите у друга новую ссылку.',
+'fail.roomexp':'Комната истекла: за 10 минут никто не вошёл. «Повторить» создаст новую комнату.',
+'fail.nobody':'За 10 минут никто не присоединился. Повторите, чтобы искать дальше, или пригласите друга.',
+'fail.gone':'Соперник ушёл до начала партии. Повторите, чтобы найти другого соперника.',
+'fail.norejoin':'Соперник не переподключился за 10 минут. Повторите, чтобы ждать дальше, или удалите партию.',
+'fail.other':'Что-то пошло не так.',
+'lob.idle':'Без сервера: вы с соперником обмениваетесь двумя кодами (в чате, по почте, как угодно). Создатель отправляет приглашение, гость отвечает кодом ответа.',
+'lob.idleMatch':'Сыграйте сейчас со случайным соперником или отправьте другу короткую ссылку. В обоих случаях после подбора вы соединяетесь напрямую.',
+'lob.rejoin':'Переподключение: ждём соперника. Ему тоже нужно открыть игру и нажать «Переподключиться».',
+'lob.slow':'Сейчас никого нет в сети. Подождите, пригласите друга или сыграйте с компьютером.',
+'lob.looking':'Ищем соперника...','lob.roomMake':'Создаём комнату...','lob.roomJoin':'Входим в комнату друга...',
+'lob.resHost':'Переподключение: готовим новое приглашение...',
+'lob.resGuest':'Переподключение: вставьте новое приглашение от соперника или откройте его новую ссылку.',
+'lob.prep':'Готовим приглашение...','lob.paste':'Вставьте код приглашения от создателя партии или откройте его ссылку.',
+'lob.roomWait':'Отправьте эту ссылку или покажите QR-код другу. Партия начнётся, как только он её откроет. Комната действует 10 минут.',
+'lob.resPrefix':'Восстанавливаем вашу партию. ',
+'lob.waitHost':'Отправьте приглашение сопернику, затем отсканируйте или вставьте его ответ ниже. Приглашение действует 10 минут.',
+'lob.waitGuest':'Отправьте этот ответ создателю партии. Соединение установится, как только он его отсканирует или вставит.',
+'lob.oppBack':'Соперник вернулся - подключаемся...','lob.connecting':'Подключаемся к сопернику...',
+'lob.restoring':'Подключено - восстанавливаем партию...','lob.exchanging':'Подключено - обмен профилями...',
+'lob.starting':'Готово - начинаем партию...','lob.readyHost':'Готово. Начинайте партию, когда захотите.',
+'lob.readyGuest':'Готово. Ждём, пока создатель начнёт партию.',
+'lob.noSaved':'У соперника эта партия больше не сохранена. Начните новую.',
+'opp.verified':'✓ Подтверждённая статистика: {s}','opp.unverified':'Профиль не подтверждён - результат не будет подписан','opp.local':'Локальный профиль (на этой странице нет сервера)',
+'code.badAnswer':'Это неверный код ответа - попросите соперника скопировать его ещё раз.',
+'code.badInvite':'Это неверный код приглашения - попросите создателя партии скопировать его ещё раз.',
+'code.gathering':'Собираем данные сети...','inv.prep':'Готовим приглашение...',
+'inv.long':'Приглашение слишком длинное для QR-кода - используйте «Поделиться ссылкой» или «Копировать ссылку»','ans.long':'Ответ слишком длинный для QR-кода - используйте «Копировать ответ»',
+'qr.room':'QR-код комнаты - отсканируйте камерой телефона, чтобы войти','qr.invite':'QR-код приглашения - отсканируйте камерой телефона, чтобы войти',
+'qr.answer':'QR-код ответа - создатель партии сканирует его кнопкой «Сканировать ответ»','share.text':'Сыграй со мной в шашки - открой ссылку, чтобы войти',
+'scan.ttl':'Сканировать ответ','scan.starting':'Включаем камеру...',
+'scan.blocked':'Доступ к камере заблокирован. Разрешите камеру для этой страницы или вставьте код ответа.',
+'scan.noCam':'Камера недоступна. Вставьте код ответа.',
+'scan.point':'Наведите камеру на QR-ответ на экране соперника.',
+'scan.own':'Это ваше приглашение. Отсканируйте QR-ответ на экране соперника.',
+'scan.notAnswer':'Этот QR - не код ответа. Отсканируйте QR-ответ в другой игре.',
+'game.toMove':'Ход','game.result':'Итог','game.moves':'Ходы','game.noMoves':'Ходов пока нет',
+'game.pieces':'{n} шашка|{n} шашки|{n} шашек','game.kings':', {n} дамка|, {n} дамки|, {n} дамок','game.k':'Д',
+'drop.codes':'Позиция сохранена. Обменяйтесь новыми кодами, чтобы продолжить.','drop.tap':'Позиция сохранена. Нажмите «Переподключиться» - соперник тоже.',
+'g.drawR':'Ничья - {reason}','g.winsR':'Победа: {name} ({reason})','g.reconnecting':'Переподключение...','g.lost':'Связь потеряна',
+'g.oppGone':'Соперник отключился','g.thinking':'Компьютер думает...','g.yourMove':'Ваш ход','g.toMove':'Ход: {name}',
+'g.capture':' - бить обязательно',
+'menu.undo':'Отменить ход','menu.resign':'Сдаться','menu.new':'Новая партия','menu.home':'Главная','menu.close':'Закрыть',
+'over.head':'Партия окончена','over.view':'Смотреть доску','res.draw':'Ничья','res.win':'Вы победили!','res.lose':'Вы проиграли','res.wins':'Победа: {name}',
+'rm.rematch':'Реванш','rm.left':'Соперник ушёл','rm.signing':'Подписываем результат...','rm.swap':'Реванш - сменить цвет','rm.starting':'Начинаем...',
+'reason.noMoves':'нет ходов','reason.quiet':'40 ходов без изменений','reason.resigned':'{side} сдались','reason.left':'{side} покинули партию',
+'end.sending':'Сообщаем сопернику...','end.ok':'Соперник уведомлён ✓','end.failed':'Не удалось связаться с соперником',
+'leave.ttl':'Выйти из партии?','leave.stay':'Продолжить','leave.go':'Выйти','leave.local':'Текущая партия будет потеряна.',
+'leave.resign':'Выход засчитывается как сдача - соперник побеждает.','leave.giveUp':'Выход прерывает партию - переподключиться будет нельзя.',
+'b.waitSign':'Подождите - подписываем последний результат','b.lostTap':'Связь потеряна - нажмите «Переподключиться»','b.youPlay':'Ваш цвет: {side}',
+'b.reconnected':'Переподключено - ваш цвет: {side}',
+'resume':'Партия прервана (соперник: {opp}), сделан {n} ход. Ваш цвет: {side}.|Партия прервана (соперник: {opp}), сделано {n} хода. Ваш цвет: {side}.|Партия прервана (соперник: {opp}), сделано {n} ходов. Ваш цвет: {side}.',
+'p.you':'Вы','p.opp':'Соперник','p.computer':'Компьютер ({lvl})','p.setName':'Укажите имя','p.local':'Локально','p.won':'Победа: {side}',
+'prof.ttl':'Ваш профиль','prof.name':'Имя','prof.colour':'Цвет','prof.country':'Страна','prof.search':'Поиск страны',
+'prof.lang':'Язык','prof.device':'Это устройство (все режимы)','prof.wins':'Выигрыши','prof.losses':'Проигрыши','prof.draws':'Ничьи',
+'prof.recent':'Последние партии','prof.reset':'Сбросить статистику','prof.save':'Сохранить','prof.noFlag':'Без флага','prof.noCountry':'Страна не найдена',
+'prof.nowNone':'- без флага','h.w':'Выигрыш','h.l':'Проигрыш','h.d':'Ничья','h.none':'Партий пока нет',
+'v.local':'Только локальный профиль: откройте версию на сайте, чтобы получить профиль, подписанный сервером.','v.ok':'Подтверждено сервером','v.version':'версия',
+'v.record':'Подписанная онлайн-статистика:','v.err':'Ошибка сервера: {e}','v.save':'Сохраните имя, чтобы зарегистрировать подписанный профиль.',
+'store.ok':'Сохранено только в этом браузере (localStorage).','store.no':'Хранилище недоступно - профиль сохранится, пока страница открыта.',
+'stats':'{w}В {l}П {d}Н','stats.w':'В','stats.l':'П','stats.d':'Н','badge.unverified':'не подтверждён',
+'sig.setName':'Укажите имя, чтобы получить подтверждённый профиль','sig.signing':'Подписываем результат с соперником...',
+'sig.noReply':'Результат не подписан - соперник не ответил','sig.oppUnverified':'Профиль соперника не подтверждён - результат не подписан',
+'sig.ok':'Результат подписан сервером - {s}','sig.fail':'Результат не подписан: {e}'
 }
 };
 let LANG='en';
+// Plurals (T3.5): a counted key (PLURALS) holds its forms separated by "|" in the order of its
+// language's rule and is filled with {n}: English and the default rule one|other; Russian
+// 1|2-4|5+ (1, 21, 101 | 2-4, 22-24 | 0, 5-20, 25...). A missing form uses the last one.
+const PLURALS=new Set(['game.pieces','game.kings','resume']);
+const PLURAL_RULES={
+  ru:n=>{const a=Math.abs(n)%100,b=a%10;return b===1&&a!==11?0:b>=2&&b<=4&&(a<12||a>14)?1:2;}
+};
+const pluralForm=(l,n)=>(PLURAL_RULES[l]||(x=>Math.abs(x)===1?0:1))(Math.trunc(Number(n)||0));
 function t(k,v){
-  const d=STR[LANG]||STR.en;
+  const d=STR[LANG]||STR.en,l=k in d?LANG:'en';
   let s=k in d?d[k]:k in STR.en?STR.en[k]:k;
+  if(PLURALS.has(k)){const f=s.split('|');s=f[Math.min(pluralForm(l,v&&v.n),f.length-1)];}
   return v?s.replace(/\{(\w+)\}/g,(m,n)=>n in v?String(v[n]):m):s;
 }
+// t() for a count: tn('game.pieces',3) -> "3 pieces".
+const tn=(k,n,v)=>t(k,Object.assign({},v,{n}));
 // Saved choice first, then the browser languages by base tag ("es-MX" -> es), else English.
 function pickLang(saved,langs){
   if(typeof saved==='string'&&STR[saved])return saved;
@@ -929,7 +1035,7 @@ function resumeAccept(r,m,eng){
   const agreed=agreeMoves(m.moves,r.moves);
   return agreed.length===m.moves.length&&commonPrefix(agreed,m.moves)===agreed.length&&!!replayMoves(m.moves,eng);
 }
-const resumeLabel=r=>t(r.moves.length===1?'resume.one':'resume.many',{opp:r.opp||t('p.opp'),n:r.moves.length,side:sideName(r.side)});
+const resumeLabel=r=>tn('resume',r.moves.length,{opp:r.opp||t('p.opp'),side:sideName(r.side)});
 /*END RESUME*/
 /*PEEREND*/
 // Ending an online game: the resigner sends {t:'resign'}, the opponent answers {t:'ended'}.
@@ -1177,7 +1283,7 @@ function render(){
     const turn=!G.over&&G.turn===side;
     el.classList.toggle('turn',turn);el.querySelector('.tm').hidden=!turn;
     el.querySelector('.cnt').innerHTML=`<i class="${c}" aria-hidden="true"></i>${n}${k?' · '+k+' '+esc(t('game.k')):''}`;
-    el.querySelector('.cnt').setAttribute('aria-label',t('game.pieces',{n})+(k?t('game.kings',{k}):''));
+    el.querySelector('.cnt').setAttribute('aria-label',tn('game.pieces',n)+(k?tn('game.kings',k):''));
   }
   badges();
   let st;

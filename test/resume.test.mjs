@@ -7,7 +7,7 @@ const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf
 const block = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
 const eng = new Function(block('/*ENGINE*/', '/*END*/') + 'return {initBoard,genMoves,applyMove,notation,aiPick};')();
 const R = new Function(block('/*I18N*/', '/*END I18N*/') + block('/*RESUME*/', '/*END RESUME*/') +
-  'return {RESUME_TTL,commonPrefix,agreeMoves,replayMoves,resumable,resumeAnswer,resumeAccept,resumeLabel};')();
+  'return {RESUME_TTL,commonPrefix,agreeMoves,replayMoves,resumable,resumeAnswer,resumeAccept,resumeLabel,setLang};')();
 const lob = new Function(block('/*I18N*/', '/*END I18N*/') + block('/*LOBBY*/', '/*END LOBBY*/') + 'return {lobbyView,lobbyLimit};')();
 const router = new Function(block('/*ROUTER*/', '/*END ROUTER*/') + 'return {gameRunning};')();
 
@@ -98,6 +98,12 @@ test('host accepts only a list consistent with its own', () => {
 test('resume label names the opponent, moves and colour', () => {
   assert.equal(R.resumeLabel(rec({ side: -1 })), 'Game vs Ana was interrupted after 6 moves. You play White.');
   assert.equal(R.resumeLabel(rec({ opp: '', moves: [[1, 2]] })), 'Game vs Opponent was interrupted after 1 move. You play Red.');
+  R.setLang('ru');
+  const mv = (n) => Array.from({ length: n }, () => [1, 2]);
+  assert.equal(R.resumeLabel(rec({ moves: mv(1) })), 'Партия прервана (соперник: Ana), сделан 1 ход. Ваш цвет: Красные.');
+  assert.equal(R.resumeLabel(rec({ moves: mv(3), side: -1 })), 'Партия прервана (соперник: Ana), сделано 3 хода. Ваш цвет: Белые.');
+  assert.equal(R.resumeLabel(rec({ moves: mv(11) })), 'Партия прервана (соперник: Ana), сделано 11 ходов. Ваш цвет: Красные.');
+  R.setLang('en');
 });
 
 test('lobby texts and the profile timeout change while reconnecting', () => {
