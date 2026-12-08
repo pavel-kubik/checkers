@@ -115,6 +115,7 @@ textarea{height:84px;font:12px/1.3 ui-monospace,Menlo,monospace;resize:vertical;
 .steps li.done+li::after,.steps li.done+li.now::after{background:var(--ok)}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #f2b33d33}}
 p.bad,#lobMsg.bad{color:var(--bad)}
+.dbg{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.25);border:1px dashed var(--mut);border-radius:8px;padding:8px 10px;margin:8px 0 0}
 .drop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:#ff7a6b1f;border:1px solid #ff7a6b66}
 .drop[hidden]{display:none}.drop span{flex:1 1 140px}
 #resCard{margin-bottom:12px;padding:10px;border-radius:10px;background:#ffffff0f;border:1px solid #ffffff1f}
@@ -193,6 +194,7 @@ details.code textarea{margin-bottom:10px}
       <ol class="steps" id="lobSteps" aria-label="Connection steps" hidden></ol>
       <p class="small" id="lobMsg" role="status" aria-live="polite"></p>
       <p class="small bad" id="lobNote" role="alert" hidden></p>
+      <pre class="small dbg" id="lobDebug" hidden></pre>
       <div id="lobOpp" class="opp" hidden><span class="av" id="oppAv"></span><span><b id="oppName"></b><span class="small" id="oppRec"></span></span></div>
       <div id="resCard" hidden>
         <p class="small" id="resTxt"></p>
@@ -469,6 +471,24 @@ function lobbyView(L){
   }
   return v;
 }
+// Debug mode: ?debug=1 turns it on (remembered on this device), ?debug=0 turns it off.
+// Lobby failures then show the technical cause under the message and log to the console.
+const DEBUG_KEY='checkers.debug';
+function debugFlag(search,stored){
+  const m=/[?&]debug=([01])(?:&|$)/.exec(search||'');
+  return m?{on:m[1]==='1',store:m[1]==='1'?'1':''}:{on:stored==='1',store:null};
+}
+// What the matchmaking socket did before it failed, as one line per fact.
+function matchDetail(d){
+  const out=[];
+  if(d.what)out.push(d.what);
+  if(d.closeCode!=null)out.push('Socket closed: code '+d.closeCode+(d.closeReason?' ('+d.closeReason+')':'')+(d.got?', after '+d.got+' message(s)':', before any message'));
+  if(d.sockError)out.push('Socket error event fired');
+  if(d.server)out.push('Server error: '+d.server);
+  if(d.http)out.push('GET '+d.http.url+' -> '+(d.http.status?'HTTP '+d.http.status+' '+String(d.http.body||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,160):'request failed: '+d.http.error)
+    +(d.http.status===404?' - the Worker has no MATCH binding here':d.http.status===426?' - endpoint is up; the socket itself failed (rate limit, proxy or network)':d.http.status===429?' - rate limited':''));
+  return out.join('\n');
+}
 /*END LOBBY*/
 /*GAMEUI*/
 // Pure helpers for the game screen (tested in test/client.test.mjs).
@@ -656,6 +676,9 @@ function recordResult(res,mode,opp){
 
 // ---------- state ----------
 const $=id=>document.getElementById(id);
+const DEBUG=(()=>{let st=null;try{st=localStorage.getItem(DEBUG_KEY);}catch(e){}const f=debugFlag(location.search,st);
+  if(f.store!==null)try{f.store?localStorage.setItem(DEBUG_KEY,'1'):localStorage.removeItem(DEBUG_KEY);}catch(e){}return f.on;})();
+const dlog=(...a)=>{if(DEBUG)console.log('[checkers]',...a);};
 let mode='local',G,undoStack=[],sel=null,aiBusy=false,started=false,screen=null,anim=null;
 let peer=null; // {pc,dc,host,mySide,opp:{name,color},live}
 let MS=null,qT=null,sigDone=false; // matchmaking socket, quick-match notice timer, offer/answer swapped
@@ -1111,12 +1134,13 @@ function lobby(phase,extra){
   Object.assign(L,{phase},extra||{});
   clearTimeout(lobT);lobT=null;
   const ms=lobbyLimit(L);
-  if(ms){const p=peer,ph=L.phase;lobT=setTimeout(()=>{if(peer===p&&L.phase===ph)lobbyFail(TIMEOUT_REASON[ph]);},ms);}
+  if(ms){const p=peer,ph=L.phase;lobT=setTimeout(()=>{if(peer===p&&L.phase===ph)lobbyFail(TIMEOUT_REASON[ph],'Timed out in phase "'+ph+'" after '+Math.round(ms/1000)+' s');},ms);}
   setConn('');
 }
-function lobbyFail(reason){
+function lobbyFail(reason,detail){
   if(L.phase==='idle'||L.phase==='failed')return;
-  const at=stepIndex(L);closePeer();closeMatch();lobby('failed',{reason,failedAt:at});
+  dlog('lobby failed',reason,'in phase',L.phase,detail||'');
+  const at=stepIndex(L);closePeer();closeMatch();lobby('failed',{reason,failedAt:at,detail:detail||('Failed in phase "'+L.phase+'" with reason "'+reason+'"')});
 }
 function lobbyReset(){stopScan();closePeer();closeMatch();$('ansBox').hidden=true;lobby('idle',{role:null,reason:'',opp:false,relay:false,resume:false,via:null,owner:false,slow:false,side:0});if(screen==='game')render();}
 function renderLobby(){
@@ -1142,6 +1166,7 @@ function renderLobby(){
   $('answerBtn').disabled=L.phase!=='invite';$('offerIn').readOnly=L.phase!=='invite';
   $('lobAct').hidden=!v.cancel;$('lobStart').hidden=!v.start;$('lobRetry').hidden=!v.retry;
   $('lobCancel').textContent=L.phase==='failed'?'Back':'Cancel';
+  const dbg=DEBUG&&L.phase==='failed'&&L.detail;$('lobDebug').hidden=!dbg;$('lobDebug').textContent=dbg?'Debug: '+L.detail:'';
 }
 // Small inline notes (invalid codes); an empty text clears the note.
 function setConn(txt,cls){$('lobNote').textContent=txt||'';$('lobNote').hidden=!txt;renderLobby();}
@@ -1160,7 +1185,7 @@ async function makePC(host){
   // guest's checks get no reply, which is expected and covered by the 10 minute wait.
   const check=()=>{
     if(!peer||peer.pc!==pc)return;
-    if(L.phase==='connecting'&&iceFailed(pc.connectionState,pc.iceConnectionState))lobbyFail('nat');
+    if(L.phase==='connecting'&&iceFailed(pc.connectionState,pc.iceConnectionState))lobbyFail('nat','ICE '+pc.iceConnectionState+', connection '+pc.connectionState+(L.relay?', relay offered':', STUN only'));
     else if(!inLobby()&&peer.live&&pc.connectionState==='failed')onDrop(peer);
   };
   pc.onconnectionstatechange=check;pc.oniceconnectionstatechange=check;
@@ -1171,7 +1196,7 @@ function wireDC(dc){
   dc.onopen=()=>{if(peer!==p)return;peer.live=true;closeMatch();if(inLobby())lobby('connected',{opp:false});send(hello());};
   dc.onclose=()=>{
     if(peer!==p)return;
-    if(inLobby()){peer.live=false;lobbyFail('closed');return;}
+    if(inLobby()){peer.live=false;lobbyFail('closed','Data channel closed by the other side before the game started');return;}
     onDrop(p);
   };
   dc.onmessage=e=>{if(peer!==p)return;let m;try{m=JSON.parse(e.data);}catch(x){return;}onMsg(m);};
@@ -1304,15 +1329,27 @@ function openMatch(a,code){
   lobbyReset();
   const via=a==='queue'?'match':'room';
   lobby(a==='queue'?'search':'invite',{role:null,via,owner:a==='room',reason:'',opp:false,slow:false,resume:false,side:0});
-  if(!canMatch()||!window.RTCPeerConnection){lobbyFail(window.RTCPeerConnection?'nomatch':'nortc');return;}
-  let ws;try{ws=new WebSocket(matchUrl('a='+a+(code?'&code='+encodeURIComponent(code):'')));}catch(e){lobbyFail('nomatch');return;}
-  MS=ws;sigDone=false;let got=false;
-  ws.onmessage=e=>{if(MS!==ws)return;got=true;let m;try{m=JSON.parse(e.data);}catch(x){return;}onMatch(m);};
-  ws.onclose=()=>{if(MS!==ws)return;MS=null;clearTimeout(qT);
+  if(!canMatch()||!window.RTCPeerConnection){lobbyFail(window.RTCPeerConnection?'nomatch':'nortc',window.RTCPeerConnection?'No WebSocket support or not served over http(s)':'RTCPeerConnection missing');return;}
+  const q='a='+a+(code?'&code='+encodeURIComponent(code):'');
+  let ws;try{ws=new WebSocket(matchUrl(q));}catch(e){lobbyFail('nomatch','new WebSocket() threw: '+e);return;}
+  MS=ws;sigDone=false;let got=0,sockError=false;dlog('match socket open',matchUrl(q));
+  ws.onerror=()=>{sockError=true;dlog('match socket error');};
+  ws.onmessage=e=>{if(MS!==ws)return;got++;dlog('match <-',e.data);let m;try{m=JSON.parse(e.data);}catch(x){return;}onMatch(m);};
+  ws.onclose=e=>{dlog('match socket closed',e.code,e.reason);if(MS!==ws)return;MS=null;clearTimeout(qT);
+    const info={closeCode:e.code,closeReason:e.reason,got,sockError,what:'Matchmaking socket closed in phase "'+L.phase+'"'};
     // Closed before anything arrived: no server here (404, file host, blocked socket).
-    if(!got)lobbyFail(a==='join'?'noroom':'nomatch');
-    else if(['search','invite','wait'].includes(L.phase))lobbyFail('nomatch');};
+    const reason=!got?(a==='join'?'noroom':'nomatch'):['search','invite','wait'].includes(L.phase)?'nomatch':null;
+    if(!reason)return;
+    lobbyFail(reason,matchDetail(info));
+    if(DEBUG)probeMatch(q,info);};
   if(a==='queue')armQueueNotice();
+}
+// Debug mode: repeat the request as plain HTTP to read the Worker's error (404, 429...).
+async function probeMatch(q,info){
+  const url='/api/match?'+q;let http;
+  try{const r=await fetch(url,{cache:'no-store'});http={url,status:r.status,body:await r.text()};}catch(e){http={url,error:String(e)};}
+  if(L.phase!=='failed')return;
+  L.detail=matchDetail({...info,http});dlog('match probe',http);renderLobby();
 }
 async function onMatch(m){
   if(m.t==='room'&&L.via==='room'&&L.owner){lobby('wait',{code:m.code});showRoom(m.code);}
@@ -1327,7 +1364,7 @@ async function onMatch(m){
     sendMatch({t:'sig',data:await pack({t:'o',sdp:pc.localDescription.sdp,n:prof.name})});
   }else if(m.t==='sig'&&typeof m.data==='string'){
     let o;try{o=await unpack(m.data);}catch(e){return;}
-    if(o.t==='a'&&L.role==='host'&&peer){sigDone=true;try{await peer.pc.setRemoteDescription({type:'answer',sdp:o.sdp});}catch(e){lobbyFail('nat');}}
+    if(o.t==='a'&&L.role==='host'&&peer){sigDone=true;try{await peer.pc.setRemoteDescription({type:'answer',sdp:o.sdp});}catch(e){lobbyFail('nat','setRemoteDescription(answer) failed: '+e);}}
     else if(o.t==='o'&&L.role==='guest'){
       const pc=await makePC(false);if(!pc)return;
       pc.ondatachannel=e=>wireDC(e.channel);
@@ -1338,8 +1375,8 @@ async function onMatch(m){
     }
   // Once offer and answer are swapped the partner closes its socket as soon as its
   // channel opens, which can be before ours does: only an earlier leave is a failure.
-  }else if(m.t==='gone'){if(!sigDone&&L.via)lobbyFail('gone');}
-  else if(m.t==='error'){lobbyFail(m.e==='expired'?'roomexp':m.e==='noroom'||m.e==='bad'?'noroom':'nomatch');}
+  }else if(m.t==='gone'){if(!sigDone&&L.via)lobbyFail('gone','Server says the partner left before offer and answer were swapped');}
+  else if(m.t==='error'){lobbyFail(m.e==='expired'?'roomexp':m.e==='noroom'||m.e==='bad'?'noroom':'nomatch',matchDetail({server:String(m.e)}));}
 }
 const roomLink=code=>location.origin+location.pathname+'#r='+code;
 function showRoom(code){

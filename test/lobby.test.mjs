@@ -108,3 +108,28 @@ test('rooms: owner shares a link, the friend joins with no answer to send back',
   assert.ok(gone.bad && !gone.retry, 'a dead link cannot be retried by the friend');
   assert.ok(lob.lobbyView(R({ owner: true, phase: 'failed', reason: 'roomexp' })).retry);
 });
+
+const dbg = new Function(block('/*LOBBY*/', '/*END LOBBY*/') + 'return {debugFlag,matchDetail,DEBUG_KEY};')();
+
+test('debug mode: ?debug=1 turns it on and is remembered, ?debug=0 turns it off', () => {
+  assert.deepEqual(dbg.debugFlag('?debug=1', null), { on: true, store: '1' });
+  assert.deepEqual(dbg.debugFlag('?x=2&debug=0', '1'), { on: false, store: '' });
+  assert.deepEqual(dbg.debugFlag('', '1'), { on: true, store: null });
+  assert.deepEqual(dbg.debugFlag('', null), { on: false, store: null });
+  assert.deepEqual(dbg.debugFlag('?debug=yes', null), { on: false, store: null });
+  assert.deepEqual(dbg.debugFlag('?debug=10', null), { on: false, store: null });
+});
+
+test('matchDetail explains why the matchmaking socket failed', () => {
+  const d = dbg.matchDetail({ what: 'Matchmaking socket closed in phase "search"', closeCode: 1006, closeReason: '', got: 0, sockError: true,
+    http: { url: '/api/match?a=queue', status: 404, body: '{"error":"matchmaking not configured"}' } });
+  assert.match(d, /phase "search"/);
+  assert.match(d, /code 1006, before any message/);
+  assert.match(d, /Socket error event fired/);
+  assert.match(d, /HTTP 404 \{"error":"matchmaking not configured"\} - the Worker has no MATCH binding here/);
+  assert.match(dbg.matchDetail({ closeCode: 1000, closeReason: 'expired', got: 2 }), /code 1000 \(expired\), after 2 message/);
+  assert.match(dbg.matchDetail({ http: { url: '/api/match?a=queue', status: 426, body: '' } }), /endpoint is up/);
+  assert.match(dbg.matchDetail({ http: { url: '/api/match?a=queue', status: 429, body: '' } }), /rate limited/);
+  assert.match(dbg.matchDetail({ http: { url: 'u', error: 'TypeError: Failed to fetch' } }), /request failed: TypeError/);
+  assert.equal(dbg.matchDetail({ server: 'full' }), 'Server error: full');
+});
