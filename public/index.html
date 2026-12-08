@@ -115,6 +115,7 @@ textarea{height:84px;font:12px/1.3 ui-monospace,Menlo,monospace;resize:vertical;
 .steps li.done+li::after,.steps li.done+li.now::after{background:var(--ok)}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #f2b33d33}}
 p.bad,#lobMsg.bad{color:var(--bad)}
+.dbg{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.25);border:1px dashed var(--mut);border-radius:8px;padding:8px 10px;margin:8px 0 0}
 .drop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:#ff7a6b1f;border:1px solid #ff7a6b66}
 .drop[hidden]{display:none}.drop span{flex:1 1 140px}
 #resCard{margin-bottom:12px;padding:10px;border-radius:10px;background:#ffffff0f;border:1px solid #ffffff1f}
@@ -149,6 +150,7 @@ dialog::backdrop{background:#000a}
 .scanbox{position:relative;width:100%;aspect-ratio:1;max-height:60vh;background:#000;border-radius:10px;overflow:hidden;margin-bottom:8px}
 .scanbox video{width:100%;height:100%;object-fit:cover;display:block}
 .scanframe{position:absolute;inset:14%;border:3px solid #fffc;border-radius:12px;box-shadow:0 0 0 999px #0005}
+.rcode{font-size:22px;letter-spacing:.18em;color:var(--ink);display:block;margin-top:2px}
 details.code summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 details.code textarea{margin-bottom:10px}
 [hidden]{display:none!important}
@@ -192,14 +194,29 @@ details.code textarea{margin-bottom:10px}
       <ol class="steps" id="lobSteps" aria-label="Connection steps" hidden></ol>
       <p class="small" id="lobMsg" role="status" aria-live="polite"></p>
       <p class="small bad" id="lobNote" role="alert" hidden></p>
+      <pre class="small dbg" id="lobDebug" hidden></pre>
       <div id="lobOpp" class="opp" hidden><span class="av" id="oppAv"></span><span><b id="oppName"></b><span class="small" id="oppRec"></span></span></div>
       <div id="resCard" hidden>
         <p class="small" id="resTxt"></p>
         <div class="row"><button class="b" id="resGo">Reconnect</button><button class="b g" id="resDrop">Discard game</button></div>
       </div>
-      <div id="onStart" class="row">
-        <button class="b" id="hostBtn">Host game</button>
-        <button class="b g" id="joinBtn">Join game</button>
+      <div id="onStart">
+        <div id="quickBox" hidden>
+          <button class="b" id="quickBtn" style="width:100%;min-height:52px;font-size:17px">Play a random opponent</button>
+          <button class="b g" id="friendBtn" style="width:100%;margin-top:8px">Play a friend</button>
+          <p class="small" style="margin:14px 0 6px">Or swap codes by hand (works without the server):</p>
+        </div>
+        <div class="row"><button class="b" id="hostBtn">Host game</button><button class="b g" id="joinBtn">Join game</button></div>
+      </div>
+      <div id="onRoom" hidden>
+        <p class="small" style="margin:6px 0 4px;text-align:center">Room code <b id="roomCodeTxt" class="rcode"></b></p>
+        <div class="qr" id="roomQr" style="width:min(100%,260px)"></div>
+        <div class="row" style="margin:8px 0 0"><button class="b" id="roomShare" hidden>Share link</button><button class="b g" id="roomCopy">Copy link</button></div>
+      </div>
+      <div class="row" id="slowBox" style="margin-top:10px" hidden>
+        <button class="b" id="slowWait">Keep waiting</button>
+        <button class="b g" id="slowFriend">Invite a friend</button>
+        <button class="b g" id="slowAI">Play the computer instead</button>
       </div>
       <div id="onHost" hidden>
         <p class="small">1. Let your opponent scan this with their phone camera, or send them the link</p>
@@ -242,7 +259,7 @@ details.code textarea{margin-bottom:10px}
         <button class="b g" id="movesBtn" aria-expanded="false" aria-controls="moves">Moves</button>
       </div>
     </div>
-    <div class="drop" id="dropBar" role="alert" hidden><span>Position saved. Swap new codes to continue.</span><button class="b" id="reconBtn">Reconnect</button></div>
+    <div class="drop" id="dropBar" role="alert" hidden><span id="dropTxt">Position saved. Swap new codes to continue.</span><button class="b" id="reconBtn">Reconnect</button></div>
     <p class="small" id="resLine" style="margin:0" hidden></p>
     <div id="moves" hidden></div>
   </div>
@@ -366,12 +383,16 @@ const notation=m=>m.path.map(sqNum).join(m.caps.length?'x':'-');
 /*END*/
 
 /*ROUTER*/
-// Hash routes: #home, #setup-ai, #setup-online, #game; #join=<code> opens the online join screen.
+// Hash routes: #home, #setup-ai, #setup-online, #game; #join=<code> opens the online join screen,
+// #r=<room code> joins a friend's room (5 letters, no I/L/O, any case).
 const SCREENS=['home','setup-ai','setup-online','game'];
+const ROOM_ALPHABET='ABCDEFGHJKMNPQRSTUVWXYZ';
+function roomCode(s){const c=String(s||'').trim().toUpperCase();return /^[ABCDEFGHJKMNPQRSTUVWXYZ]{5}$/.test(c)?c:null;}
 function parseRoute(hash){
   const h=String(hash||'').replace(/^#/,'');
-  if(h.startsWith('join='))return{screen:'setup-online',join:h.slice(5)};
-  return{screen:SCREENS.includes(h)?h:'home',join:null};
+  if(h.startsWith('join='))return{screen:'setup-online',join:h.slice(5),room:null};
+  if(/^r=/i.test(h))return{screen:'setup-online',join:null,room:roomCode(h.slice(2))||''};
+  return{screen:SCREENS.includes(h)?h:'home',join:null,room:null};
 }
 // Where the in-page back button goes (the phone back button uses history instead).
 const parentOf=s=>s==='home'?null:'home';
@@ -385,25 +406,35 @@ function gameRunning(s){
 
 /*LOBBY*/
 // Online lobby: idle -> invite -> wait -> connecting -> connected, or failed at any step.
-const LOBBY_STEPS={host:['Invite','Waiting for answer','Connecting','Connected'],guest:['Invite','Send answer','Connecting','Connected']};
+// Quick match (via:'match') and room codes (via:'room', owner = created the room) use the
+// matchmaking server instead of the manual code swap; L.role stays the WebRTC role.
+const LOBBY_STEPS={host:['Invite','Waiting for answer','Connecting','Connected'],guest:['Invite','Send answer','Connecting','Connected'],
+  match:['Find opponent','Connecting','Connected'],rejoin:['Wait for opponent','Connecting','Connected'],roomOwner:['Share link','Waiting for friend','Connecting','Connected'],roomGuest:['Join room','Connecting','Connected']};
 const PHASE_STEP={invite:0,wait:1,connecting:2,connected:3};
+const STEP_PHASES={match:['search','connecting','connected'],rejoin:['search','connecting','connected'],roomGuest:['invite','connecting','connected']};
+// A reconnect of a quick-match or room game goes through the server too (via:'rejoin').
+const stepsKey=L=>L.via==='rejoin'?'rejoin':L.via==='match'?'match':L.via==='room'?(L.owner?'roomOwner':'roomGuest'):L.role;
+function stepIndex(L){const ph=STEP_PHASES[stepsKey(L)];return ph?Math.max(0,ph.indexOf(L.phase)):(PHASE_STEP[L.phase]||0);}
+// After this long in the quick-match queue the lobby offers other ways to play.
+const QUEUE_NOTICE=20000;
 // Time allowed per phase (ms). "wait" covers the human code exchange, "connecting"
 // the ICE checks, "hello" the profile exchange right after the channel opens.
 const LOBBY_LIMIT={wait:600000,connecting:30000,hello:15000};
 function lobbyLimit(L){
-  if(L.phase==='wait')return LOBBY_LIMIT.wait;
+  if(L.phase==='wait'||L.phase==='search')return LOBBY_LIMIT.wait;
   if(L.phase==='connecting')return LOBBY_LIMIT.connecting;
   if(L.phase==='connected'&&(!L.opp||L.resume))return LOBBY_LIMIT.hello;
   return 0;
 }
 // Which failure a timed-out phase means.
-const TIMEOUT_REASON={wait:'expired',connecting:'nat',connected:'noreply'};
+const TIMEOUT_REASON={wait:'expired',search:'nobody',connecting:'nat',connected:'noreply'};
 const hasRelay=list=>(list||[]).some(s=>[].concat(s&&s.urls||[]).some(u=>/^turns?:/.test(u)));
 const iceFailed=(conn,ice)=>conn==='failed'||ice==='failed';
 function lobbySteps(L){
-  if(!L.role||L.phase==='idle')return null;
-  const at=L.phase==='failed'?L.failedAt:PHASE_STEP[L.phase];
-  return LOBBY_STEPS[L.role].map((label,i)=>({label,state:
+  const key=stepsKey(L);
+  if(!key||L.phase==='idle')return null;
+  const at=L.phase==='failed'?L.failedAt:stepIndex(L);
+  return LOBBY_STEPS[key].map((label,i)=>({label,state:
     i<at||(L.phase==='connected'&&L.opp&&i===at)?'done':i>at?'todo':L.phase==='failed'?'fail':'now'}));
 }
 const FAIL_TEXT={
@@ -412,26 +443,54 @@ const FAIL_TEXT={
   nat:'Your devices could not reach each other. Some networks (mobile data, office or school Wi-Fi, some home routers) block direct connections. Try again with both devices on the same Wi-Fi, or switch one device to another network.',
   noreply:'Connected, but the other game did not answer. Ask your opponent to reload the page, then retry.',
   closed:'Your opponent left before the game started.',
-  nortc:'This browser cannot make peer-to-peer connections (WebRTC). Try an up-to-date Chrome, Safari or Firefox.'
+  nortc:'This browser cannot make peer-to-peer connections (WebRTC). Try an up-to-date Chrome, Safari or Firefox.',
+  nomatch:'Quick match is not available right now. Use Swap codes instead - it works without the server.',
+  noroom:'That room does not exist any more. Rooms work once and expire after 10 minutes - ask your friend for a new link.',
+  roomexp:'The room expired: nobody joined within 10 minutes. Retry makes a new room.',
+  nobody:'Nobody joined within 10 minutes. Retry to keep looking, or invite a friend.',
+  gone:'Your opponent left before the game started. Retry to find another opponent.',
+  norejoin:'Your opponent did not reconnect within 10 minutes. Retry to keep waiting, or discard the game.'
 };
 function lobbyView(L){
-  const host=L.role==='host',v={steps:lobbySteps(L),msg:'',bad:false,retry:false,cancel:L.phase!=='idle',start:false};
+  const host=L.role==='host',v={steps:lobbySteps(L),msg:'',bad:false,retry:false,cancel:L.phase!=='idle',start:false,slow:false};
   switch(L.phase){
     case 'idle':v.msg='No server: you and your opponent swap two codes (chat, email, anything). The host sends an invite, the guest replies with an answer.';break;
-    case 'invite':v.msg=L.resume?(host?'Reconnecting: preparing a new invite...':'Reconnecting: paste the new invite from your opponent, or open their new invite link.'):
+    case 'search':if(L.via==='rejoin'){v.msg='Reconnecting: waiting for your opponent. They need to open the game and tap Reconnect too.';break;}
+      v.msg=L.slow?'No one is online right now. Keep waiting, invite a friend, or play the computer instead.':'Looking for an opponent...';v.slow=!!L.slow;break;
+    case 'invite':if(L.via==='room'){v.msg=L.owner?'Creating a room...':'Joining your friend\'s room...';break;}
+      v.msg=L.resume?(host?'Reconnecting: preparing a new invite...':'Reconnecting: paste the new invite from your opponent, or open their new invite link.'):
       host?'Preparing your invite...':'Paste the host\'s invite code, or open their invite link.';break;
-    case 'wait':v.msg=(L.resume?'Reconnecting your game. ':'')+(host?'Send the invite to your opponent, then scan or paste their answer below. The invite is valid for 10 minutes.':'Send this answer back to the host. You connect as soon as they scan or paste it.');break;
-    case 'connecting':v.msg='Connecting to your opponent...';break;
+    case 'wait':if(L.via==='room'){v.msg='Send this link or show the QR code to your friend. The game starts as soon as they open it. The room is valid for 10 minutes.';break;}
+      v.msg=(L.resume?'Reconnecting your game. ':'')+(host?'Send the invite to your opponent, then scan or paste their answer below. The invite is valid for 10 minutes.':'Send this answer back to the host. You connect as soon as they scan or paste it.');break;
+    case 'connecting':v.msg=L.via==='rejoin'?'Your opponent is back - connecting...':'Connecting to your opponent...';break;
     case 'connected':if(L.resume&&L.opp){v.msg='Connected - restoring your game...';break;}
-      v.msg=!L.opp?'Connected - exchanging profiles...':host?'Ready. Start the game when you are.':'Ready. Waiting for the host to start the game.';v.start=host&&!!L.opp;break;
+      v.msg=!L.opp?'Connected - exchanging profiles...':L.via?'Ready - starting the game...':host?'Ready. Start the game when you are.':'Ready. Waiting for the host to start the game.';v.start=host&&!!L.opp&&!L.via;break;
     case 'failed':{
       const t=FAIL_TEXT[L.reason]||'Something went wrong.';
       v.msg=typeof t==='string'?t:t[host?'host':'guest'];
       if(L.reason==='nat'&&L.relay)v.msg+=' The relay server could not connect you either.';
-      v.bad=true;v.retry=L.reason!=='nortc';break;
+      v.bad=true;v.retry=L.reason!=='nortc'&&L.reason!=='nomatch'&&!(L.reason==='noroom'&&L.via==='room'&&!L.owner);break;
     }
   }
   return v;
+}
+// Debug mode: ?debug=1 turns it on (remembered on this device), ?debug=0 turns it off.
+// Lobby failures then show the technical cause under the message and log to the console.
+const DEBUG_KEY='checkers.debug';
+function debugFlag(search,stored){
+  const m=/[?&]debug=([01])(?:&|$)/.exec(search||'');
+  return m?{on:m[1]==='1',store:m[1]==='1'?'1':''}:{on:stored==='1',store:null};
+}
+// What the matchmaking socket did before it failed, as one line per fact.
+function matchDetail(d){
+  const out=[];
+  if(d.what)out.push(d.what);
+  if(d.closeCode!=null)out.push('Socket closed: code '+d.closeCode+(d.closeReason?' ('+d.closeReason+')':'')+(d.got?', after '+d.got+' message(s)':', before any message'));
+  if(d.sockError)out.push('Socket error event fired');
+  if(d.server)out.push('Server error: '+d.server);
+  if(d.http)out.push('GET '+d.http.url+' -> '+(d.http.status?'HTTP '+d.http.status+' '+String(d.http.body||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,160):'request failed: '+d.http.error)
+    +(d.http.status===404?' - the Worker has no MATCH binding here':d.http.status===426?' - endpoint is up; the socket itself failed (rate limit, proxy or network)':d.http.status===429?' - rate limited':''));
+  return out.join('\n');
 }
 /*END LOBBY*/
 /*GAMEUI*/
@@ -620,8 +679,12 @@ function recordResult(res,mode,opp){
 
 // ---------- state ----------
 const $=id=>document.getElementById(id);
+const DEBUG=(()=>{let st=null;try{st=localStorage.getItem(DEBUG_KEY);}catch(e){}const f=debugFlag(location.search,st);
+  if(f.store!==null)try{f.store?localStorage.setItem(DEBUG_KEY,'1'):localStorage.removeItem(DEBUG_KEY);}catch(e){}return f.on;})();
+const dlog=(...a)=>{if(DEBUG)console.log('[checkers]',...a);};
 let mode='local',G,undoStack=[],sel=null,aiBusy=false,started=false,screen=null,anim=null;
 let peer=null; // {pc,dc,host,mySide,opp:{name,color},live}
+let MS=null,qT=null,sigDone=false; // matchmaking socket, quick-match notice timer, offer/answer swapped
 let L={role:null,phase:'idle',reason:'',failedAt:0,relay:false,opp:false,resume:false},lobT=null; // online lobby state
 // Saved online game for reconnecting (RESUME block): {v,gid,side,host,opp,moves:[path],t,over}
 const RESUME_KEY='checkers.resume.v1',ENG={initBoard,genMoves,applyMove,notation};
@@ -757,6 +820,7 @@ function render(){
   for(const[id,k]of[['undoBtn','undo'],['resignBtn','resign'],['newBtn','newGame'],['homeBtn','home']]){$(id).hidden=!ms2[k].show;$(id).disabled=!ms2[k].on;}
   $('resultBtn').hidden=!G.over;
   $('dropBar').hidden=!(dropped()&&L.phase==='idle'&&resumable(RS,Date.now()));
+  $('dropTxt').textContent=RS&&RS.via&&canMatch()?'Position saved. Tap Reconnect - your opponent taps it too.':'Position saved. Swap new codes to continue.';
   if($('overDlg').open)renderOver();
 }
 // Slide the piece that just moved from its start square, through each jump, to where it now
@@ -847,6 +911,10 @@ function leaveGame(){
 }
 function route(){
   const r=parseRoute(location.hash);
+  if(r.room!==null){
+    if(!(peer&&peer.live&&started)){if(r.room)openMatch('join',r.room);else lobby('failed',{role:null,via:'room',owner:false,reason:'noroom',failedAt:0});}
+    history.replaceState(null,'','#setup-online');
+  }
   if(r.join!==null){
     if(!(peer&&peer.live&&started)){let code=r.join;try{code=decodeURIComponent(code);}catch(e){}startJoin(code);}
     history.replaceState(null,'','#setup-online');
@@ -1070,21 +1138,24 @@ function lobby(phase,extra){
   Object.assign(L,{phase},extra||{});
   clearTimeout(lobT);lobT=null;
   const ms=lobbyLimit(L);
-  if(ms){const p=peer,ph=L.phase;lobT=setTimeout(()=>{if(peer===p&&L.phase===ph)lobbyFail(TIMEOUT_REASON[ph]);},ms);}
+  if(ms){const p=peer,ph=L.phase;lobT=setTimeout(()=>{if(peer===p&&L.phase===ph)lobbyFail(L.via==='rejoin'&&ph==='search'?'norejoin':TIMEOUT_REASON[ph],'Timed out in phase "'+ph+'" after '+Math.round(ms/1000)+' s');},ms);}
   setConn('');
 }
-function lobbyFail(reason){
+function lobbyFail(reason,detail){
   if(L.phase==='idle'||L.phase==='failed')return;
-  const at=PHASE_STEP[L.phase]||0;closePeer();lobby('failed',{reason,failedAt:at});
+  dlog('lobby failed',reason,'in phase',L.phase,detail||'');
+  const at=stepIndex(L);closePeer();closeMatch();lobby('failed',{reason,failedAt:at,detail:detail||('Failed in phase "'+L.phase+'" with reason "'+reason+'"')});
 }
-function lobbyReset(){stopScan();closePeer();$('ansBox').hidden=true;lobby('idle',{role:null,reason:'',opp:false,relay:false,resume:false});if(screen==='game')render();}
+function lobbyReset(){stopScan();closePeer();closeMatch();$('ansBox').hidden=true;lobby('idle',{role:null,reason:'',opp:false,relay:false,resume:false,via:null,owner:false,slow:false,side:0});if(screen==='game')render();}
 function renderLobby(){
   const v=lobbyView(L),ol=$('lobSteps');
   ol.hidden=!v.steps;
   ol.innerHTML=v.steps?v.steps.map(s=>`<li class="${s.state}"${s.state==='now'?' aria-current="step"':''}>${esc(s.label)}</li>`).join(''):'';
-  $('lobMsg').textContent=v.msg;$('lobMsg').classList.toggle('bad',v.bad);
-  const pane=L.phase==='idle'?'onStart':(L.phase==='invite'||L.phase==='wait')?(L.role==='host'?'onHost':'onJoin'):null;
+  $('lobMsg').textContent=L.phase==='idle'&&canMatch()?'Play a random opponent now, or send a friend a short link. Both connect peer-to-peer once you are paired.':v.msg;$('lobMsg').classList.toggle('bad',v.bad);
+  const pane=L.phase==='idle'?'onStart':L.via?(L.via==='room'&&L.owner&&L.phase==='wait'?'onRoom':null):(L.phase==='invite'||L.phase==='wait')?(L.role==='host'?'onHost':'onJoin'):null;
   showPane(pane);
+  if(v.steps)ol.style.gridTemplateColumns='repeat('+v.steps.length+',1fr)';
+  $('quickBox').hidden=!canMatch();$('slowBox').hidden=!v.slow;
   const rc=L.phase==='idle'&&resumable(RS,Date.now());
   $('resCard').hidden=!rc;if(rc)$('resTxt').textContent=resumeLabel(RS);
   const opp=L.phase==='connected'&&L.opp&&peer&&peer.opp;
@@ -1099,10 +1170,11 @@ function renderLobby(){
   $('answerBtn').disabled=L.phase!=='invite';$('offerIn').readOnly=L.phase!=='invite';
   $('lobAct').hidden=!v.cancel;$('lobStart').hidden=!v.start;$('lobRetry').hidden=!v.retry;
   $('lobCancel').textContent=L.phase==='failed'?'Back':'Cancel';
+  const dbg=DEBUG&&L.phase==='failed'&&L.detail;$('lobDebug').hidden=!dbg;$('lobDebug').textContent=dbg?'Debug: '+L.detail:'';
 }
 // Small inline notes (invalid codes); an empty text clears the note.
 function setConn(txt,cls){$('lobNote').textContent=txt||'';$('lobNote').hidden=!txt;renderLobby();}
-function showPane(id){['onStart','onHost','onJoin'].forEach(p=>$(p).hidden=p!==id);}
+function showPane(id){['onStart','onHost','onJoin','onRoom'].forEach(p=>$(p).hidden=p!==id);}
 const hello=()=>({t:'hello',name:prof.name||'Player',color:prof.color,country:prof.country||undefined,cert:SV.cert});
 function send(o){try{if(peer&&peer.dc&&peer.dc.readyState==='open')peer.dc.send(JSON.stringify(o));}catch(e){}}
 const inLobby=()=>L.phase!=='idle'||!(started&&mode==='online');
@@ -1117,7 +1189,7 @@ async function makePC(host){
   // guest's checks get no reply, which is expected and covered by the 10 minute wait.
   const check=()=>{
     if(!peer||peer.pc!==pc)return;
-    if(L.phase==='connecting'&&iceFailed(pc.connectionState,pc.iceConnectionState))lobbyFail('nat');
+    if(L.phase==='connecting'&&iceFailed(pc.connectionState,pc.iceConnectionState))lobbyFail('nat','ICE '+pc.iceConnectionState+', connection '+pc.connectionState+(L.relay?', relay offered':', STUN only'));
     else if(!inLobby()&&peer.live&&pc.connectionState==='failed')onDrop(peer);
   };
   pc.onconnectionstatechange=check;pc.oniceconnectionstatechange=check;
@@ -1125,10 +1197,10 @@ async function makePC(host){
 }
 function wireDC(dc){
   peer.dc=dc;const p=peer;
-  dc.onopen=()=>{if(peer!==p)return;peer.live=true;if(inLobby())lobby('connected',{opp:false});send(hello());};
+  dc.onopen=()=>{if(peer!==p)return;peer.live=true;if(L.via)peer.via=L.via==='rejoin'?'match':L.via;closeMatch();if(inLobby())lobby('connected',{opp:false});send(hello());};
   dc.onclose=()=>{
     if(peer!==p)return;
-    if(inLobby()){peer.live=false;lobbyFail('closed');return;}
+    if(inLobby()){peer.live=false;lobbyFail('closed','Data channel closed by the other side before the game started');return;}
     onDrop(p);
   };
   dc.onmessage=e=>{if(peer!==p)return;let m;try{m=JSON.parse(e.data);}catch(x){return;}onMsg(m);};
@@ -1143,15 +1215,17 @@ function onDrop(p){
 function startOnline(mySide,gid){
   peer.mySide=mySide;peer.gid=gid;setRes('');closeOver();anim=null;
   mode='online';started=true;undoStack=[];
-  if(L.phase!=='idle'){clearTimeout(lobT);L.phase='idle';L.role=null;L.resume=false;}
-  RS={v:1,gid,side:mySide,host:!!peer.host,opp:peer.opp?peer.opp.name:'',moves:[],t:Date.now()};saveResume();
+  if(L.phase!=='idle'){clearTimeout(lobT);L.phase='idle';L.role=null;L.resume=false;L.via=null;L.owner=false;}closeMatch();
+  // via: the game was paired by the server, so a reconnect goes through the server as well.
+  RS={v:1,gid,side:mySide,host:!!peer.host,opp:peer.opp?peer.opp.name:'',moves:[],t:Date.now(),via:peer.via||null};saveResume();
   G=freshGame();sel=null;render();banner('You play '+sideName(mySide));
   if(screen!=='game')go('game');
 }
 // Start the new code exchange for the saved game: the original host hosts again.
 function reconnect(){
   if(!resumable(RS,Date.now()))return;
-  if(RS.host)startHost(true);else startJoin('',true);
+  if(RS.via&&canMatch())openMatch('rejoin');
+  else if(RS.host)startHost(true);else startJoin('',true);
   if(screen!=='setup-online'){reconnecting=true;go('setup-online');}
 }
 // Rebuild the saved game from the agreed move list and continue it.
@@ -1172,6 +1246,8 @@ function onMsg(m){
     peer.opp={name:String(m.name||'Opponent').slice(0,20),color:m.color,country:validCountry(m.country)?m.country:''};
     onOppCert(m.cert);
     if(inLobby()&&L.phase==='connected')lobby('connected',{opp:true});
+    // Quick match and rooms start at once, with the colours the server assigned.
+    if(peer.host&&L.via&&!L.resume&&L.phase==='connected'&&L.opp){const gid=b64u(crypto.getRandomValues(new Uint8Array(12)));send({t:'start',side:-L.side,gid});startOnline(L.side,gid);return;}
     if(peer.host&&L.resume&&L.phase==='connected'&&resumable(RS,Date.now()))send({t:'resume',gid:RS.gid,side:RS.side,moves:RS.moves});
     render();
   }else if(m.t==='resume'){
@@ -1241,12 +1317,91 @@ $('answerBtn').onclick=async()=>{
 $('lobCancel').onclick=()=>{const back=L.resume&&dropped();lobbyReset();if(back)go('game');};
 $('reconBtn').onclick=reconnect;$('resGo').onclick=reconnect;
 $('resDrop').onclick=()=>{clearResume();if(dropped()){started=false;G=freshGame();}renderLobby();};
-$('lobRetry').onclick=()=>{if(L.role==='host')startHost(!!L.resume);else startJoin(undefined,!!L.resume);};
+$('lobRetry').onclick=()=>{if(L.via==='rejoin'){reconnect();return;}if(L.via){openMatch(L.via==='match'?'queue':'room');return;}if(L.role==='host')startHost(!!L.resume);else startJoin(undefined,!!L.resume);};
 $('lobStart').onclick=()=>{
   if(!peer||!peer.live||!peer.host||!L.opp)return;
   const gid=b64u(crypto.getRandomValues(new Uint8Array(12)));
   send({t:'start',side:-1,gid});startOnline(1,gid);
 };
+// ---------- quick match and room codes (matchmaking server, shared/match.js) ----------
+// The socket only pairs the two players and carries the offer and answer (the same
+// packed codes as the manual swap); it closes as soon as the data channel opens.
+function canMatch(){return /^https?:$/.test(location.protocol)&&!!window.WebSocket;}
+const matchUrl=q=>(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/api/match?'+q;
+function closeMatch(){clearTimeout(qT);qT=null;if(MS){const m=MS;MS=null;try{m.close();}catch(e){}}}
+function sendMatch(o){try{if(MS&&MS.readyState===1)MS.send(JSON.stringify(o));}catch(e){}}
+function armQueueNotice(){clearTimeout(qT);qT=setTimeout(()=>{if(L.phase==='search'&&L.via==='match'){L.slow=true;renderLobby();}},QUEUE_NOTICE);}
+function openMatch(a,code){
+  lobbyReset();
+  const rj=a==='rejoin',via=rj?'rejoin':a==='queue'?'match':'room';
+  lobby(a==='queue'||rj?'search':'invite',{role:null,via,owner:a==='room',reason:'',opp:false,slow:false,resume:rj,side:0});
+  if(!canMatch()||!window.RTCPeerConnection){lobbyFail(window.RTCPeerConnection?'nomatch':'nortc',window.RTCPeerConnection?'No WebSocket support or not served over http(s)':'RTCPeerConnection missing');return;}
+  const q='a='+a+(rj?'&gid='+encodeURIComponent(RS.gid)+'&side='+RS.side+'&host='+(RS.host?1:0):code?'&code='+encodeURIComponent(code):'');
+  let ws;try{ws=new WebSocket(matchUrl(q));}catch(e){lobbyFail('nomatch','new WebSocket() threw: '+e);return;}
+  MS=ws;sigDone=false;let got=0,sockError=false;dlog('match socket open',matchUrl(q));
+  ws.onerror=()=>{sockError=true;dlog('match socket error');};
+  ws.onmessage=e=>{if(MS!==ws)return;got++;dlog('match <-',e.data);let m;try{m=JSON.parse(e.data);}catch(x){return;}onMatch(m);};
+  ws.onclose=e=>{dlog('match socket closed',e.code,e.reason);if(MS!==ws)return;MS=null;clearTimeout(qT);
+    const info={closeCode:e.code,closeReason:e.reason,got,sockError,what:'Matchmaking socket closed in phase "'+L.phase+'"'};
+    // Closed before anything arrived: no server here (404, file host, blocked socket).
+    const reason=!got?(a==='join'?'noroom':'nomatch'):['search','invite','wait'].includes(L.phase)?'nomatch':null;
+    // Closed while waiting after messages arrived: the server ended the wait (handled by onMatch).
+    if(L.phase==='failed')return;
+    if(!reason)return;
+    lobbyFail(reason,matchDetail(info));
+    if(DEBUG)probeMatch(q,info);};
+  if(a==='queue')armQueueNotice();
+}
+// Debug mode: repeat the request as plain HTTP to read the Worker's error (404, 429...).
+async function probeMatch(q,info){
+  const url='/api/match?'+q;let http;
+  try{const r=await fetch(url,{cache:'no-store'});http={url,status:r.status,body:await r.text()};}catch(e){http={url,error:String(e)};}
+  if(L.phase!=='failed')return;
+  L.detail=matchDetail({...info,http});dlog('match probe',http);renderLobby();
+}
+async function onMatch(m){
+  if(m.t==='room'&&L.via==='room'&&L.owner){lobby('wait',{code:m.code});showRoom(m.code);}
+  else if(m.t==='paired'){
+    clearTimeout(qT);L.slow=false;
+    lobby('connecting',{role:m.role==='host'?'host':'guest',side:m.side===1?1:-1});
+    if(L.role!=='host')return;
+    const pc=await makePC(true);if(!pc)return;
+    wireDC(pc.createDataChannel('checkers'));
+    await pc.setLocalDescription(await pc.createOffer());await gathered(pc);
+    if(!peer||peer.pc!==pc)return;
+    sendMatch({t:'sig',data:await pack({t:'o',sdp:pc.localDescription.sdp,n:prof.name})});
+  }else if(m.t==='sig'&&typeof m.data==='string'){
+    let o;try{o=await unpack(m.data);}catch(e){return;}
+    if(o.t==='a'&&L.role==='host'&&peer){sigDone=true;try{await peer.pc.setRemoteDescription({type:'answer',sdp:o.sdp});}catch(e){lobbyFail('nat','setRemoteDescription(answer) failed: '+e);}}
+    else if(o.t==='o'&&L.role==='guest'){
+      const pc=await makePC(false);if(!pc)return;
+      pc.ondatachannel=e=>wireDC(e.channel);
+      await pc.setRemoteDescription({type:'offer',sdp:o.sdp});
+      await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);
+      if(!peer||peer.pc!==pc)return;
+      sendMatch({t:'sig',data:await pack({t:'a',sdp:pc.localDescription.sdp})});sigDone=true;
+    }
+  // Once offer and answer are swapped the partner closes its socket as soon as its
+  // channel opens, which can be before ours does: only an earlier leave is a failure.
+  }else if(m.t==='gone'){if(!sigDone&&L.via)lobbyFail('gone','Server says the partner left before offer and answer were swapped');}
+  else if(m.t==='error'){lobbyFail(m.e==='expired'?(L.via==='rejoin'?'norejoin':'roomexp'):m.e==='noroom'||m.e==='bad'?'noroom':'nomatch',matchDetail({server:String(m.e)}));}
+}
+const roomLink=code=>location.origin+location.pathname+'#r='+code;
+function showRoom(code){
+  $('roomCodeTxt').textContent=code;
+  const box=$('roomQr');
+  if(!window.QR){box.hidden=true;return;}
+  box.hidden=false;
+  try{box.innerHTML=QR.toSVG(QR.encode(roomLink(code),{ecl:'M'}),{label:'Room QR code - scan it with a phone camera to join'});}catch(e){box.hidden=true;}
+}
+$('quickBtn').onclick=()=>openMatch('queue');
+$('friendBtn').onclick=()=>openMatch('room');
+$('slowWait').onclick=()=>{L.slow=false;renderLobby();armQueueNotice();};
+$('slowFriend').onclick=()=>openMatch('room');
+$('slowAI').onclick=()=>{lobbyReset();go('setup-ai');};
+if(navigator.share)$('roomShare').hidden=false;
+$('roomShare').onclick=async()=>{if(!L.code)return;try{await navigator.share({title:'Checkers',text:'Play checkers with me - open the link to join',url:roomLink(L.code)});}catch(e){}};
+$('roomCopy').onclick=e=>{if(L.code)copy(roomLink(L.code),e.target);};
 async function copy(txt,btn){
   try{await navigator.clipboard.writeText(txt);}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(x){}ta.remove();}
   const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1200);
@@ -1346,7 +1501,7 @@ function renderPwa(){
   $('instCard').hidden=!v.install;$('instBtn').hidden=v.install!=='prompt';$('instTxt').textContent=v.text;
   $('offNote').hidden=!v.offline;$('goOnline').classList.toggle('off',v.offline);
   $('onlineSub').textContent=v.offline?'Needs an internet connection':'With a friend, peer-to-peer';
-  ['hostBtn','joinBtn','resGo','reconBtn'].forEach(id=>$(id).disabled=v.offline);
+  ['hostBtn','joinBtn','resGo','reconBtn','quickBtn','friendBtn'].forEach(id=>$(id).disabled=v.offline);
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instPrompt=e;renderPwa();});
 window.addEventListener('appinstalled',()=>{instPrompt=null;renderPwa();});
@@ -1362,6 +1517,8 @@ if(!location.hash)history.replaceState(null,'','#home');
 route();
 const countryReady=resolveCountry();
 initServer();
+// Debug mode: inspect the connection from the console (checkersDebug.lobby(), .peer(), .drop()).
+if(DEBUG)window.checkersDebug={lobby:()=>L,peer:()=>peer,saved:()=>RS,drop:()=>{try{peer&&peer.dc&&peer.dc.close();}catch(e){}}};
 }
 </script>
 </body>
