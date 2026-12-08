@@ -98,6 +98,47 @@ Depends: -
 Depends: T1.1
 - All UI strings in one table with English as default; browser-language detection with a manual switch. Ship English plus one more language to prove it (choose the largest market from T2.1 if merged, otherwise Spanish).
 
+### More languages where checkers is played (decided 2026-12-08)
+Each task adds one language to the T3.3 string table, in the order below (largest market first, matching the M4 variant countries). Per task: every key translated with the same placeholders (`test/i18n.test.mjs` must pass), browser-language detection for its locales, the language in the profile switch, a 360 px check of every screen for overflow, and a note in the PR asking for a native speaker review. No rule changes: the variants come in M4.
+
+### T3.4 Portuguese (Brazil) - Brazil, Portugal, Angola, Mozambique
+Depends: T3.3
+- Brazilian wording (`pt-BR`), also used for `pt-PT`.
+
+### T3.5 Russian - Russia, CIS
+Depends: T3.3
+- Plural forms (1 / 2-4 / 5+) for move and piece counts: extend `t()` with a plural helper and test it.
+
+### T3.6 French - France, Belgium, West Africa, Canada
+Depends: T3.3
+
+### T3.7 Turkish - Turkey
+Depends: T3.3
+
+### T3.8 Ukrainian - Ukraine
+Depends: T3.5
+- Reuses the plural helper from T3.5.
+
+### T3.9 Italian - Italy
+Depends: T3.3
+
+### T3.10 Dutch - Netherlands, Belgium, Suriname
+Depends: T3.3
+
+### T3.11 Polish - Poland
+Depends: T3.5
+
+### T3.12 Czech - Czechia, Slovakia
+Depends: T3.5
+
+### T3.13 Filipino (Tagalog) - Philippines
+Depends: T3.3
+- English stays a full option there (it is an official language); detect `fil` and `tl`.
+
+### T3.14 Arabic - Middle East, North Africa
+Depends: T3.3
+- Right-to-left layout (`dir="rtl"`, mirrored bars and back arrow; the board itself is not mirrored), checked at 360 px.
+
 ## M4 - Rule variants by country
 Business value: players worldwide expect their local rules; each variant opens a market. English checkers stays the default; setup offers the variant with the countries that play it, pre-selected from the browser locale.
 
