@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const block = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const P = new Function(block('/*PEEREND*/', '/*END PEEREND*/') +
+const P = new Function(block('/*I18N*/', '/*END I18N*/') + block('/*PEEREND*/', '/*END PEEREND*/') +
   'return {PEER_CLOSE_MAX,peerCanClose,resignReason,resignNote,sendResign,onEndAck,closeWhenDone};')();
 
 // A fake clock: later() queues callbacks, advance(ms) runs the due ones in time order.

@@ -76,7 +76,7 @@ test('leaving asks for confirmation only while a game is running', () => {
   assert.equal(r({ mode: 'online', live: true, over: true }), false);
 });
 
-const ui = new Function(block('/*GAMEUI*/', '/*END GAMEUI*/') + 'return {barSides,resultText,menuState,rematchState,slideFrames,slideMs};')();
+const ui = new Function(block('/*I18N*/', '/*END I18N*/') + block('/*GAMEUI*/', '/*END GAMEUI*/') + 'return {barSides,resultText,menuState,rematchState,slideFrames,slideMs};')();
 
 test('your own side sits in the bottom bar', () => {
   assert.deepEqual(ui.barSides(1), { top: -1, bottom: 1 });

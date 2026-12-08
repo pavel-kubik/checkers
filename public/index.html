@@ -160,168 +160,170 @@ details.code textarea{margin-bottom:10px}
 <body>
 <header>
   <div class="row" style="flex-wrap:nowrap">
-    <button class="back" id="backBtn" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4 7.5 12l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="back" id="backBtn" aria-label="Back" data-i18n-aria="a.back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4 7.5 12l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1 id="title">Checkers</h1>
   </div>
-  <button class="chip" id="profBtn" aria-label="Profile"><span class="av" id="myAv"></span><span id="myName"></span></button>
-  <button class="iconbtn" id="menuBtn" aria-label="Game menu" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="2.4" rx="1.2"/><rect x="3" y="10.8" width="18" height="2.4" rx="1.2"/><rect x="3" y="16.6" width="18" height="2.4" rx="1.2"/></svg></button>
+  <button class="chip" id="profBtn" aria-label="Profile" data-i18n-aria="a.profile"><span class="av" id="myAv"></span><span id="myName"></span></button>
+  <button class="iconbtn" id="menuBtn" aria-label="Game menu" data-i18n-aria="a.menu" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="2.4" rx="1.2"/><rect x="3" y="10.8" width="18" height="2.4" rx="1.2"/><rect x="3" y="16.6" width="18" height="2.4" rx="1.2"/></svg></button>
 </header>
 <main>
 <section id="scrHome" class="screen narrow" hidden>
-  <p class="small" style="margin:0">Choose how you want to play</p>
-  <button class="big" id="goLocal"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3.2"/><circle cx="16" cy="9" r="3.2"/><path d="M2.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5zM10.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5z"/></svg></span><span><b>2 players on this device</b><span class="small">Pass the phone between moves</span></span></button>
-  <button class="big" id="goAI"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><rect x="11" y="3" width="2" height="4"/><circle cx="9" cy="13" r="1.6" fill="#f2b33d"/><circle cx="15" cy="13" r="1.6" fill="#f2b33d"/></svg></span><span><b>Play the computer</b><span class="small">Easy, normal or hard</span></span></button>
-  <button class="big" id="goOnline"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 2c.9 0 2.3 2 2.8 5.5H9.2C9.7 6.5 11.1 4.5 12 4.5zm-6.9 7.5h2.1c0 1 .1 2 .3 3H5.6a7.5 7.5 0 0 1-.5-3zm.5-2a7.5 7.5 0 0 1 2.9-3.9c-.4 1.1-.7 2.4-.8 3.9zm3.6 2h5.6c0 1.1-.1 2.1-.3 3H9.5c-.2-.9-.3-1.9-.3-3zm.4 5h4.8c-.6 2.6-1.8 4.5-2.4 4.5s-1.8-1.9-2.4-4.5zm7.2-2c.2-1 .3-2 .3-3h2.1a7.5 7.5 0 0 1-.5 3zm1.8-5h-2.1c-.1-1.5-.4-2.8-.8-3.9a7.5 7.5 0 0 1 2.9 3.9z"/></svg></span><span><b>Play online</b><span class="small" id="onlineSub">With a friend, peer-to-peer</span></span></button>
+  <p class="small" style="margin:0" data-i18n="home.choose">Choose how you want to play</p>
+  <button class="big" id="goLocal"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3.2"/><circle cx="16" cy="9" r="3.2"/><path d="M2.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5zM10.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5z"/></svg></span><span><b data-i18n="home.local">2 players on this device</b><span class="small" data-i18n="home.localSub">Pass the phone between moves</span></span></button>
+  <button class="big" id="goAI"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><rect x="11" y="3" width="2" height="4"/><circle cx="9" cy="13" r="1.6" fill="#f2b33d"/><circle cx="15" cy="13" r="1.6" fill="#f2b33d"/></svg></span><span><b data-i18n="home.ai">Play the computer</b><span class="small" data-i18n="home.aiSub">Easy, normal or hard</span></span></button>
+  <button class="big" id="goOnline"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 2c.9 0 2.3 2 2.8 5.5H9.2C9.7 6.5 11.1 4.5 12 4.5zm-6.9 7.5h2.1c0 1 .1 2 .3 3H5.6a7.5 7.5 0 0 1-.5-3zm.5-2a7.5 7.5 0 0 1 2.9-3.9c-.4 1.1-.7 2.4-.8 3.9zm3.6 2h5.6c0 1.1-.1 2.1-.3 3H9.5c-.2-.9-.3-1.9-.3-3zm.4 5h4.8c-.6 2.6-1.8 4.5-2.4 4.5s-1.8-1.9-2.4-4.5zm7.2-2c.2-1 .3-2 .3-3h2.1a7.5 7.5 0 0 1-.5 3zm1.8-5h-2.1c-.1-1.5-.4-2.8-.8-3.9a7.5 7.5 0 0 1 2.9 3.9z"/></svg></span><span><b data-i18n="home.online">Play online</b><span class="small" id="onlineSub">With a friend, peer-to-peer</span></span></button>
   <div class="card inst" id="instCard" hidden>
     <p class="small" id="instTxt"></p>
-    <div class="row"><button class="b" id="instBtn" hidden>Install app</button><button class="b g" id="instNo">Not now</button></div>
+    <div class="row"><button class="b" id="instBtn" hidden data-i18n="inst.install">Install app</button><button class="b g" id="instNo" data-i18n="inst.no">Not now</button></div>
   </div>
 </section>
 
 <section id="scrAI" class="screen narrow" hidden>
   <div class="card">
-    <p class="small" style="margin:0 0 6px" id="lvlLbl">Difficulty</p>
-    <div class="seg" id="lvlSeg" role="radiogroup" aria-labelledby="lvlLbl"><button role="radio" data-v="2">Easy</button><button role="radio" data-v="4">Normal</button><button role="radio" data-v="6">Hard</button></div>
-    <p class="small" style="margin:14px 0 6px" id="sideLbl">Your colour</p>
-    <div class="seg" id="sideSeg" role="radiogroup" aria-labelledby="sideLbl"><button role="radio" data-v="1"><span class="dot r"></span>Red - moves first</button><button role="radio" data-v="-1"><span class="dot w"></span>White</button></div>
+    <p class="small" style="margin:0 0 6px" id="lvlLbl" data-i18n="ai.level">Difficulty</p>
+    <div class="seg" id="lvlSeg" role="radiogroup" aria-labelledby="lvlLbl"><button role="radio" data-v="2" data-i18n="lvl.2">Easy</button><button role="radio" data-v="4" data-i18n="lvl.4">Normal</button><button role="radio" data-v="6" data-i18n="lvl.6">Hard</button></div>
+    <p class="small" style="margin:14px 0 6px" id="sideLbl" data-i18n="ai.colour">Your colour</p>
+    <div class="seg" id="sideSeg" role="radiogroup" aria-labelledby="sideLbl"><button role="radio" data-v="1"><span class="dot r"></span><span data-i18n="ai.redFirst">Red - moves first</span></button><button role="radio" data-v="-1"><span class="dot w"></span><span data-i18n="side.w">White</span></button></div>
   </div>
-  <button class="b" id="startAI" style="width:100%;min-height:52px;font-size:17px">Start game</button>
+  <button class="b" id="startAI" style="width:100%;min-height:52px;font-size:17px" data-i18n="btn.start">Start game</button>
 </section>
 
 <section id="scrOnline" class="screen narrow" hidden>
-    <p class="drop" id="offNote" role="status" hidden><span>You are offline. Online play needs an internet connection - games on this device and against the computer still work.</span></p>
+    <p class="drop" id="offNote" role="status" hidden><span data-i18n="on.offline">You are offline. Online play needs an internet connection - games on this device and against the computer still work.</span></p>
     <div class="card" id="onlineCard">
-      <ol class="steps" id="lobSteps" aria-label="Connection steps" hidden></ol>
+      <ol class="steps" id="lobSteps" aria-label="Connection steps" data-i18n-aria="a.steps" hidden></ol>
       <p class="small" id="lobMsg" role="status" aria-live="polite"></p>
       <p class="small bad" id="lobNote" role="alert" hidden></p>
       <pre class="small dbg" id="lobDebug" hidden></pre>
       <div id="lobOpp" class="opp" hidden><span class="av" id="oppAv"></span><span><b id="oppName"></b><span class="small" id="oppRec"></span></span></div>
       <div id="resCard" hidden>
         <p class="small" id="resTxt"></p>
-        <div class="row"><button class="b" id="resGo">Reconnect</button><button class="b g" id="resDrop">Discard game</button></div>
+        <div class="row"><button class="b" id="resGo" data-i18n="btn.reconnect">Reconnect</button><button class="b g" id="resDrop" data-i18n="btn.discard">Discard game</button></div>
       </div>
       <div id="onStart">
         <div id="quickBox" hidden>
-          <button class="b" id="quickBtn" style="width:100%;min-height:52px;font-size:17px">Play a random opponent</button>
-          <button class="b g" id="friendBtn" style="width:100%;margin-top:8px">Play a friend</button>
-          <p class="small" style="margin:14px 0 6px">Or swap codes by hand (works without the server):</p>
+          <button class="b" id="quickBtn" style="width:100%;min-height:52px;font-size:17px" data-i18n="on.quick">Play a random opponent</button>
+          <button class="b g" id="friendBtn" style="width:100%;margin-top:8px" data-i18n="on.friend">Play a friend</button>
+          <p class="small" style="margin:14px 0 6px" data-i18n="on.manual">Or swap codes by hand (works without the server):</p>
         </div>
-        <div class="row"><button class="b" id="hostBtn">Host game</button><button class="b g" id="joinBtn">Join game</button></div>
+        <div class="row"><button class="b" id="hostBtn" data-i18n="on.host">Host game</button><button class="b g" id="joinBtn" data-i18n="on.join">Join game</button></div>
       </div>
       <div id="onRoom" hidden>
-        <p class="small" style="margin:6px 0 4px;text-align:center">Room code <b id="roomCodeTxt" class="rcode"></b></p>
+        <p class="small" style="margin:6px 0 4px;text-align:center"><span data-i18n="on.roomCode">Room code</span> <b id="roomCodeTxt" class="rcode"></b></p>
         <div class="qr" id="roomQr" style="width:min(100%,260px)"></div>
-        <div class="row" style="margin:8px 0 0"><button class="b" id="roomShare" hidden>Share link</button><button class="b g" id="roomCopy">Copy link</button></div>
+        <div class="row" style="margin:8px 0 0"><button class="b" id="roomShare" hidden data-i18n="on.share">Share link</button><button class="b g" id="roomCopy" data-i18n="on.copy">Copy link</button></div>
       </div>
       <div class="row" id="slowBox" style="margin-top:10px" hidden>
-        <button class="b" id="slowWait">Keep waiting</button>
-        <button class="b g" id="slowFriend">Invite a friend</button>
-        <button class="b g" id="slowAI">Play the computer instead</button>
+        <button class="b" id="slowWait" data-i18n="on.keepWait">Keep waiting</button>
+        <button class="b g" id="slowFriend" data-i18n="on.invite">Invite a friend</button>
+        <button class="b g" id="slowAI" data-i18n="on.aiInstead">Play the computer instead</button>
       </div>
       <div id="onHost" hidden>
-        <p class="small">1. Let your opponent scan this with their phone camera, or send them the link</p>
+        <p class="small" data-i18n="host.s1">1. Let your opponent scan this with their phone camera, or send them the link</p>
         <div class="qr" id="inviteQr"></div>
-        <div class="row" style="margin:8px 0 6px"><button class="b" id="shareLink" hidden>Share link</button><button class="b g" id="cpLink">Copy link</button><button class="b g" id="cpOffer">Copy code</button></div>
-        <details class="code"><summary class="small">Show invite code</summary><textarea id="offerOut" readonly aria-label="Invite code"></textarea></details>
-        <p class="small">2. Scan the answer QR on their screen, or paste their answer code</p>
-        <div class="row" style="margin-bottom:6px"><button class="b" id="scanBtn" hidden>Scan answer</button></div>
-        <textarea id="answerIn" placeholder="Answer code..." aria-label="Answer code"></textarea>
-        <div class="row" style="margin-top:6px"><button class="b" id="connectBtn">Connect</button></div>
+        <div class="row" style="margin:8px 0 6px"><button class="b" id="shareLink" hidden data-i18n="on.share">Share link</button><button class="b g" id="cpLink" data-i18n="on.copy">Copy link</button><button class="b g" id="cpOffer" data-i18n="host.copyCode">Copy code</button></div>
+        <details class="code"><summary class="small" data-i18n="host.show">Show invite code</summary><textarea id="offerOut" readonly aria-label="Invite code" data-i18n-aria="a.invite"></textarea></details>
+        <p class="small" data-i18n="host.s2">2. Scan the answer QR on their screen, or paste their answer code</p>
+        <div class="row" style="margin-bottom:6px"><button class="b" id="scanBtn" hidden data-i18n="host.scan">Scan answer</button></div>
+        <textarea id="answerIn" placeholder="Answer code..." data-i18n-ph="host.ansPh" aria-label="Answer code" data-i18n-aria="a.answer"></textarea>
+        <div class="row" style="margin-top:6px"><button class="b" id="connectBtn" data-i18n="host.connect">Connect</button></div>
       </div>
       <div id="onJoin" hidden>
-        <p class="small">1. Paste the host's invite code</p>
-        <textarea id="offerIn" placeholder="Invite code..."></textarea>
-        <div class="row" style="margin:6px 0 10px"><button class="b" id="answerBtn">Create answer</button></div>
+        <p class="small" data-i18n="join.s1">1. Paste the host's invite code</p>
+        <textarea id="offerIn" placeholder="Invite code..." data-i18n-ph="join.ph" aria-label="Invite code" data-i18n-aria="a.invite"></textarea>
+        <div class="row" style="margin:6px 0 10px"><button class="b" id="answerBtn" data-i18n="join.create">Create answer</button></div>
         <div id="ansBox" hidden>
-          <p class="small">2. Let the host scan this answer QR, or copy the answer and send it back, then wait</p>
+          <p class="small" data-i18n="join.s2">2. Let the host scan this answer QR, or copy the answer and send it back, then wait</p>
           <div class="qr" id="answerQr" hidden></div>
-          <details class="code"><summary class="small">Show answer code</summary><textarea id="answerOut" readonly aria-label="Answer code"></textarea></details>
-          <div class="row" style="margin-top:6px"><button class="b g" id="cpAnswer">Copy answer</button></div>
+          <details class="code"><summary class="small" data-i18n="join.show">Show answer code</summary><textarea id="answerOut" readonly aria-label="Answer code" data-i18n-aria="a.answer"></textarea></details>
+          <div class="row" style="margin-top:6px"><button class="b g" id="cpAnswer" data-i18n="join.copy">Copy answer</button></div>
         </div>
       </div>
       <div class="row" id="lobAct" style="margin-top:12px" hidden>
-        <button class="b" id="lobStart" hidden>Start game</button>
-        <button class="b" id="lobRetry" hidden>Retry</button>
+        <button class="b" id="lobStart" hidden data-i18n="btn.start">Start game</button>
+        <button class="b" id="lobRetry" hidden data-i18n="btn.retry">Retry</button>
         <button class="b g" id="lobCancel">Cancel</button>
       </div>
     </div>
 </section>
 
 <section id="scrGame" class="screen" hidden>
-  <div class="pbar" id="barTop"><span class="dot"></span><span class="pn"></span><span class="vf"></span><span class="tm" hidden>To move</span><span class="cnt"></span></div>
-  <div class="boardwrap"><div id="board" role="grid" aria-label="Checkers board"></div></div>
-  <div class="pbar" id="barBot"><span class="dot"></span><span class="pn"></span><span class="vf"></span><span class="tm" hidden>To move</span><span class="cnt"></span></div>
+  <div class="pbar" id="barTop"><span class="dot"></span><span class="pn"></span><span class="vf"></span><span class="tm" hidden data-i18n="game.toMove">To move</span><span class="cnt"></span></div>
+  <div class="boardwrap"><div id="board" role="grid" aria-label="Checkers board" data-i18n-aria="a.board"></div></div>
+  <div class="pbar" id="barBot"><span class="dot"></span><span class="pn"></span><span class="vf"></span><span class="tm" hidden data-i18n="game.toMove">To move</span><span class="cnt"></span></div>
   <div class="info">
     <div class="row" style="flex-wrap:nowrap;justify-content:space-between">
       <div class="st" id="status" aria-live="polite"></div>
       <div class="row" style="flex-wrap:nowrap;flex:none">
-        <button class="b g" id="resultBtn" hidden>Result</button>
-        <button class="b g" id="movesBtn" aria-expanded="false" aria-controls="moves">Moves</button>
+        <button class="b g" id="resultBtn" hidden data-i18n="game.result">Result</button>
+        <button class="b g" id="movesBtn" aria-expanded="false" aria-controls="moves" data-i18n="game.moves">Moves</button>
       </div>
     </div>
-    <div class="drop" id="dropBar" role="alert" hidden><span id="dropTxt">Position saved. Swap new codes to continue.</span><button class="b" id="reconBtn">Reconnect</button></div>
+    <div class="drop" id="dropBar" role="alert" hidden><span id="dropTxt">Position saved. Swap new codes to continue.</span><button class="b" id="reconBtn" data-i18n="btn.reconnect">Reconnect</button></div>
     <p class="small" id="resLine" style="margin:0" hidden></p>
     <div id="moves" hidden></div>
   </div>
 </section>
 </main>
 
-<dialog id="menuDlg" class="sheet" aria-label="Game menu">
-  <button class="mi" id="undoBtn">Undo</button>
-  <button class="mi" id="resignBtn">Resign</button>
-  <button class="mi" id="newBtn">New game</button>
-  <button class="mi" id="homeBtn">Home</button>
-  <button class="mi" id="menuClose" style="color:var(--mut)">Close</button>
+<dialog id="menuDlg" class="sheet" aria-label="Game menu" data-i18n-aria="a.menu">
+  <button class="mi" id="undoBtn" data-i18n="menu.undo">Undo</button>
+  <button class="mi" id="resignBtn" data-i18n="menu.resign">Resign</button>
+  <button class="mi" id="newBtn" data-i18n="menu.new">New game</button>
+  <button class="mi" id="homeBtn" data-i18n="menu.home">Home</button>
+  <button class="mi" id="menuClose" style="color:var(--mut)" data-i18n="menu.close">Close</button>
 </dialog>
 
 <dialog id="overDlg" aria-labelledby="overTtl">
-  <p class="small" style="margin:0">Game over</p>
+  <p class="small" style="margin:0" data-i18n="over.head">Game over</p>
   <h2 id="overTtl"></h2>
   <p id="overSub" style="margin:0 0 4px"></p>
   <p class="small" id="overEnd" style="margin:0" role="status" hidden></p>
   <p class="small" id="overRes" style="margin:0" hidden></p>
   <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
     <button class="b" id="overRematch" style="min-height:52px;font-size:17px">Rematch</button>
-    <button class="b g" id="overHome">Home</button>
-    <button class="b g" id="overView" style="background:none;color:var(--mut)">View board</button>
+    <button class="b g" id="overHome" data-i18n="menu.home">Home</button>
+    <button class="b g" id="overView" style="background:none;color:var(--mut)" data-i18n="over.view">View board</button>
   </div>
 </dialog>
 
 <dialog id="leaveDlg" aria-labelledby="leaveTtl">
-  <h2 id="leaveTtl" style="margin:0 0 8px;font-size:20px">Leave this game?</h2>
+  <h2 id="leaveTtl" style="margin:0 0 8px;font-size:20px" data-i18n="leave.ttl">Leave this game?</h2>
   <p class="small" id="leaveTxt" style="margin:0 0 16px"></p>
   <div class="row" style="justify-content:flex-end">
-    <button class="b g" id="leaveStay">Keep playing</button>
-    <button class="b" id="leaveGo">Leave game</button>
+    <button class="b g" id="leaveStay" data-i18n="leave.stay">Keep playing</button>
+    <button class="b" id="leaveGo" data-i18n="leave.go">Leave game</button>
   </div>
 </dialog>
 
 <dialog id="scanDlg" aria-labelledby="scanTtl">
-  <h2 id="scanTtl" class="dlgttl">Scan answer</h2>
-  <div class="scanbox"><video id="scanVid" playsinline muted aria-label="Camera preview"></video><span class="scanframe" aria-hidden="true"></span></div>
+  <h2 id="scanTtl" class="dlgttl" data-i18n="scan.ttl">Scan answer</h2>
+  <div class="scanbox"><video id="scanVid" playsinline muted aria-label="Camera preview" data-i18n-aria="a.cam"></video><span class="scanframe" aria-hidden="true"></span></div>
   <p class="small" id="scanMsg" role="status" aria-live="polite">Point the camera at the answer QR on your opponent's screen.</p>
-  <div class="row"><button class="b g" id="scanCancel">Cancel</button></div>
+  <div class="row"><button class="b g" id="scanCancel" data-i18n="btn.cancel">Cancel</button></div>
 </dialog>
 
 <dialog id="profDlg">
   <form method="dialog" id="profForm">
-    <h2 style="margin:0 0 12px;font-size:20px">Your profile</h2>
-    <label class="small" for="pName">Name</label>
+    <h2 style="margin:0 0 12px;font-size:20px" data-i18n="prof.ttl">Your profile</h2>
+    <label class="small" for="pName" data-i18n="prof.name">Name</label>
     <input id="pName" maxlength="20" autocomplete="nickname" required>
-    <p class="small" style="margin:12px 0 6px">Colour</p>
+    <p class="small" style="margin:12px 0 6px" data-i18n="prof.colour">Colour</p>
     <div class="cols" id="pCols"></div>
-    <p class="small" style="margin:12px 0 6px" id="pCtyLbl">Country <span id="pCtyNow"></span></p>
-    <input id="pCtyQ" type="search" placeholder="Search country" autocomplete="off" aria-label="Search country" aria-controls="pCty">
+    <p class="small" style="margin:12px 0 6px" id="pCtyLbl"><span data-i18n="prof.country">Country</span> <span id="pCtyNow"></span></p>
+    <input id="pCtyQ" type="search" placeholder="Search country" data-i18n-ph="prof.search" autocomplete="off" aria-label="Search country" data-i18n-aria="prof.search" aria-controls="pCty">
     <div class="clist" id="pCty" role="listbox" aria-labelledby="pCtyLbl"></div>
+    <label class="small" for="pLang" style="display:block;margin:12px 0 6px" data-i18n="prof.lang">Language</label>
+    <select id="pLang"></select>
     <div id="vBox" class="small" style="margin:14px 0 0;padding:10px;border-radius:8px;background:#0004"></div>
-    <p class="small" style="margin:12px 0 0">This device (all modes)</p>
-    <div class="stats" style="margin-top:4px"><div><b id="sW">0</b><span class="small">Wins</span></div><div><b id="sL">0</b><span class="small">Losses</span></div><div><b id="sD">0</b><span class="small">Draws</span></div></div>
-    <p class="small" style="margin:0 0 4px">Recent games</p>
+    <p class="small" style="margin:12px 0 0" data-i18n="prof.device">This device (all modes)</p>
+    <div class="stats" style="margin-top:4px"><div><b id="sW">0</b><span class="small" data-i18n="prof.wins">Wins</span></div><div><b id="sL">0</b><span class="small" data-i18n="prof.losses">Losses</span></div><div><b id="sD">0</b><span class="small" data-i18n="prof.draws">Draws</span></div></div>
+    <p class="small" style="margin:0 0 4px" data-i18n="prof.recent">Recent games</p>
     <div class="hist" id="pHist"></div>
     <p class="small" id="pStore"></p>
     <div class="row" style="justify-content:space-between;margin-top:12px">
-      <button type="button" class="b g" id="pReset">Reset stats</button>
-      <button class="b" id="pSave">Save</button>
+      <button type="button" class="b g" id="pReset" data-i18n="prof.reset">Reset stats</button>
+      <button class="b" id="pSave" data-i18n="prof.save">Save</button>
     </div>
   </form>
 </dialog>
@@ -331,6 +333,236 @@ details.code textarea{margin-bottom:10px}
 <script src="vendor/qr-scan.js"></script>
 <script>
 {
+/*I18N*/
+// Localisation (T3.3): every UI string lives in STR, English first. t(key,{name}) fills
+// {name} placeholders and falls back to English, then to the key. The language is picked
+// once from the saved choice, else the browser languages, else English; the profile
+// editor switches it. Static markup carries data-i18n (text), data-i18n-aria (aria-label)
+// and data-i18n-ph (placeholder) keys; applyI18n() fills them.
+const LANGS={en:'English',es:'Español'};
+const LANG_KEY='checkers.lang';
+const STR={
+en:{
+'a.back':'Back','a.profile':'Profile','a.menu':'Game menu','a.steps':'Connection steps','a.board':'Checkers board',
+'a.invite':'Invite code','a.answer':'Answer code','a.cam':'Camera preview','a.colour':'Colour {c}',
+'title.home':'Checkers','title.ai':'Vs computer','title.online':'Play online',
+'mode.local':'2 players','mode.ai':'Computer','mode.online':'Online',
+'home.choose':'Choose how you want to play','home.local':'2 players on this device','home.localSub':'Pass the phone between moves',
+'home.ai':'Play the computer','home.aiSub':'Easy, normal or hard','home.online':'Play online',
+'home.onlineSub':'With a friend, peer-to-peer','home.onlineOff':'Needs an internet connection',
+'inst.install':'Install app','inst.no':'Not now',
+'pwa.prompt':'Install Checkers on this device: it opens from your home screen and plays offline against the computer or a friend on the same device.',
+'pwa.ios':'Install Checkers: tap the Share button, then Add to Home Screen. It then opens full screen and plays offline.',
+'ai.level':'Difficulty','lvl.2':'Easy','lvl.4':'Normal','lvl.6':'Hard','ai.colour':'Your colour','ai.redFirst':'Red - moves first',
+'side.r':'Red','side.w':'White','btn.start':'Start game',
+'on.offline':'You are offline. Online play needs an internet connection - games on this device and against the computer still work.',
+'on.quick':'Play a random opponent','on.friend':'Play a friend','on.manual':'Or swap codes by hand (works without the server):',
+'on.host':'Host game','on.join':'Join game','on.roomCode':'Room code','on.share':'Share link','on.copy':'Copy link','on.copied':'Copied',
+'on.keepWait':'Keep waiting','on.invite':'Invite a friend','on.aiInstead':'Play the computer instead',
+'host.s1':'1. Let your opponent scan this with their phone camera, or send them the link','host.copyCode':'Copy code',
+'host.show':'Show invite code','host.s2':'2. Scan the answer QR on their screen, or paste their answer code','host.scan':'Scan answer',
+'host.ansPh':'Answer code...','host.connect':'Connect',
+'join.s1':'1. Paste the host\'s invite code','join.ph':'Invite code...','join.create':'Create answer',
+'join.s2':'2. Let the host scan this answer QR, or copy the answer and send it back, then wait','join.show':'Show answer code','join.copy':'Copy answer',
+'btn.retry':'Retry','btn.cancel':'Cancel','btn.back':'Back','btn.reconnect':'Reconnect','btn.discard':'Discard game',
+'st.invite':'Invite','st.waitAns':'Waiting for answer','st.connecting':'Connecting','st.connected':'Connected','st.sendAns':'Send answer',
+'st.find':'Find opponent','st.waitOpp':'Wait for opponent','st.share':'Share link','st.waitFriend':'Waiting for friend','st.joinRoom':'Join room',
+'fail.expiredHost':'The invite expired: no answer arrived within 10 minutes. Retry makes a new invite.',
+'fail.expiredGuest':'The host did not connect within 10 minutes. Retry, or ask the host for a new invite.',
+'fail.nat':'Your devices could not reach each other. Some networks (mobile data, office or school Wi-Fi, some home routers) block direct connections. Try again with both devices on the same Wi-Fi, or switch one device to another network.',
+'fail.natRelay':' The relay server could not connect you either.',
+'fail.noreply':'Connected, but the other game did not answer. Ask your opponent to reload the page, then retry.',
+'fail.closed':'Your opponent left before the game started.',
+'fail.nortc':'This browser cannot make peer-to-peer connections (WebRTC). Try an up-to-date Chrome, Safari or Firefox.',
+'fail.nomatch':'Quick match is not available right now. Use Swap codes instead - it works without the server.',
+'fail.noroom':'That room does not exist any more. Rooms work once and expire after 10 minutes - ask your friend for a new link.',
+'fail.roomexp':'The room expired: nobody joined within 10 minutes. Retry makes a new room.',
+'fail.nobody':'Nobody joined within 10 minutes. Retry to keep looking, or invite a friend.',
+'fail.gone':'Your opponent left before the game started. Retry to find another opponent.',
+'fail.norejoin':'Your opponent did not reconnect within 10 minutes. Retry to keep waiting, or discard the game.',
+'fail.other':'Something went wrong.',
+'lob.idle':'No server: you and your opponent swap two codes (chat, email, anything). The host sends an invite, the guest replies with an answer.',
+'lob.idleMatch':'Play a random opponent now, or send a friend a short link. Both connect peer-to-peer once you are paired.',
+'lob.rejoin':'Reconnecting: waiting for your opponent. They need to open the game and tap Reconnect too.',
+'lob.slow':'No one is online right now. Keep waiting, invite a friend, or play the computer instead.',
+'lob.looking':'Looking for an opponent...','lob.roomMake':'Creating a room...','lob.roomJoin':'Joining your friend\'s room...',
+'lob.resHost':'Reconnecting: preparing a new invite...',
+'lob.resGuest':'Reconnecting: paste the new invite from your opponent, or open their new invite link.',
+'lob.prep':'Preparing your invite...','lob.paste':'Paste the host\'s invite code, or open their invite link.',
+'lob.roomWait':'Send this link or show the QR code to your friend. The game starts as soon as they open it. The room is valid for 10 minutes.',
+'lob.resPrefix':'Reconnecting your game. ',
+'lob.waitHost':'Send the invite to your opponent, then scan or paste their answer below. The invite is valid for 10 minutes.',
+'lob.waitGuest':'Send this answer back to the host. You connect as soon as they scan or paste it.',
+'lob.oppBack':'Your opponent is back - connecting...','lob.connecting':'Connecting to your opponent...',
+'lob.restoring':'Connected - restoring your game...','lob.exchanging':'Connected - exchanging profiles...',
+'lob.starting':'Ready - starting the game...','lob.readyHost':'Ready. Start the game when you are.',
+'lob.readyGuest':'Ready. Waiting for the host to start the game.',
+'lob.noSaved':'Your opponent no longer has this game saved. Start a new game instead.',
+'opp.verified':'✓ Verified record: {s}','opp.unverified':'Unverified profile - the result will not be signed','opp.local':'Local profile (no server on this page)',
+'code.badAnswer':'That is not a valid answer code - ask your opponent to copy it again.',
+'code.badInvite':'That is not a valid invite code - ask the host to copy it again.',
+'code.gathering':'Gathering network info...','inv.prep':'Preparing invite...',
+'inv.long':'Invite too long for a QR code - use Share link or Copy link','ans.long':'Answer too long for a QR code - use Copy answer',
+'qr.room':'Room QR code - scan it with a phone camera to join','qr.invite':'Invite QR code - scan it with a phone camera to join',
+'qr.answer':'Answer QR code - the host scans it with Scan answer','share.text':'Play checkers with me - open the link to join',
+'scan.ttl':'Scan answer','scan.starting':'Starting the camera...',
+'scan.blocked':'Camera access was blocked. Allow the camera for this page, or paste the answer code instead.',
+'scan.noCam':'No camera available. Paste the answer code instead.',
+'scan.point':'Point the camera at the answer QR on your opponent\'s screen.',
+'scan.own':'That is your invite. Scan the answer QR on your opponent\'s screen.',
+'scan.notAnswer':'That QR is not an answer code. Scan the answer QR in the other game.',
+'game.toMove':'To move','game.result':'Result','game.moves':'Moves','game.noMoves':'No moves yet',
+'game.pieces':'{n} pieces','game.kings':', {k} kings','game.k':'K',
+'drop.codes':'Position saved. Swap new codes to continue.','drop.tap':'Position saved. Tap Reconnect - your opponent taps it too.',
+'g.drawR':'Draw - {reason}','g.winsR':'{name} wins ({reason})','g.reconnecting':'Reconnecting...','g.lost':'Connection lost',
+'g.oppGone':'Opponent disconnected','g.thinking':'Computer is thinking...','g.yourMove':'Your move','g.toMove':'{name} to move',
+'g.capture':' - capture required',
+'menu.undo':'Undo','menu.resign':'Resign','menu.new':'New game','menu.home':'Home','menu.close':'Close',
+'over.head':'Game over','over.view':'View board','res.draw':'Draw','res.win':'You win!','res.lose':'You lose','res.wins':'{name} wins',
+'rm.rematch':'Rematch','rm.left':'Opponent left','rm.signing':'Signing result...','rm.swap':'Rematch - swap colours','rm.starting':'Starting...',
+'reason.noMoves':'no moves left','reason.quiet':'40 moves without progress','reason.resigned':'{side} resigned','reason.left':'{side} left the game',
+'end.sending':'Telling your opponent...','end.ok':'Opponent notified ✓','end.failed':'Could not reach your opponent',
+'leave.ttl':'Leave this game?','leave.stay':'Keep playing','leave.go':'Leave game','leave.local':'The current game will be lost.',
+'leave.resign':'Leaving resigns this game - your opponent wins.','leave.giveUp':'Leaving gives up this game - you will not be able to reconnect.',
+'b.waitSign':'Wait - signing the last result','b.lostTap':'Connection lost - tap Reconnect','b.youPlay':'You play {side}',
+'b.reconnected':'Reconnected - you play {side}',
+'resume.one':'Game vs {opp} was interrupted after {n} move. You play {side}.',
+'resume.many':'Game vs {opp} was interrupted after {n} moves. You play {side}.',
+'p.you':'You','p.opp':'Opponent','p.computer':'Computer ({lvl})','p.setName':'Set name','p.local':'Local','p.won':'{side} won',
+'prof.ttl':'Your profile','prof.name':'Name','prof.colour':'Colour','prof.country':'Country','prof.search':'Search country',
+'prof.lang':'Language','prof.device':'This device (all modes)','prof.wins':'Wins','prof.losses':'Losses','prof.draws':'Draws',
+'prof.recent':'Recent games','prof.reset':'Reset stats','prof.save':'Save','prof.noFlag':'No flag','prof.noCountry':'No country found',
+'prof.nowNone':'- no flag','h.w':'Won','h.l':'Lost','h.d':'Draw','h.none':'No games yet',
+'v.local':'Local-only profile: open the hosted version to get a server-signed profile.','v.ok':'Verified by server','v.version':'version',
+'v.record':'Signed online record:','v.err':'Server error: {e}','v.save':'Save a name to register a signed profile.',
+'store.ok':'Saved in this browser only (localStorage).','store.no':'Storage unavailable - profile lasts until you close the page.',
+'stats':'{w}W {l}L {d}D','stats.w':'W','stats.l':'L','stats.d':'D','badge.unverified':'unverified',
+'sig.setName':'Set your name to get a verified profile','sig.signing':'Signing result with opponent...',
+'sig.noReply':'Result not signed - opponent did not respond','sig.oppUnverified':'Opponent profile is not verified - result not signed',
+'sig.ok':'Result signed by server - {s}','sig.fail':'Result not signed: {e}'
+},
+es:{
+'a.back':'Atrás','a.profile':'Perfil','a.menu':'Menú de la partida','a.steps':'Pasos de la conexión','a.board':'Tablero de damas',
+'a.invite':'Código de invitación','a.answer':'Código de respuesta','a.cam':'Vista de la cámara','a.colour':'Color {c}',
+'title.home':'Damas','title.ai':'Contra la computadora','title.online':'Jugar en línea',
+'mode.local':'2 jugadores','mode.ai':'Computadora','mode.online':'En línea',
+'home.choose':'Elige cómo quieres jugar','home.local':'2 jugadores en este dispositivo','home.localSub':'Pásense el teléfono en cada jugada',
+'home.ai':'Jugar contra la computadora','home.aiSub':'Fácil, normal o difícil','home.online':'Jugar en línea',
+'home.onlineSub':'Con un amigo, de igual a igual','home.onlineOff':'Necesita conexión a internet',
+'inst.install':'Instalar app','inst.no':'Ahora no',
+'pwa.prompt':'Instala Damas en este dispositivo: se abre desde tu pantalla de inicio y funciona sin conexión contra la computadora o con un amigo en el mismo dispositivo.',
+'pwa.ios':'Instala Damas: toca el botón Compartir y luego Agregar a inicio. Se abrirá en pantalla completa y funcionará sin conexión.',
+'ai.level':'Dificultad','lvl.2':'Fácil','lvl.4':'Normal','lvl.6':'Difícil','ai.colour':'Tu color','ai.redFirst':'Rojo - mueve primero',
+'side.r':'Rojo','side.w':'Blanco','btn.start':'Empezar partida',
+'on.offline':'No tienes conexión. Jugar en línea necesita internet; las partidas en este dispositivo y contra la computadora siguen funcionando.',
+'on.quick':'Jugar contra un rival al azar','on.friend':'Jugar con un amigo','on.manual':'O intercambien códigos a mano (funciona sin el servidor):',
+'on.host':'Crear partida','on.join':'Unirse a partida','on.roomCode':'Código de sala','on.share':'Compartir enlace','on.copy':'Copiar enlace','on.copied':'Copiado',
+'on.keepWait':'Seguir esperando','on.invite':'Invitar a un amigo','on.aiInstead':'Jugar contra la computadora',
+'host.s1':'1. Pide a tu rival que escanee esto con la cámara de su teléfono, o envíale el enlace','host.copyCode':'Copiar código',
+'host.show':'Mostrar código de invitación','host.s2':'2. Escanea el QR de respuesta en su pantalla, o pega su código de respuesta','host.scan':'Escanear respuesta',
+'host.ansPh':'Código de respuesta...','host.connect':'Conectar',
+'join.s1':'1. Pega el código de invitación del anfitrión','join.ph':'Código de invitación...','join.create':'Crear respuesta',
+'join.s2':'2. Deja que el anfitrión escanee este QR de respuesta, o copia la respuesta y envíasela; luego espera','join.show':'Mostrar código de respuesta','join.copy':'Copiar respuesta',
+'btn.retry':'Reintentar','btn.cancel':'Cancelar','btn.back':'Atrás','btn.reconnect':'Reconectar','btn.discard':'Descartar partida',
+'st.invite':'Invitar','st.waitAns':'Esperando respuesta','st.connecting':'Conectando','st.connected':'Conectado','st.sendAns':'Enviar respuesta',
+'st.find':'Buscar rival','st.waitOpp':'Esperar al rival','st.share':'Compartir enlace','st.waitFriend':'Esperando al amigo','st.joinRoom':'Entrar a la sala',
+'fail.expiredHost':'La invitación caducó: no llegó ninguna respuesta en 10 minutos. Reintentar crea una invitación nueva.',
+'fail.expiredGuest':'El anfitrión no se conectó en 10 minutos. Reintenta o pídele una invitación nueva.',
+'fail.nat':'Sus dispositivos no pudieron comunicarse. Algunas redes (datos móviles, Wi-Fi de oficina o escuela, algunos routers) bloquean las conexiones directas. Prueben de nuevo con ambos dispositivos en el mismo Wi-Fi, o cambien uno de ellos a otra red.',
+'fail.natRelay':' El servidor de retransmisión tampoco pudo conectarlos.',
+'fail.noreply':'Conectado, pero el otro juego no respondió. Pide a tu rival que recargue la página y reintenta.',
+'fail.closed':'Tu rival se fue antes de que empezara la partida.',
+'fail.nortc':'Este navegador no puede hacer conexiones de igual a igual (WebRTC). Prueba con Chrome, Safari o Firefox actualizados.',
+'fail.nomatch':'La partida rápida no está disponible ahora. Intercambien códigos a mano: funciona sin el servidor.',
+'fail.noroom':'Esa sala ya no existe. Las salas sirven una vez y caducan a los 10 minutos: pide a tu amigo un enlace nuevo.',
+'fail.roomexp':'La sala caducó: nadie entró en 10 minutos. Reintentar crea una sala nueva.',
+'fail.nobody':'Nadie se unió en 10 minutos. Reintenta para seguir buscando, o invita a un amigo.',
+'fail.gone':'Tu rival se fue antes de que empezara la partida. Reintenta para buscar otro rival.',
+'fail.norejoin':'Tu rival no se reconectó en 10 minutos. Reintenta para seguir esperando, o descarta la partida.',
+'fail.other':'Algo salió mal.',
+'lob.idle':'Sin servidor: tú y tu rival intercambian dos códigos (chat, correo, lo que sea). El anfitrión envía una invitación y el invitado contesta con una respuesta.',
+'lob.idleMatch':'Juega ahora contra un rival al azar, o envía a un amigo un enlace corto. En ambos casos se conectan de igual a igual al emparejarse.',
+'lob.rejoin':'Reconectando: esperando a tu rival. También tiene que abrir el juego y tocar Reconectar.',
+'lob.slow':'No hay nadie en línea ahora. Sigue esperando, invita a un amigo o juega contra la computadora.',
+'lob.looking':'Buscando un rival...','lob.roomMake':'Creando una sala...','lob.roomJoin':'Entrando a la sala de tu amigo...',
+'lob.resHost':'Reconectando: preparando una invitación nueva...',
+'lob.resGuest':'Reconectando: pega la nueva invitación de tu rival o abre su nuevo enlace de invitación.',
+'lob.prep':'Preparando tu invitación...','lob.paste':'Pega el código de invitación del anfitrión o abre su enlace de invitación.',
+'lob.roomWait':'Envía este enlace o muestra el código QR a tu amigo. La partida empieza en cuanto lo abra. La sala es válida por 10 minutos.',
+'lob.resPrefix':'Reconectando tu partida. ',
+'lob.waitHost':'Envía la invitación a tu rival y luego escanea o pega su respuesta abajo. La invitación es válida por 10 minutos.',
+'lob.waitGuest':'Envía esta respuesta al anfitrión. Se conectarán en cuanto la escanee o la pegue.',
+'lob.oppBack':'Tu rival volvió: conectando...','lob.connecting':'Conectando con tu rival...',
+'lob.restoring':'Conectado: restaurando tu partida...','lob.exchanging':'Conectado: intercambiando perfiles...',
+'lob.starting':'Listo: empezando la partida...','lob.readyHost':'Listo. Empieza la partida cuando quieras.',
+'lob.readyGuest':'Listo. Esperando a que el anfitrión empiece la partida.',
+'lob.noSaved':'Tu rival ya no tiene guardada esta partida. Empieza una partida nueva.',
+'opp.verified':'✓ Récord verificado: {s}','opp.unverified':'Perfil sin verificar: el resultado no se firmará','opp.local':'Perfil local (sin servidor en esta página)',
+'code.badAnswer':'Ese no es un código de respuesta válido: pide a tu rival que lo copie de nuevo.',
+'code.badInvite':'Ese no es un código de invitación válido: pide al anfitrión que lo copie de nuevo.',
+'code.gathering':'Obteniendo datos de red...','inv.prep':'Preparando invitación...',
+'inv.long':'La invitación es demasiado larga para un código QR: usa Compartir enlace o Copiar enlace','ans.long':'La respuesta es demasiado larga para un código QR: usa Copiar respuesta',
+'qr.room':'Código QR de la sala: escanéalo con la cámara del teléfono para entrar','qr.invite':'Código QR de invitación: escanéalo con la cámara del teléfono para entrar',
+'qr.answer':'Código QR de respuesta: el anfitrión lo escanea con Escanear respuesta','share.text':'Juega a las damas conmigo: abre el enlace para entrar',
+'scan.ttl':'Escanear respuesta','scan.starting':'Encendiendo la cámara...',
+'scan.blocked':'Se bloqueó el acceso a la cámara. Permite la cámara para esta página o pega el código de respuesta.',
+'scan.noCam':'No hay cámara disponible. Pega el código de respuesta.',
+'scan.point':'Apunta la cámara al QR de respuesta en la pantalla de tu rival.',
+'scan.own':'Esa es tu invitación. Escanea el QR de respuesta en la pantalla de tu rival.',
+'scan.notAnswer':'Ese QR no es un código de respuesta. Escanea el QR de respuesta del otro juego.',
+'game.toMove':'Turno','game.result':'Resultado','game.moves':'Jugadas','game.noMoves':'Aún no hay jugadas',
+'game.pieces':'{n} piezas','game.kings':', {k} damas','game.k':'D',
+'drop.codes':'Posición guardada. Intercambien códigos nuevos para continuar.','drop.tap':'Posición guardada. Toca Reconectar; tu rival también.',
+'g.drawR':'Tablas - {reason}','g.winsR':'Gana {name} ({reason})','g.reconnecting':'Reconectando...','g.lost':'Conexión perdida',
+'g.oppGone':'El rival se desconectó','g.thinking':'La computadora está pensando...','g.yourMove':'Tu turno','g.toMove':'Turno de {name}',
+'g.capture':' - captura obligatoria',
+'menu.undo':'Deshacer','menu.resign':'Rendirse','menu.new':'Partida nueva','menu.home':'Inicio','menu.close':'Cerrar',
+'over.head':'Fin de la partida','over.view':'Ver tablero','res.draw':'Tablas','res.win':'¡Ganaste!','res.lose':'Perdiste','res.wins':'Gana {name}',
+'rm.rematch':'Revancha','rm.left':'El rival se fue','rm.signing':'Firmando el resultado...','rm.swap':'Revancha - cambiar colores','rm.starting':'Empezando...',
+'reason.noMoves':'sin jugadas posibles','reason.quiet':'40 jugadas sin progreso','reason.resigned':'{side} se rindió','reason.left':'{side} abandonó la partida',
+'end.sending':'Avisando a tu rival...','end.ok':'Rival avisado ✓','end.failed':'No se pudo avisar a tu rival',
+'leave.ttl':'¿Salir de esta partida?','leave.stay':'Seguir jugando','leave.go':'Salir de la partida','leave.local':'Se perderá la partida actual.',
+'leave.resign':'Salir cuenta como rendirse: gana tu rival.','leave.giveUp':'Salir abandona esta partida: no podrás reconectarte.',
+'b.waitSign':'Espera: firmando el último resultado','b.lostTap':'Conexión perdida: toca Reconectar','b.youPlay':'Juegas con {side}',
+'b.reconnected':'Reconectado: juegas con {side}',
+'resume.one':'La partida contra {opp} se interrumpió tras {n} jugada. Juegas con {side}.',
+'resume.many':'La partida contra {opp} se interrumpió tras {n} jugadas. Juegas con {side}.',
+'p.you':'Tú','p.opp':'Rival','p.computer':'Computadora ({lvl})','p.setName':'Elige un nombre','p.local':'Local','p.won':'Ganó {side}',
+'prof.ttl':'Tu perfil','prof.name':'Nombre','prof.colour':'Color','prof.country':'País','prof.search':'Buscar país',
+'prof.lang':'Idioma','prof.device':'Este dispositivo (todos los modos)','prof.wins':'Victorias','prof.losses':'Derrotas','prof.draws':'Tablas',
+'prof.recent':'Partidas recientes','prof.reset':'Borrar estadísticas','prof.save':'Guardar','prof.noFlag':'Sin bandera','prof.noCountry':'No se encontró el país',
+'prof.nowNone':'- sin bandera','h.w':'Ganada','h.l':'Perdida','h.d':'Tablas','h.none':'Aún no hay partidas',
+'v.local':'Perfil solo local: abre la versión alojada para obtener un perfil firmado por el servidor.','v.ok':'Verificado por el servidor','v.version':'versión',
+'v.record':'Récord en línea firmado:','v.err':'Error del servidor: {e}','v.save':'Guarda un nombre para registrar un perfil firmado.',
+'store.ok':'Guardado solo en este navegador (localStorage).','store.no':'Almacenamiento no disponible: el perfil dura hasta que cierres la página.',
+'stats':'{w}G {l}P {d}E','stats.w':'G','stats.l':'P','stats.d':'E','badge.unverified':'sin verificar',
+'sig.setName':'Elige tu nombre para obtener un perfil verificado','sig.signing':'Firmando el resultado con el rival...',
+'sig.noReply':'Resultado sin firmar: el rival no respondió','sig.oppUnverified':'El perfil del rival no está verificado: resultado sin firmar',
+'sig.ok':'Resultado firmado por el servidor - {s}','sig.fail':'Resultado sin firmar: {e}'
+}
+};
+let LANG='en';
+function t(k,v){
+  const d=STR[LANG]||STR.en;
+  let s=k in d?d[k]:k in STR.en?STR.en[k]:k;
+  return v?s.replace(/\{(\w+)\}/g,(m,n)=>n in v?String(v[n]):m):s;
+}
+// Saved choice first, then the browser languages by base tag ("es-MX" -> es), else English.
+function pickLang(saved,langs){
+  if(typeof saved==='string'&&STR[saved])return saved;
+  for(const l of langs||[]){const b=String(l||'').toLowerCase().split(/[-_]/)[0];if(STR[b])return b;}
+  return 'en';
+}
+const setLang=l=>{LANG=STR[l]?l:'en';return LANG;};
+// Side names and game-end reasons in the current language.
+const sideName=s=>t(s===1?'side.r':'side.w');
+// Fill data-i18n keys under root (needs a DOM; tests pass a fake one).
+function applyI18n(root){
+  root.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);});
+  root.querySelectorAll('[data-i18n-aria]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAria));});
+  root.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.setAttribute('placeholder',t(el.dataset.i18nPh));});
+}
+/*END I18N*/
 /*ENGINE*/
 // Board: 64 cells. 1 red man, 2 red king (bottom, moves first), -1 white man, -2 white king.
 const isDarkSq=i=>(((i>>3)+(i&7))&1)===1;
@@ -409,8 +641,9 @@ function gameRunning(s){
 // Online lobby: idle -> invite -> wait -> connecting -> connected, or failed at any step.
 // Quick match (via:'match') and room codes (via:'room', owner = created the room) use the
 // matchmaking server instead of the manual code swap; L.role stays the WebRTC role.
-const LOBBY_STEPS={host:['Invite','Waiting for answer','Connecting','Connected'],guest:['Invite','Send answer','Connecting','Connected'],
-  match:['Find opponent','Connecting','Connected'],rejoin:['Wait for opponent','Connecting','Connected'],roomOwner:['Share link','Waiting for friend','Connecting','Connected'],roomGuest:['Join room','Connecting','Connected']};
+// Step labels are I18N keys (st.*).
+const LOBBY_STEPS={host:['invite','waitAns','connecting','connected'],guest:['invite','sendAns','connecting','connected'],
+  match:['find','connecting','connected'],rejoin:['waitOpp','connecting','connected'],roomOwner:['share','waitFriend','connecting','connected'],roomGuest:['joinRoom','connecting','connected']};
 const PHASE_STEP={invite:0,wait:1,connecting:2,connected:3};
 const STEP_PHASES={match:['search','connecting','connected'],rejoin:['search','connecting','connected'],roomGuest:['invite','connecting','connected']};
 // A reconnect of a quick-match or room game goes through the server too (via:'rejoin').
@@ -435,41 +668,29 @@ function lobbySteps(L){
   const key=stepsKey(L);
   if(!key||L.phase==='idle')return null;
   const at=L.phase==='failed'?L.failedAt:stepIndex(L);
-  return LOBBY_STEPS[key].map((label,i)=>({label,state:
+  return LOBBY_STEPS[key].map((k,i)=>({label:t('st.'+k),state:
     i<at||(L.phase==='connected'&&L.opp&&i===at)?'done':i>at?'todo':L.phase==='failed'?'fail':'now'}));
 }
-const FAIL_TEXT={
-  expired:{host:'The invite expired: no answer arrived within 10 minutes. Retry makes a new invite.',
-    guest:'The host did not connect within 10 minutes. Retry, or ask the host for a new invite.'},
-  nat:'Your devices could not reach each other. Some networks (mobile data, office or school Wi-Fi, some home routers) block direct connections. Try again with both devices on the same Wi-Fi, or switch one device to another network.',
-  noreply:'Connected, but the other game did not answer. Ask your opponent to reload the page, then retry.',
-  closed:'Your opponent left before the game started.',
-  nortc:'This browser cannot make peer-to-peer connections (WebRTC). Try an up-to-date Chrome, Safari or Firefox.',
-  nomatch:'Quick match is not available right now. Use Swap codes instead - it works without the server.',
-  noroom:'That room does not exist any more. Rooms work once and expire after 10 minutes - ask your friend for a new link.',
-  roomexp:'The room expired: nobody joined within 10 minutes. Retry makes a new room.',
-  nobody:'Nobody joined within 10 minutes. Retry to keep looking, or invite a friend.',
-  gone:'Your opponent left before the game started. Retry to find another opponent.',
-  norejoin:'Your opponent did not reconnect within 10 minutes. Retry to keep waiting, or discard the game.'
-};
+// Failure texts are I18N keys (fail.*); expired depends on the role.
+const FAIL_TEXT={expired:{host:'expiredHost',guest:'expiredGuest'},nat:'nat',noreply:'noreply',closed:'closed',nortc:'nortc',
+  nomatch:'nomatch',noroom:'noroom',roomexp:'roomexp',nobody:'nobody',gone:'gone',norejoin:'norejoin'};
 function lobbyView(L){
   const host=L.role==='host',v={steps:lobbySteps(L),msg:'',bad:false,retry:false,cancel:L.phase!=='idle',start:false,slow:false};
   switch(L.phase){
-    case 'idle':v.msg='No server: you and your opponent swap two codes (chat, email, anything). The host sends an invite, the guest replies with an answer.';break;
-    case 'search':if(L.via==='rejoin'){v.msg='Reconnecting: waiting for your opponent. They need to open the game and tap Reconnect too.';break;}
-      v.msg=L.slow?'No one is online right now. Keep waiting, invite a friend, or play the computer instead.':'Looking for an opponent...';v.slow=!!L.slow;break;
-    case 'invite':if(L.via==='room'){v.msg=L.owner?'Creating a room...':'Joining your friend\'s room...';break;}
-      v.msg=L.resume?(host?'Reconnecting: preparing a new invite...':'Reconnecting: paste the new invite from your opponent, or open their new invite link.'):
-      host?'Preparing your invite...':'Paste the host\'s invite code, or open their invite link.';break;
-    case 'wait':if(L.via==='room'){v.msg='Send this link or show the QR code to your friend. The game starts as soon as they open it. The room is valid for 10 minutes.';break;}
-      v.msg=(L.resume?'Reconnecting your game. ':'')+(host?'Send the invite to your opponent, then scan or paste their answer below. The invite is valid for 10 minutes.':'Send this answer back to the host. You connect as soon as they scan or paste it.');break;
-    case 'connecting':v.msg=L.via==='rejoin'?'Your opponent is back - connecting...':'Connecting to your opponent...';break;
-    case 'connected':if(L.resume&&L.opp){v.msg='Connected - restoring your game...';break;}
-      v.msg=!L.opp?'Connected - exchanging profiles...':L.via?'Ready - starting the game...':host?'Ready. Start the game when you are.':'Ready. Waiting for the host to start the game.';v.start=host&&!!L.opp&&!L.via;break;
+    case 'idle':v.msg=t('lob.idle');break;
+    case 'search':if(L.via==='rejoin'){v.msg=t('lob.rejoin');break;}
+      v.msg=t(L.slow?'lob.slow':'lob.looking');v.slow=!!L.slow;break;
+    case 'invite':if(L.via==='room'){v.msg=t(L.owner?'lob.roomMake':'lob.roomJoin');break;}
+      v.msg=t(L.resume?(host?'lob.resHost':'lob.resGuest'):host?'lob.prep':'lob.paste');break;
+    case 'wait':if(L.via==='room'){v.msg=t('lob.roomWait');break;}
+      v.msg=(L.resume?t('lob.resPrefix'):'')+t(host?'lob.waitHost':'lob.waitGuest');break;
+    case 'connecting':v.msg=t(L.via==='rejoin'?'lob.oppBack':'lob.connecting');break;
+    case 'connected':if(L.resume&&L.opp){v.msg=t('lob.restoring');break;}
+      v.msg=t(!L.opp?'lob.exchanging':L.via?'lob.starting':host?'lob.readyHost':'lob.readyGuest');v.start=host&&!!L.opp&&!L.via;break;
     case 'failed':{
-      const t=FAIL_TEXT[L.reason]||'Something went wrong.';
-      v.msg=typeof t==='string'?t:t[host?'host':'guest'];
-      if(L.reason==='nat'&&L.relay)v.msg+=' The relay server could not connect you either.';
+      const f=FAIL_TEXT[L.reason]||'other';
+      v.msg=t('fail.'+(typeof f==='string'?f:f[host?'host':'guest']));
+      if(L.reason==='nat'&&L.relay)v.msg+=t('fail.natRelay');
       v.bad=true;v.retry=L.reason!=='nortc'&&L.reason!=='nomatch'&&!(L.reason==='noroom'&&L.via==='room'&&!L.owner);break;
     }
   }
@@ -503,9 +724,9 @@ const barSides=view=>({top:-view,bottom:view});
 function resultText(over,mine,names){
   const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
   let title;
-  if(over.winner===0)title='Draw';
-  else if(mine===1||mine===-1)title=over.winner===mine?'You win!':'You lose';
-  else title=(names[over.winner]||(over.winner===1?'Red':'White'))+' wins';
+  if(over.winner===0)title=t('res.draw');
+  else if(mine===1||mine===-1)title=t(over.winner===mine?'res.win':'res.lose');
+  else title=t('res.wins',{name:names[over.winner]||sideName(over.winner)});
   return{title,sub:cap(over.reason)};
 }
 // What the game menu offers. s = {mode, over, live, undo (stack size), aiBusy}
@@ -521,10 +742,10 @@ function menuState(s){
 // Rematch button on the game-over overlay. Online rematches swap colours and need a live
 // opponent and a finished result signature.
 function rematchState(s){
-  if(s.mode!=='online')return{label:'Rematch',on:true};
-  if(!s.live)return{label:'Opponent left',on:false};
-  if(s.signing)return{label:'Signing result...',on:false};
-  return{label:'Rematch - swap colours',on:true};
+  if(s.mode!=='online')return{label:t('rm.rematch'),on:true};
+  if(!s.live)return{label:t('rm.left'),on:false};
+  if(s.signing)return{label:t('rm.signing'),on:false};
+  return{label:t('rm.swap'),on:true};
 }
 // Move animation: keyframes that slide a piece along the centres of the squares it visits,
 // expressed as offsets from the destination square (where the piece is rendered).
@@ -545,8 +766,7 @@ function pwaView(e){
   const web=/^https?:$/.test(e.proto||''),can=web&&!e.standalone&&!e.dismissed;
   const install=can&&e.prompt?'prompt':can&&e.ios?'ios':null;
   return{sw:web&&!!e.swApi,install,offline:e.online===false,
-    text:install==='prompt'?'Install Checkers on this device: it opens from your home screen and plays offline against the computer or a friend on the same device.'
-      :install==='ios'?'Install Checkers: tap the Share button, then Add to Home Screen. It then opens full screen and plays offline.':''};
+    text:install==='prompt'?t('pwa.prompt'):install==='ios'?t('pwa.ios'):''};
 }
 /*END PWA*/
 
@@ -586,8 +806,8 @@ function replayMoves(paths,eng){
     g.board=eng.applyMove(g.board,m);
     g.quiet=(m.caps.length||Math.abs(pc)===1)?0:g.quiet+1;
     g.log.push(eng.notation(m));g.last=m.path.slice();g.turn=-g.turn;
-    if(!eng.genMoves(g.board,g.turn).length)g.over={winner:-g.turn,reason:'no moves left'};
-    else if(g.quiet>=80)g.over={winner:0,reason:'40 moves without progress'};
+    if(!eng.genMoves(g.board,g.turn).length)g.over={winner:-g.turn,reason:t('reason.noMoves')};
+    else if(g.quiet>=80)g.over={winner:0,reason:t('reason.quiet')};
   }
   return g;
 }
@@ -610,7 +830,7 @@ function resumeAccept(r,m,eng){
   const agreed=agreeMoves(m.moves,r.moves);
   return agreed.length===m.moves.length&&commonPrefix(agreed,m.moves)===agreed.length&&!!replayMoves(m.moves,eng);
 }
-const resumeLabel=r=>'Game vs '+(r.opp||'Opponent')+' was interrupted after '+r.moves.length+(r.moves.length===1?' move':' moves')+'. You play '+(r.side===1?'Red':'White')+'.';
+const resumeLabel=r=>t(r.moves.length===1?'resume.one':'resume.many',{opp:r.opp||t('p.opp'),n:r.moves.length,side:sideName(r.side)});
 /*END RESUME*/
 /*PEEREND*/
 // Ending an online game: the resigner sends {t:'resign'}, the opponent answers {t:'ended'}.
@@ -622,9 +842,9 @@ function peerCanClose(s){
   return (!s.endSent||s.endAcked)&&!(s.buffered>0);
 }
 // Text for a resign message: an explicit resign, or leaving a running game.
-const resignReason=(side,left)=>(side===1?'Red':'White')+(left?' left the game':' resigned');
+const resignReason=(side,left)=>t(left?'reason.left':'reason.resigned',{side:sideName(side)});
 // Game-over line for the resigner: sending -> ok (ack) or failed (no ack in time / no channel).
-const resignNote=st=>st==='sending'?'Telling your opponent...':st==='ok'?'Opponent notified \u2713':st==='failed'?'Could not reach your opponent':'';
+const resignNote=st=>st==='sending'||st==='ok'||st==='failed'?t('end.'+st):'';
 // Send a resign on peer p. env: {later(fn,ms), changed()} - changed() runs on every state change.
 function sendResign(p,msg,env){
   const dc=p.dc;p.endSent=true;
@@ -671,10 +891,11 @@ const validCountry=c=>typeof c==='string'&&CSET.has(c);
 // Flag = two regional-indicator symbols (no images); '' when there is no valid country.
 const flagOf=c=>validCountry(c)?String.fromCodePoint(...[...c].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)):'';
 const withFlag=(name,c)=>(flagOf(c)?flagOf(c)+' ':'')+name;
-// English country name, falling back to the code where Intl.DisplayNames is missing.
-let dnames=null;
-function countryName(c){
-  try{dnames=dnames||new Intl.DisplayNames(['en'],{type:'region'});const n=dnames.of(c);if(n&&n!==c)return n;}catch(e){}
+// Country name in the UI language (lang, default English), falling back to the code where
+// Intl.DisplayNames is missing.
+const dnames={};
+function countryName(c,lang='en'){
+  try{const d=dnames[lang]=dnames[lang]||new Intl.DisplayNames([lang],{type:'region'});const n=d.of(c);if(n&&n!==c)return n;}catch(e){}
   return c;
 }
 // Country fallback chain: the server's IP lookup, then the region of the browser
@@ -708,10 +929,10 @@ function rand(){try{return crypto.getRandomValues(new Uint32Array(1))[0]/4294967
 function saveProfile(){try{localStorage.setItem(KEY,JSON.stringify(prof));}catch(e){storeOk=false;}}
 let prof=loadProfile();
 if(!prof.name){prof.name=genName(rand);saveProfile();} // older profiles saved before a name was set
-const LEVELS={2:'Easy',4:'Normal',6:'Hard'};
+const LEVELS={2:'lvl.2',4:'lvl.4',6:'lvl.6'}; // I18N keys
 const aiCfg={lvl:prof.ai&&LEVELS[prof.ai.lvl]?prof.ai.lvl:4,side:prof.ai&&prof.ai.side===-1?-1:1};
 const initials=n=>(n||'?').trim().split(/\s+/).map(s=>s[0]).join('').slice(0,2).toUpperCase();
-function renderChip(){$('myAv').textContent=initials(prof.name);$('myAv').style.background=prof.color;$('myName').textContent=withFlag(prof.name||'Set name',prof.country)+(typeof SV!=='undefined'&&SV.cert?' ✓':'');}
+function renderChip(){$('myAv').textContent=initials(prof.name);$('myAv').style.background=prof.color;$('myName').textContent=withFlag(prof.name||t('p.setName'),prof.country)+(typeof SV!=='undefined'&&SV.cert?' ✓':'');}
 // prof.country: undefined = not decided yet, '' = no flag (chosen or unknown), else a code.
 // Decided once: on the hosted page from GET /api/whoami, else from the browser languages.
 async function resolveCountry(){
@@ -748,7 +969,6 @@ const onlineSide=()=>peer&&peer.mySide||(started&&mode==='online'&&RS?RS.side:0)
 const dropped=()=>mode==='online'&&started&&!!G&&!G.over&&!(peer&&peer.live);
 const freshGame=()=>({board:initBoard(),turn:1,quiet:0,log:[],last:null,over:null});
 function newGame(){if(mode!=='online')track('game_'+mode);G=freshGame();undoStack=[];sel=null;aiBusy=false;anim=null;closeOver();render();maybeAI();}
-const sideName=s=>s===1?'Red':'White';
 // Country per side for the player bars: me in computer and online games, the opponent online.
 function flags(){
   if(mode==='ai')return{[aiCfg.side]:prof.country};
@@ -757,12 +977,12 @@ function flags(){
   return{};
 }
 function players(){
-  const me=prof.name||'You';
-  if(mode==='local')return{1:'Red',[-1]:'White'};
-  if(mode==='ai'){const hs=aiCfg.side;return{[hs]:me,[-hs]:'Computer ('+LEVELS[aiCfg.lvl]+')'};}
+  const me=prof.name||t('p.you');
+  if(mode==='local')return{1:sideName(1),[-1]:sideName(-1)};
+  if(mode==='ai'){const hs=aiCfg.side;return{[hs]:me,[-hs]:t('p.computer',{lvl:t(LEVELS[aiCfg.lvl])})};}
   const os=onlineSide();
-  if(mode==='online'&&os){const on=peer&&peer.mySide&&peer.opp?peer.opp.name:RS&&RS.opp||'Opponent';return{[os]:me,[-os]:on};}
-  return{1:'Red',[-1]:'White'};
+  if(mode==='online'&&os){const on=peer&&peer.mySide&&peer.opp?peer.opp.name:RS&&RS.opp||t('p.opp');return{[os]:me,[-os]:on};}
+  return{1:sideName(1),[-1]:sideName(-1)};
 }
 function canControl(side){
   if(G.over||aiBusy)return false;
@@ -782,8 +1002,8 @@ function doMove(m,fromNet){
   anim={g:G,path:m.path.slice(),t:performance.now()};
   if(mode==='online'&&!fromNet&&peer&&peer.live)send({t:'move',path:m.path});
   if(mode==='online'&&RS&&peer&&RS.gid===peer.gid){RS.moves.push(m.path.slice());saveResume();}
-  if(!genMoves(G.board,G.turn).length)finish(-G.turn,'no moves left');
-  else if(G.quiet>=80)finish(0,'40 moves without progress');
+  if(!genMoves(G.board,G.turn).length)finish(-G.turn,t('reason.noMoves'));
+  else if(G.quiet>=80)finish(0,t('reason.quiet'));
   render();maybeAI();
 }
 function finish(winner,reason){
@@ -791,9 +1011,9 @@ function finish(winner,reason){
   let mine=null;
   if(mode==='ai')mine=aiCfg.side;
   if(mode==='online'&&peer)mine=peer.mySide;
-  const opp=mode==='ai'?'Computer':mode==='online'?(peer&&peer.opp?peer.opp.name:'Opponent'):'Local';
+  const opp=mode==='ai'?t('mode.ai'):mode==='online'?(peer&&peer.opp?peer.opp.name:t('p.opp')):t('p.local');
   if(mine!==null)recordResult(winner===0?'d':winner===mine?'w':'l',mode,opp);
-  else recordResult(winner===0?'d':'w',mode,winner===0?'Draw':sideName(winner)+' won');
+  else recordResult(winner===0?'d':'w',mode,winner===0?t('res.draw'):t('p.won',{side:sideName(winner)}));
   if(mode==='online'){if(RS){RS.over=true;saveResume();}beginSigning();}
   // Let the last move finish sliding before the overlay covers the board.
   const g0=G;setTimeout(()=>{if(G===g0&&G.over&&screen==='game')showOver();},reducedMotion()?0:slideMs(4)+150);
@@ -857,23 +1077,23 @@ function render(){
     el.querySelector('.pn').textContent=withFlag(P[side],F[side]);
     const turn=!G.over&&G.turn===side;
     el.classList.toggle('turn',turn);el.querySelector('.tm').hidden=!turn;
-    el.querySelector('.cnt').innerHTML=`<i class="${c}" aria-hidden="true"></i>${n}${k?' · '+k+' K':''}`;
-    el.querySelector('.cnt').setAttribute('aria-label',n+' pieces'+(k?', '+k+' kings':''));
+    el.querySelector('.cnt').innerHTML=`<i class="${c}" aria-hidden="true"></i>${n}${k?' · '+k+' '+esc(t('game.k')):''}`;
+    el.querySelector('.cnt').setAttribute('aria-label',t('game.pieces',{n})+(k?t('game.kings',{k}):''));
   }
   badges();
   let st;
-  if(G.over)st=G.over.winner===0?'Draw - '+G.over.reason:P[G.over.winner]+' wins ('+G.over.reason+')';
-  else if(mode==='online'&&!(peer&&peer.live))st=L.phase!=='idle'?'Reconnecting...':resumable(RS,Date.now())?'Connection lost':'Opponent disconnected';
-  else if(aiBusy)st='Computer is thinking...';
-  else st=(ctl&&mode!=='local'?'Your move':P[G.turn]+' to move')+(mustCap?' - capture required':'');
+  if(G.over)st=G.over.winner===0?t('g.drawR',{reason:G.over.reason}):t('g.winsR',{name:P[G.over.winner],reason:G.over.reason});
+  else if(mode==='online'&&!(peer&&peer.live))st=t(L.phase!=='idle'?'g.reconnecting':resumable(RS,Date.now())?'g.lost':'g.oppGone');
+  else if(aiBusy)st=t('g.thinking');
+  else st=(ctl&&mode!=='local'?t('g.yourMove'):t('g.toMove',{name:P[G.turn]}))+(mustCap?t('g.capture'):'');
   $('status').textContent=st;
   let mv='';for(let k=0;k<G.log.length;k+=2)mv+=`<span>${k/2+1}.</span><span>${G.log[k]}</span><span>${G.log[k+1]||''}</span>`;
-  $('moves').innerHTML=mv||'<span class="small" style="grid-column:1/-1">No moves yet</span>';$('moves').scrollTop=1e6;
+  $('moves').innerHTML=mv||'<span class="small" style="grid-column:1/-1">'+esc(t('game.noMoves'))+'</span>';$('moves').scrollTop=1e6;
   const ms2=menuState({mode,over:!!G.over,live:!!(peer&&peer.live),undo:undoStack.length,aiBusy});
   for(const[id,k]of[['undoBtn','undo'],['resignBtn','resign'],['newBtn','newGame'],['homeBtn','home']]){$(id).hidden=!ms2[k].show;$(id).disabled=!ms2[k].on;}
   $('resultBtn').hidden=!G.over;
   $('dropBar').hidden=!(dropped()&&L.phase==='idle'&&resumable(RS,Date.now()));
-  $('dropTxt').textContent=RS&&RS.via&&canMatch()?'Position saved. Tap Reconnect - your opponent taps it too.':'Position saved. Swap new codes to continue.';
+  $('dropTxt').textContent=t(RS&&RS.via&&canMatch()?'drop.tap':'drop.codes');
   if($('overDlg').open)renderOver();
 }
 // Slide the piece that just moved from its start square, through each jump, to where it now
@@ -919,8 +1139,8 @@ $('overView').onclick=closeOver;
 $('overHome').onclick=()=>{closeOver();go('home');};
 $('overRematch').onclick=()=>{
   if(mode!=='online')return newGame();
-  if(!peer||!peer.live)return;if(signingPending())return banner('Wait - signing the last result');
-  $('overRematch').disabled=true;$('overRematch').textContent='Starting...';
+  if(!peer||!peer.live)return;if(signingPending())return banner(t('b.waitSign'));
+  $('overRematch').disabled=true;$('overRematch').textContent=t('rm.starting');
   if(peer.host)onMsg({t:'rematch'});else send({t:'rematch'});
 };
 $('undoBtn').onclick=()=>{
@@ -935,13 +1155,13 @@ $('resignBtn').onclick=()=>{
   if(G.over)return;
   if(mode==='online'){resignOnline(false);render();return;}
   let s=G.turn;if(mode==='ai')s=aiCfg.side;
-  finish(-s,sideName(s)+' resigned');render();
+  finish(-s,resignReason(s,false));render();
 };
 
 // ---------- screens and routes ----------
 const SCR={home:'scrHome','setup-ai':'scrAI','setup-online':'scrOnline',game:'scrGame'};
-const TITLES={home:'Checkers','setup-ai':'Vs computer','setup-online':'Play online'};
-const TITLE_GAME={local:'2 players',ai:'Computer',online:'Online'};
+const TITLES={home:'title.home','setup-ai':'title.ai','setup-online':'title.online'}; // I18N keys
+const TITLE_GAME={local:'mode.local',ai:'mode.ai',online:'mode.online'};
 let allowLeave=false;
 const running=()=>gameRunning({started,over:!!G.over,plies:G.log.length,mode,live:!!(peer&&peer.live),resumable:dropped()&&resumable(RS,Date.now())});
 function go(s){if('#'+s!==location.hash)location.hash='#'+s;else route();}
@@ -953,7 +1173,7 @@ function showScreen(s){
   $('profBtn').hidden=s==='game';$('menuBtn').hidden=s!=='game';
   if(s!=='game'){closeMenu();closeOver();}
   if(s!=='setup-online')stopScan();
-  $('title').textContent=s==='game'?TITLE_GAME[mode]:TITLES[s];
+  $('title').textContent=t(s==='game'?TITLE_GAME[mode]:TITLES[s]);
   if(s==='game')render();
   window.scrollTo(0,0);
 }
@@ -981,7 +1201,7 @@ function route(){
     if(running()&&!allowLeave){
       // Undo the navigation for now and ask; "Leave game" then goes back for real.
       history.pushState(null,'','#game');
-      $('leaveTxt').textContent=mode!=='online'?'The current game will be lost.':peer&&peer.live?'Leaving resigns this game - your opponent wins.':'Leaving gives up this game - you will not be able to reconnect.';
+      $('leaveTxt').textContent=t(mode!=='online'?'leave.local':peer&&peer.live?'leave.resign':'leave.giveUp');
       closeMenu();if(!$('leaveDlg').open)$('leaveDlg').showModal();
       return;
     }
@@ -1007,28 +1227,45 @@ $('startAI').onclick=()=>startGame('ai');
 // ---------- profile dialog ----------
 function openProfile(){
   $('pName').value=prof.name;
-  $('pCols').innerHTML=COLS.map(c=>`<button type="button" aria-label="Colour ${c}" data-c="${c}" style="background:${c}" class="${c===prof.color?'on':''}"></button>`).join('');
+  $('pCols').innerHTML=COLS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===prof.color?'on':''}"></button>`).join('');
   delete $('pCols').dataset.sel;
-  $('pCty').dataset.sel=validCountry(prof.country)?prof.country:'';$('pCtyQ').value='';renderCountries();
-  $('sW').textContent=prof.stats.w;$('sL').textContent=prof.stats.l;$('sD').textContent=prof.stats.d;
-  const R={w:'Won',l:'Lost',d:'Draw'};
-  $('pHist').innerHTML=prof.history.length?prof.history.slice(0,20).map(h=>`<div><span>${new Date(h.t).toLocaleDateString()} · ${h.mode}</span><span>${esc(h.opp)}</span><span>${R[h.res]}</span></div>`).join(''):'<span class="small">No games yet</span>';
-  const vb=$('vBox');
-  if(!SV.on)vb.textContent='Local-only profile: open the hosted version to get a server-signed profile.';
-  else if(SV.cert){const b=SV.cert.body;vb.innerHTML=`<b style="color:var(--ok)">Verified by server</b> · id ${esc(b.id.slice(0,8))} · version ${b.seq}<br>Signed online record: <b>${b.stats.w}</b> W · <b>${b.stats.l}</b> L · <b>${b.stats.d}</b> D`;}
-  else vb.textContent=SV.err?'Server error: '+SV.err:'Save a name to register a signed profile.';
-  $('pStore').textContent=storeOk?'Saved in this browser only (localStorage).':'Storage unavailable - profile lasts until you close the page.';
+  $('pCty').dataset.sel=validCountry(prof.country)?prof.country:'';$('pCtyQ').value='';
+  profileTexts();
   $('profDlg').showModal();
   const on=$('pCty').querySelector('[aria-selected=true]');if(on)$('pCty').scrollTop=on.offsetTop-$('pCty').offsetTop-44;
 }
+// Everything in the profile editor that depends on the language (edits in progress are kept).
+function profileTexts(){
+  [...$('pCols').children].forEach(b=>b.setAttribute('aria-label',t('a.colour',{c:b.dataset.c})));
+  renderCountries();
+  $('sW').textContent=prof.stats.w;$('sL').textContent=prof.stats.l;$('sD').textContent=prof.stats.d;
+  $('pHist').innerHTML=prof.history.length?prof.history.slice(0,20).map(h=>`<div><span>${new Date(h.t).toLocaleDateString(LANG)} · ${esc(TITLE_GAME[h.mode]?t(TITLE_GAME[h.mode]):h.mode)}</span><span>${esc(h.opp)}</span><span>${esc(t('h.'+h.res))}</span></div>`).join(''):'<span class="small">'+esc(t('h.none'))+'</span>';
+  const vb=$('vBox');
+  if(!SV.on)vb.textContent=t('v.local');
+  else if(SV.cert){const b=SV.cert.body;vb.innerHTML=`<b style="color:var(--ok)">${esc(t('v.ok'))}</b> · id ${esc(b.id.slice(0,8))} · ${esc(t('v.version'))} ${b.seq}<br>${esc(t('v.record'))} <b>${b.stats.w}</b> ${esc(t('stats.w'))} · <b>${b.stats.l}</b> ${esc(t('stats.l'))} · <b>${b.stats.d}</b> ${esc(t('stats.d'))}`;}
+  else vb.textContent=SV.err?t('v.err',{e:SV.err}):t('v.save');
+  $('pStore').textContent=t(storeOk?'store.ok':'store.no');
+  $('pLang').innerHTML=Object.keys(LANGS).map(l=>`<option value="${l}"${l===LANG?' selected':''} lang="${l}">${esc(LANGS[l])}</option>`).join('');
+}
+// Language switch: applies at once and is remembered on this device.
+function applyLang(){
+  document.documentElement.lang=LANG;applyI18n(document);
+  if(screen)$('title').textContent=t(screen==='game'?TITLE_GAME[mode]:TITLES[screen]);
+}
+$('pLang').onchange=()=>{
+  setLang($('pLang').value);try{localStorage.setItem(LANG_KEY,LANG);}catch(e){}
+  applyLang();renderChip();renderPwa();renderLobby();if(G)render();if($('overDlg').open)showOver();
+  if(!$('scanDlg').open)$('scanMsg').textContent=t('scan.point');
+  profileTexts();
+};
 let CLIST=null;
 function renderCountries(){
-  CLIST=CLIST||COUNTRIES.map(code=>({code,name:countryName(code)})).sort((a,b)=>a.name.localeCompare(b.name,'en'));
+  if(!CLIST||CLIST.lang!==LANG){CLIST=COUNTRIES.map(code=>({code,name:countryName(code,LANG)})).sort((a,b)=>a.name.localeCompare(b.name,LANG));CLIST.lang=LANG;}
   const sel=$('pCty').dataset.sel||'',q=$('pCtyQ').value;
   const item=(code,name,fl)=>`<button type="button" role="option" data-cc="${code}" aria-selected="${code===sel}"><span class="fl" aria-hidden="true">${fl}</span><span>${esc(name)}</span></button>`;
   const list=filterCountries(CLIST,q);
-  $('pCty').innerHTML=(q.trim()?'':item('','No flag','-'))+list.map(x=>item(x.code,x.name,flagOf(x.code))).join('')+(list.length?'':'<p class="small" style="margin:10px 12px">No country found</p>');
-  $('pCtyNow').textContent=sel?'- '+flagOf(sel)+' '+countryName(sel):'- no flag';
+  $('pCty').innerHTML=(q.trim()?'':item('',t('prof.noFlag'),'-'))+list.map(x=>item(x.code,x.name,flagOf(x.code))).join('')+(list.length?'':'<p class="small" style="margin:10px 12px">'+esc(t('prof.noCountry'))+'</p>');
+  $('pCtyNow').textContent=sel?'- '+flagOf(sel)+' '+countryName(sel,LANG):t('prof.nowNone');
 }
 $('pCtyQ').oninput=renderCountries;
 $('pCtyQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const b=$('pCty').querySelector('button');if(b)b.click();}};
@@ -1107,13 +1344,13 @@ async function syncServerProfile(){
     SV.err='';
   }catch(e){SV.err=e.message;}
 }
-const fmtStats=s=>`${s.w}W ${s.l}L ${s.d}D`;
+const fmtStats=s=>t('stats',s);
 async function badges(){
   const set=(side,txt,ok)=>{const bar=$('barTop').dataset.side===String(side)?$('barTop'):$('barBot'),el=bar.querySelector('.vf');el.textContent=txt;el.className='vf'+(ok?'':' no');};
   set(1,'',true);set(-1,'',true);
   if(mode!=='online'||!peer||!peer.mySide||!SV.on)return;
   if(SV.cert)set(peer.mySide,'✓ '+fmtStats(SV.cert.body.stats),true);
-  set(-peer.mySide,peer.oppVerified?'✓ '+fmtStats(peer.oppCert.body.stats):'unverified',!!peer.oppVerified);
+  set(-peer.mySide,peer.oppVerified?'✓ '+fmtStats(peer.oppCert.body.stats):t('badge.unverified'),!!peer.oppVerified);
 }
 function setRes(t){$('resLine').hidden=!t;$('resLine').textContent=t||'';if($('overDlg').open)renderOver();}
 // Result signing: at game end both peers exchange current certs ("seat"), build the
@@ -1122,19 +1359,19 @@ function setRes(t){$('resLine').hidden=!t;$('resLine').textContent=t||'';if($('o
 function rsFor(gid){peer.rsm=peer.rsm||{};return peer.rsm[gid]=peer.rsm[gid]||{gid};}
 function signingPending(){return !!(peer&&peer.rsm&&Object.values(peer.rsm).some(r=>r.ready&&!r.done));}
 function beginSigning(){
-  if(!SV.on||!SV.cert||!peer||!peer.live||!peer.gid){if(SV.on&&peer&&peer.live&&!SV.cert)setRes('Set your name to get a verified profile');return;}
+  if(!SV.on||!SV.cert||!peer||!peer.live||!peer.gid){if(SV.on&&peer&&peer.live&&!SV.cert)setRes(t('sig.setName'));return;}
   const rs=rsFor(peer.gid);
   Object.assign(rs,{ready:true,mySide:peer.mySide,winner:G.over.winner,plies:G.log.length,log:G.log.join(' '),myCert:SV.cert});
-  setRes('Signing result with opponent...');
+  setRes(t('sig.signing'));
   send({t:'seat',gid:rs.gid,cert:SV.cert});
   stepSign(rs);
-  setTimeout(()=>{if(!rs.done){rs.done=true;setRes('Result not signed - opponent did not respond');render();}},20000);
+  setTimeout(()=>{if(!rs.done){rs.done=true;setRes(t('sig.noReply'));render();}},20000);
 }
 async function stepSign(rs){
   if(!rs.ready||!rs.oppCert||rs.done)return;
   if(!rs.R){
     if(rs.making)return;rs.making=true;
-    if(!await verifyCert(rs.oppCert)){rs.done=true;setRes('Opponent profile is not verified - result not signed');render();return;}
+    if(!await verifyCert(rs.oppCert)){rs.done=true;setRes(t('sig.oppUnverified'));render();return;}
     const red=rs.mySide===1?rs.myCert:rs.oppCert,white=rs.mySide===1?rs.oppCert:rs.myCert;
     rs.R={v:1,gid:rs.gid,red:{id:red.body.id,seq:red.body.seq},white:{id:white.body.id,seq:white.body.seq},
       winner:rs.winner===0?'draw':rs.winner===1?'red':'white',plies:rs.plies,moves:await sha(rs.log)};
@@ -1149,8 +1386,8 @@ async function stepSign(rs){
     const c=await api('result',{cert:rs.myCert,opp:rs.oppCert,result:rs.R,sigs});
     if(!await verifyCert(c))throw new Error('server returned an invalid cert');
     setCert(c);send({t:'cert',cert:c});
-    setRes('Result signed by server - '+fmtStats(c.body.stats));
-  }catch(e){setRes('Result not signed: '+e.message);}
+    setRes(t('sig.ok',{s:fmtStats(c.body.stats)}));
+  }catch(e){setRes(t('sig.fail',{e:e.message}));}
   rs.done=true;render();
 }
 async function onOppCert(c){const p=peer;p.oppCert=c;p.oppVerified=await verifyCert(c);if(p!==peer)return;badges();renderLobby();}
@@ -1206,7 +1443,7 @@ function renderLobby(){
   const v=lobbyView(L),ol=$('lobSteps');
   ol.hidden=!v.steps;
   ol.innerHTML=v.steps?v.steps.map(s=>`<li class="${s.state}"${s.state==='now'?' aria-current="step"':''}>${esc(s.label)}</li>`).join(''):'';
-  $('lobMsg').textContent=L.phase==='idle'&&canMatch()?'Play a random opponent now, or send a friend a short link. Both connect peer-to-peer once you are paired.':v.msg;$('lobMsg').classList.toggle('bad',v.bad);
+  $('lobMsg').textContent=L.phase==='idle'&&canMatch()?t('lob.idleMatch'):v.msg;$('lobMsg').classList.toggle('bad',v.bad);
   const pane=L.phase==='idle'?'onStart':L.via?(L.via==='room'&&L.owner&&L.phase==='wait'?'onRoom':null):(L.phase==='invite'||L.phase==='wait')?(L.role==='host'?'onHost':'onJoin'):null;
   showPane(pane);
   if(v.steps)ol.style.gridTemplateColumns='repeat('+v.steps.length+',1fr)';
@@ -1219,12 +1456,12 @@ function renderLobby(){
     $('oppAv').textContent=initials(peer.opp.name);$('oppAv').style.background=/^#[0-9a-f]{6}$/i.test(peer.opp.color||'')?peer.opp.color:COLS[3];
     $('oppName').textContent=withFlag(peer.opp.name,peer.opp.country);
     const r=$('oppRec');
-    if(peer.oppVerified){r.textContent='✓ Verified record: '+fmtStats(peer.oppCert.body.stats);r.className='small ok';}
-    else{r.textContent=SV.on?'Unverified profile - the result will not be signed':'Local profile (no server on this page)';r.className='small';}
+    if(peer.oppVerified){r.textContent=t('opp.verified',{s:fmtStats(peer.oppCert.body.stats)});r.className='small ok';}
+    else{r.textContent=t(SV.on?'opp.unverified':'opp.local');r.className='small';}
   }
   $('answerBtn').disabled=L.phase!=='invite';$('offerIn').readOnly=L.phase!=='invite';
   $('lobAct').hidden=!v.cancel;$('lobStart').hidden=!v.start;$('lobRetry').hidden=!v.retry;
-  $('lobCancel').textContent=L.phase==='failed'?'Back':'Cancel';
+  $('lobCancel').textContent=t(L.phase==='failed'?'btn.back':'btn.cancel');
   const dbg=DEBUG&&L.phase==='failed'&&L.detail;$('lobDebug').hidden=!dbg;$('lobDebug').textContent=dbg?'Debug: '+L.detail:'';
 }
 // Small inline notes (invalid codes); an empty text clears the note.
@@ -1264,7 +1501,7 @@ function wireDC(dc){
 function onDrop(p){
   if(peer!==p||!p.live)return;
   p.live=false;
-  if(started&&!G.over)banner(resumable(RS,Date.now())?'Connection lost - tap Reconnect':'Opponent disconnected');
+  if(started&&!G.over)banner(t(resumable(RS,Date.now())?'b.lostTap':'g.oppGone'));
   render();
 }
 function startOnline(mySide,gid){
@@ -1273,7 +1510,7 @@ function startOnline(mySide,gid){
   if(L.phase!=='idle'){clearTimeout(lobT);L.phase='idle';L.role=null;L.resume=false;L.via=null;L.owner=false;}closeMatch();
   // via: the game was paired by the server, so a reconnect goes through the server as well.
   RS={v:1,gid,side:mySide,host:!!peer.host,opp:peer.opp?peer.opp.name:'',moves:[],t:Date.now(),via:peer.via||null};saveResume();
-  G=freshGame();sel=null;render();banner('You play '+sideName(mySide));
+  G=freshGame();sel=null;render();banner(t('b.youPlay',{side:sideName(mySide)}));
   if(screen!=='game')go('game');
 }
 // Start the new code exchange for the saved game: the original host hosts again.
@@ -1293,12 +1530,12 @@ function resumeGame(moves){
   const k=commonPrefix(R.moves,moves);
   G=replayMoves(moves.slice(0,k),ENG);R.moves=moves.slice(0,k);R.over=!!G.over;saveResume();
   for(const path of moves.slice(k)){const mv=genMoves(G.board,G.turn).find(x=>samePath(x.path,path));if(mv)doMove(mv,true);}
-  render();banner('Reconnected - you play '+sideName(R.side));
+  render();banner(t('b.reconnected',{side:sideName(R.side)}));
   if(screen!=='game')go('game');
 }
 function onMsg(m){
   if(m.t==='hello'){
-    peer.opp={name:String(m.name||'Opponent').slice(0,20),color:m.color,country:validCountry(m.country)?m.country:''};
+    peer.opp={name:String(m.name||t('p.opp')).slice(0,20),color:m.color,country:validCountry(m.country)?m.country:''};
     onOppCert(m.cert);
     if(inLobby()&&L.phase==='connected')lobby('connected',{opp:true});
     // Quick match and rooms start at once, with the colours the server assigned.
@@ -1316,7 +1553,7 @@ function onMsg(m){
   }else if(m.t==='resumeNo'){
     if(!peer.host||!L.resume||L.phase!=='connected')return;
     lobby('connected',{opp:true,resume:false});
-    setConn('Your opponent no longer has this game saved. Start a new game instead.');
+    setConn(t('lob.noSaved'));
   }else if(m.t==='start'){if(!peer.host)startOnline(m.side===1?1:-1,typeof m.gid==='string'?m.gid.slice(0,64):'');}
   else if(m.t==='seat'&&typeof m.gid==='string'){const rs=rsFor(m.gid);rs.oppCert=m.cert;onOppCert(m.cert);stepSign(rs);}
   else if(m.t==='rsig'&&typeof m.gid==='string'){const rs=rsFor(m.gid);rs.oppSig=String(m.sig||'');stepSign(rs);}
@@ -1346,7 +1583,7 @@ async function startHost(resume){
   lobby('invite',{role:'host',opp:false,reason:'',resume:resume===true});
   const pc=await makePC(true);if(!pc)return;
   wireDC(pc.createDataChannel('checkers'));
-  $('offerOut').value='Gathering network info...';showInvite('');
+  $('offerOut').value=t('code.gathering');showInvite('');
   await pc.setLocalDescription(await pc.createOffer());await gathered(pc);
   const code=await pack({t:'o',sdp:pc.localDescription.sdp,n:prof.name});
   if(!peer||peer.pc!==pc)return;
@@ -1363,18 +1600,18 @@ function startJoin(code,resume){
 $('hostBtn').onclick=()=>startHost(false);
 async function connectAnswer(){
   try{const o=await unpack($('answerIn').value);if(o.t!=='a')throw 0;await peer.pc.setRemoteDescription({type:'answer',sdp:o.sdp});lobby('connecting');return true;}
-  catch(e){setConn('That is not a valid answer code - ask your opponent to copy it again.','bad');return false;}
+  catch(e){setConn(t('code.badAnswer'),'bad');return false;}
 }
 $('connectBtn').onclick=connectAnswer;
 $('joinBtn').onclick=()=>startJoin(undefined,false);
 $('answerBtn').onclick=async()=>{
-  let o;try{o=await unpack($('offerIn').value);if(o.t!=='o')throw 0;}catch(e){setConn('That is not a valid invite code - ask the host to copy it again.','bad');return;}
+  let o;try{o=await unpack($('offerIn').value);if(o.t!=='o')throw 0;}catch(e){setConn(t('code.badInvite'),'bad');return;}
   setConn('');
   const pc=await makePC(false);if(!pc)return;
   pc.ondatachannel=e=>wireDC(e.channel);
   await pc.setRemoteDescription({type:'offer',sdp:o.sdp});
   await pc.setLocalDescription(await pc.createAnswer());
-  $('ansBox').hidden=false;$('answerOut').value='Gathering network info...';showAnswerQr('');
+  $('ansBox').hidden=false;$('answerOut').value=t('code.gathering');showAnswerQr('');
   await gathered(pc);
   if(!peer||peer.pc!==pc)return;
   $('answerOut').value=await pack({t:'a',sdp:pc.localDescription.sdp});
@@ -1459,7 +1696,7 @@ function showRoom(code){
   const box=$('roomQr');
   if(!window.QR){box.hidden=true;return;}
   box.hidden=false;
-  try{box.innerHTML=QR.toSVG(QR.encode(roomLink(code),{ecl:'M'}),{label:'Room QR code - scan it with a phone camera to join'});}catch(e){box.hidden=true;}
+  try{box.innerHTML=QR.toSVG(QR.encode(roomLink(code),{ecl:'M'}),{label:t('qr.room')});}catch(e){box.hidden=true;}
 }
 $('quickBtn').onclick=()=>openMatch('queue');
 $('friendBtn').onclick=()=>openMatch('room');
@@ -1467,11 +1704,11 @@ $('slowWait').onclick=()=>{L.slow=false;renderLobby();armQueueNotice();};
 $('slowFriend').onclick=()=>openMatch('room');
 $('slowAI').onclick=()=>{lobbyReset();go('setup-ai');};
 if(navigator.share)$('roomShare').hidden=false;
-$('roomShare').onclick=async()=>{if(!L.code)return;try{await navigator.share({title:'Checkers',text:'Play checkers with me - open the link to join',url:roomLink(L.code)});}catch(e){}};
+$('roomShare').onclick=async()=>{if(!L.code)return;try{await navigator.share({title:t('title.home'),text:t('share.text'),url:roomLink(L.code)});}catch(e){}};
 $('roomCopy').onclick=e=>{if(L.code)copy(roomLink(L.code),e.target);};
 async function copy(txt,btn){
   try{await navigator.clipboard.writeText(txt);}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(x){}ta.remove();}
-  const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1200);
+  const o=btn.textContent;btn.textContent=t('on.copied');setTimeout(()=>btn.textContent=o,1200);
 }
 $('cpOffer').onclick=e=>copy($('offerOut').value,e.target);
 $('cpAnswer').onclick=e=>copy($('answerOut').value,e.target);
@@ -1481,13 +1718,13 @@ const HOSTED='https://checkers.kubiklabs.eu/';
 function inviteLink(code){return(/^https?:$/.test(location.protocol)?location.origin+location.pathname:HOSTED)+'#join='+code;}
 function showInvite(code){
   const box=$('inviteQr');['shareLink','cpLink','cpOffer'].forEach(id=>$(id).disabled=!code);
-  if(!code){box.hidden=false;box.innerHTML='<span class="small">Preparing invite...</span>';return;}
+  if(!code){box.hidden=false;box.innerHTML='<span class="small">'+esc(t('inv.prep'))+'</span>';return;}
   if(!window.QR){box.hidden=true;return;}
-  try{box.innerHTML=QR.toSVG(QR.encode(inviteLink(code),{ecl:'L'}),{label:'Invite QR code - scan it with a phone camera to join'});}
-  catch(e){box.innerHTML='<span class="small">Invite too long for a QR code - use Share link or Copy link</span>';}
+  try{box.innerHTML=QR.toSVG(QR.encode(inviteLink(code),{ecl:'L'}),{label:t('qr.invite')});}
+  catch(e){box.innerHTML='<span class="small">'+esc(t('inv.long'))+'</span>';}
 }
 if(navigator.share)$('shareLink').hidden=false;
-$('shareLink').onclick=async()=>{try{await navigator.share({title:'Checkers',text:'Play checkers with me - open the link to join',url:inviteLink($('offerOut').value)});}catch(e){}};
+$('shareLink').onclick=async()=>{try{await navigator.share({title:t('title.home'),text:t('share.text'),url:inviteLink($('offerOut').value)});}catch(e){}};
 $('cpLink').onclick=e=>copy(inviteLink($('offerOut').value),e.target);
 
 // Answer back by QR: the guest shows the answer as a QR code, the host scans it with
@@ -1496,8 +1733,8 @@ function showAnswerQr(code){
   const box=$('answerQr');
   if(!window.QR||!code){box.hidden=true;return;}
   box.hidden=false;
-  try{box.innerHTML=QR.toSVG(QR.encode(code,{ecl:'L'}),{label:'Answer QR code - the host scans it with Scan answer'});}
-  catch(e){box.innerHTML='<span class="small">Answer too long for a QR code - use Copy answer</span>';}
+  try{box.innerHTML=QR.toSVG(QR.encode(code,{ecl:'L'}),{label:t('qr.answer')});}
+  catch(e){box.innerHTML='<span class="small">'+esc(t('ans.long'))+'</span>';}
 }
 const canScan=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&(window.BarcodeDetector||window.QRScan));
 $('scanBtn').hidden=!canScan;
@@ -1524,18 +1761,18 @@ async function readFrame(s,v){
 async function startScan(){
   stopScan();
   const s={stream:null,det:null,timer:0,cv:null};scan=s;
-  $('scanMsg').textContent='Starting the camera...';$('scanMsg').classList.remove('bad');
+  $('scanMsg').textContent=t('scan.starting');$('scanMsg').classList.remove('bad');
   $('scanDlg').showModal();
   try{s.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false});}
   catch(e){
     if(scan!==s)return;
-    $('scanMsg').textContent=e&&e.name==='NotAllowedError'?'Camera access was blocked. Allow the camera for this page, or paste the answer code instead.':'No camera available. Paste the answer code instead.';
+    $('scanMsg').textContent=t(e&&e.name==='NotAllowedError'?'scan.blocked':'scan.noCam');
     $('scanMsg').classList.add('bad');return;
   }
   if(scan!==s){s.stream.getTracks().forEach(t=>t.stop());return;}
   const v=$('scanVid');v.srcObject=s.stream;try{await v.play();}catch(e){}
   s.det=await makeDetector();
-  $('scanMsg').textContent='Point the camera at the answer QR on your opponent\'s screen.';
+  $('scanMsg').textContent=t('scan.point');
   const tick=async()=>{
     if(scan!==s)return;
     let txt=null;try{txt=await readFrame(s,v);}catch(e){}
@@ -1543,7 +1780,7 @@ async function startScan(){
     if(txt){
       let o=null;try{o=await unpack(txt);}catch(e){}
       if(o&&o.t==='a'){$('answerIn').value=txt.trim();stopScan();connectAnswer();return;}
-      $('scanMsg').textContent=o&&o.t==='o'?'That is your invite. Scan the answer QR on your opponent\'s screen.':'That QR is not an answer code. Scan the answer QR in the other game.';
+      $('scanMsg').textContent=t(o&&o.t==='o'?'scan.own':'scan.notAnswer');
     }
     s.timer=setTimeout(tick,180);
   };
@@ -1567,7 +1804,7 @@ function renderPwa(){
   const v=pwaNow();
   $('instCard').hidden=!v.install;$('instBtn').hidden=v.install!=='prompt';$('instTxt').textContent=v.text;
   $('offNote').hidden=!v.offline;$('goOnline').classList.toggle('off',v.offline);
-  $('onlineSub').textContent=v.offline?'Needs an internet connection':'With a friend, peer-to-peer';
+  $('onlineSub').textContent=t(v.offline?'home.onlineOff':'home.onlineSub');
   ['hostBtn','joinBtn','resGo','reconBtn','quickBtn','friendBtn'].forEach(id=>$(id).disabled=v.offline);
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instPrompt=e;renderPwa();});
@@ -1593,6 +1830,9 @@ async function loadBeacon(){
 }
 
 // ---------- boot ----------
+setLang(pickLang((()=>{try{return localStorage.getItem(LANG_KEY);}catch(e){return null;}})(),
+  navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]));
+applyLang();
 renderPwa();
 renderChip();G=freshGame();renderLobby();
 if(!location.hash)history.replaceState(null,'','#home');
