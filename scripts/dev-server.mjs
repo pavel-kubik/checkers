@@ -2,6 +2,7 @@
 // serves public/ and routes /api/* to the same handler the Worker uses,
 // with an in-memory KV. Reads PROFILE_SIGNING_JWK from .dev.vars (generated if missing).
 //   node scripts/dev-server.mjs [port]
+//   DEV_COUNTRY=CZ node scripts/dev-server.mjs   (GET /api/whoami answers CZ)
 import { createServer } from 'node:http';
 import { readFile, writeFile, access } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -16,6 +17,7 @@ try { await access(varsPath); } catch {
 }
 const env = Object.fromEntries((await readFile(varsPath, 'utf8')).split('\n').filter(Boolean)
   .map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+if (process.env.DEV_COUNTRY) env.DEV_COUNTRY = process.env.DEV_COUNTRY; // stands in for request.cf.country
 const mem = new Map();
 env.PROFILES = {
   async get(k, type) { const v = mem.get(k); return v == null ? null : type === 'json' ? JSON.parse(v) : v; },
