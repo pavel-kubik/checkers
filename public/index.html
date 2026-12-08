@@ -2447,7 +2447,7 @@ function profileTexts(){
 function applyLang(){
   document.documentElement.lang=LANG;applyI18n(document);
   if(screen)$('title').textContent=t(screen==='game'?TITLE_GAME[mode]:TITLES[screen]);
-  renderLangBtn();
+  renderLangBtn();if(typeof renderVar==='function')renderVar();
 }
 function renderLangBtn(){const b=langBtnText();$('langCode').textContent=b.code;$('langBtn').setAttribute('aria-label',b.label);}
 /*LANGSWITCH*/
