@@ -215,7 +215,7 @@ test('French (T3.6): detection for France, Belgium, West Africa and Canada, 0 an
   assert.equal(I.LANGS.fr, 'Français');
   for (const l of ['fr', 'fr-FR', 'fr-BE', 'fr-CA', 'fr_SN', 'fr-CI', 'fr-CH']) assert.equal(I.pickLang(null, [l]), 'fr', l);
   assert.equal(I.pickLang(null, ['wo-SN', 'fr-SN', 'en']), 'fr', 'French as a second browser language');
-  assert.equal(I.pickLang(null, ['nl-BE', 'fr-BE']), 'fr', 'Belgium: no Dutch table yet, French next');
+  assert.equal(I.pickLang(null, ['xx-BE', 'fr-BE']), 'fr', 'an unknown first language falls through to French');
   assert.equal(I.pickLang('en', ['fr-FR']), 'en', 'a saved choice still wins');
   assert.deepEqual([0, 1, 2, 12].map((n) => I.pluralForm('fr', n)), [0, 0, 1, 1]);
   for (const [k, v] of Object.entries(I.STR.fr)) assert.doesNotMatch(v, / [:!?]/, `${k}: a no-break space goes before : ! ? so they never wrap alone`);
@@ -341,5 +341,38 @@ test('Italian reaches the game-over dialog, the lobby and the resume prompt', ()
   const rec = { opp: 'Giulia', side: 1, moves: [[1, 2]] };
   assert.equal(G.resumeLabel(rec), 'La partita contro Giulia si è interrotta dopo 1 mossa. Giochi con il Rosso.');
   assert.equal(G.resumeLabel({ ...rec, moves: [[1, 2], [3, 4]] }), 'La partita contro Giulia si è interrotta dopo 2 mosse. Giochi con il Rosso.');
+  G.setLang('en');
+});
+
+test('Dutch (T3.10): detection for the Netherlands, Belgium and Suriname, default one|other plurals', () => {
+  assert.equal(I.LANGS.nl, 'Nederlands');
+  for (const l of ['nl', 'nl-NL', 'nl_NL', 'nl-BE', 'nl-SR']) assert.equal(I.pickLang(null, [l]), 'nl', l);
+  assert.equal(I.pickLang(null, ['fr-BE', 'nl-BE', 'en']), 'fr', 'the first browser language still wins in Belgium');
+  assert.equal(I.pickLang(null, ['de-DE', 'nl-BE', 'en']), 'nl', 'Dutch as a second browser language');
+  assert.equal(I.pickLang('en', ['nl-NL']), 'en', 'a saved choice still wins');
+  assert.deepEqual([0, 1, 2, 11].map((n) => I.pluralForm('nl', n)), [1, 0, 1, 1]);
+  I.setLang('nl');
+  assert.deepEqual([0, 1, 2, 12].map((n) => I.tn('game.pieces', n)), ['0 schijven', '1 schijf', '2 schijven', '12 schijven']);
+  assert.deepEqual([1, 3].map((n) => I.tn('game.kings', n)), [', 1 dam', ', 3 dammen']);
+  assert.equal(I.t('res.win'), 'Je wint!');
+  assert.equal(I.t('b.youPlay', { side: I.sideName(-1) }), 'Je speelt met Wit');
+  assert.equal(I.t('res.wins', { name: 'Swift Otter 42' }), 'Swift Otter 42 wint');
+  assert.equal(I.t('stats', { w: 3, l: 1, d: 2 }), '3G 1V 2R');
+  for (const [k, v] of Object.entries(I.STR.nl)) assert.doesNotMatch(v, /[‘’]/, `${k}: straight apostrophes`);
+  I.setLang('en');
+});
+
+test('Dutch reaches the game-over dialog, the lobby and the resume prompt', () => {
+  const G = load(block('/*GAMEUI*/', '/*END GAMEUI*/') + block('/*LOBBY*/', '/*END LOBBY*/') + block('/*PEEREND*/', '/*END PEEREND*/') +
+    block('/*RESUME*/', '/*END RESUME*/'), ',resultText,lobbyView,lobbySteps,resignReason,resumeLabel');
+  G.setLang('nl');
+  assert.deepEqual(G.resultText({ winner: -1, reason: G.resignReason(1, false) }, 1, {}), { title: 'Je verliest', sub: 'Rood heeft opgegeven' });
+  assert.deepEqual(G.resultText({ winner: 1, reason: G.resignReason(-1, true) }, null, { 1: 'Ana', [-1]: 'Daan' }), { title: 'Ana wint', sub: 'Wit heeft het spel verlaten' });
+  const L = { role: 'host', phase: 'wait', reason: '', failedAt: 0, relay: false, opp: false };
+  assert.deepEqual(G.lobbySteps(L).map((s) => s.label), ['Uitnodiging', 'Wacht op antwoord', 'Verbinden', 'Verbonden']);
+  assert.equal(G.lobbyView({ ...L, phase: 'failed', reason: 'weird' }).msg, 'Er ging iets mis.');
+  const rec = { opp: 'Sanne', side: 1, moves: [[1, 2]] };
+  assert.equal(G.resumeLabel(rec), 'Het spel tegen Sanne is onderbroken na 1 zet. Je speelt met Rood.');
+  assert.equal(G.resumeLabel({ ...rec, moves: [[1, 2], [3, 4]] }), 'Het spel tegen Sanne is onderbroken na 2 zetten. Je speelt met Rood.');
   G.setLang('en');
 });
