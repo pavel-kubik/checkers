@@ -19,6 +19,13 @@ const bad = (s, m) => { throw new ApiError(s, m); };
 const NAME = /^[\p{L}\p{N} _.'-]{1,20}$/u;
 const B64U = /^[A-Za-z0-9_-]{1,200}$/;
 const MAX_SKEW_MS = 5 * 60 * 1000;
+// Optional country on the profile: ISO 3166-1 alpha-2 (plus XK), shown as a flag.
+const COUNTRY = /^[A-Z]{2}$/;
+const country = c => {
+  if (c === undefined || c === null || c === '') return undefined;
+  if (typeof c !== 'string' || !COUNTRY.test(c)) bad(400, 'bad country');
+  return c;
+};
 
 let cache = null;
 async function keys(env) {
@@ -38,6 +45,7 @@ async function keys(env) {
 
 async function issue(env, k, fields) {
   const body = { ...fields, v: 1, kid: k.kid, iat: Math.floor(Date.now() / 1000) };
+  if (body.country === undefined) delete body.country;
   const cert = { body, sig: await sign(k.priv, body) };
   if (env.PROFILES) await env.PROFILES.put('p:' + body.id, JSON.stringify(cert));
   return cert;
@@ -56,7 +64,7 @@ async function checkLatest(env, body) {
   if (cur && cur.body.seq > body.seq) bad(409, 'stale cert - a newer version exists');
 }
 
-const pick = b => ({ id: b.id, pub: { x: b.pub.x, y: b.pub.y }, name: b.name, stats: { ...b.stats }, seq: b.seq });
+const pick = b => ({ id: b.id, pub: { x: b.pub.x, y: b.pub.y }, name: b.name, country: b.country, stats: { ...b.stats }, seq: b.seq });
 
 export async function getKey(env) {
   const k = await keys(env);
@@ -71,33 +79,46 @@ export async function getProfile(env, id) {
   return cur;
 }
 
-// POST {name, pub:{x,y}, ts, proof} - proof = device signature over {op,name,pub,ts}
+// GET /api/whoami - the caller's country from Cloudflare's IP lookup, nothing else
+// (no IP, nothing stored). Used to preselect the flag of a new profile.
+// Cloudflare uses XX for unknown and T1 for Tor; both mean "no country".
+// env.DEV_COUNTRY stands in for request.cf in the local dev server.
+export function whoami(request, env = {}) {
+  const c = (request && request.cf && request.cf.country) || env.DEV_COUNTRY;
+  return { country: typeof c === 'string' && COUNTRY.test(c) && c !== 'XX' && c !== 'T1' ? c : null };
+}
+
+// POST {name, country?, pub:{x,y}, ts, proof} - proof = device signature over {op,name,country,pub,ts}
+// (country left out of the signed object when absent, so older clients still work)
 export async function register(env, req) {
   const k = await keys(env);
   const { name, pub, ts, proof } = req || {};
   if (typeof name !== 'string' || !NAME.test(name)) bad(400, 'bad name');
+  const cc = country(req && req.country);
   if (!pub || !B64U.test(pub.x) || !B64U.test(pub.y)) bad(400, 'bad public key');
   if (typeof ts !== 'number' || Math.abs(Date.now() - ts) > MAX_SKEW_MS) bad(400, 'timestamp out of range');
   const dk = await importPub(pub).catch(() => bad(400, 'bad public key'));
-  if (!(await verify(dk, { op: 'register', name, pub: { x: pub.x, y: pub.y }, ts }, proof))) bad(401, 'bad proof');
+  if (!(await verify(dk, { op: 'register', name, country: cc, pub: { x: pub.x, y: pub.y }, ts }, proof))) bad(401, 'bad proof');
   const id = await playerId(pub);
   if (env.PROFILES) {
     const cur = await env.PROFILES.get('p:' + id, 'json');
     if (cur) return cur; // same device key - keep its history
   }
-  return issue(env, k, { id, pub: { x: pub.x, y: pub.y }, name, stats: { w: 0, l: 0, d: 0 }, seq: 0 });
+  return issue(env, k, { id, pub: { x: pub.x, y: pub.y }, name, country: cc, stats: { w: 0, l: 0, d: 0 }, seq: 0 });
 }
 
-// POST {cert, name, proof} - proof = device signature over {op,id,seq,name}
+// POST {cert, name, country?, proof} - proof = device signature over {op,id,seq,name,country}.
+// Sets name and country together; no country removes the flag.
 export async function rename(env, req) {
   const k = await keys(env);
   const me = await checkCert(k, req && req.cert);
   await checkLatest(env, me);
   const { name, proof } = req;
   if (typeof name !== 'string' || !NAME.test(name)) bad(400, 'bad name');
+  const cc = country(req.country);
   const dk = await importPub(me.pub);
-  if (!(await verify(dk, { op: 'rename', id: me.id, seq: me.seq, name }, proof))) bad(401, 'bad proof');
-  return issue(env, k, { ...pick(me), name, seq: me.seq + 1 });
+  if (!(await verify(dk, { op: 'rename', id: me.id, seq: me.seq, name, country: cc }, proof))) bad(401, 'bad proof');
+  return issue(env, k, { ...pick(me), name, country: cc, seq: me.seq + 1 });
 }
 
 // POST {cert, opp, result, sigs:{red,white}}
@@ -199,6 +220,7 @@ export async function handle(request, env) {
   });
   try {
     if (request.method === 'GET' && path === 'key') return json(await getKey(env));
+    if (request.method === 'GET' && path === 'whoami') return json(whoami(request, env));
     if (request.method === 'GET' && path === 'turn') return json(await turn(env, request.headers.get('cf-connecting-ip')));
     if (request.method === 'GET' && path === 'profile') return json(await getProfile(env, url.searchParams.get('id')));
     if (request.method === 'POST' && ['register', 'rename', 'result'].includes(path)) {

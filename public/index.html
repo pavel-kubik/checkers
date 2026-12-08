@@ -22,6 +22,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 h1{font-size:22px;margin:0;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header>.row{min-width:0}
 .chip{display:flex;align-items:center;gap:8px;background:#0006;border:1px solid #ffffff22;border-radius:99px;padding:4px 12px 4px 4px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px;white-space:nowrap;flex:none;max-width:55%;overflow:hidden}
+#myName{overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media(max-width:399px){.chip{max-width:46%}} /* generated names are long: keep screen titles readable */
 .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;flex:none}
 .screen{padding:0 max(4vw,14px) 24px;max-width:1200px;margin:auto}
 /* Game screen: board as large as the viewport allows. --bs is the board size.
@@ -129,6 +131,11 @@ dialog::backdrop{background:#000a}
 .cols{display:flex;gap:8px;flex-wrap:wrap}
 .cols button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer}
 .cols button.on{border-color:#fff}
+.clist{max-height:188px;overflow:auto;margin-top:6px;border:1px solid #ffffff2a;border-radius:8px;background:#0004}
+.clist button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;background:none;border:0;border-bottom:1px solid #ffffff10;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.clist button .fl{width:1.6em;text-align:center;flex:none}
+.clist button[aria-selected=true]{background:#ffffff22;font-weight:600}
+.clist button[aria-selected=true]::after{content:"✓";margin-left:auto;color:var(--ok)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px;margin:12px 0}
 .stats b{display:block;font-size:24px}
 .hist{max-height:150px;overflow:auto;font-size:13px}
@@ -285,6 +292,9 @@ details.code textarea{margin-bottom:10px}
     <input id="pName" maxlength="20" autocomplete="nickname" required>
     <p class="small" style="margin:12px 0 6px">Colour</p>
     <div class="cols" id="pCols"></div>
+    <p class="small" style="margin:12px 0 6px" id="pCtyLbl">Country <span id="pCtyNow"></span></p>
+    <input id="pCtyQ" type="search" placeholder="Search country" autocomplete="off" aria-label="Search country" aria-controls="pCty">
+    <div class="clist" id="pCty" role="listbox" aria-labelledby="pCtyLbl"></div>
     <div id="vBox" class="small" style="margin:14px 0 0;padding:10px;border-radius:8px;background:#0004"></div>
     <p class="small" style="margin:12px 0 0">This device (all modes)</p>
     <div class="stats" style="margin-top:4px"><div><b id="sW">0</b><span class="small">Wins</span></div><div><b id="sL">0</b><span class="small">Losses</span></div><div><b id="sD">0</b><span class="small">Draws</span></div></div>
@@ -530,19 +540,79 @@ const resumeLabel=r=>'Game vs '+(r.opp||'Opponent')+' was interrupted after '+r.
 /*END RESUME*/
 
 // ---------- storage / profile ----------
+/*PROFILE*/
+// Instant profile (T1.6): a generated friendly name and a country flag, no dialog on first run.
+const NAME_ADJ=['Swift','Brave','Clever','Lucky','Happy','Calm','Bold','Bright','Quick','Gentle','Jolly','Witty','Sunny','Merry','Noble','Keen','Mighty','Quiet','Wise','Daring','Eager','Proud','Cosmic','Golden','Silver','Rapid','Nimble','Plucky','Cheery','Steady'];
+const NAME_ANIMAL=['Otter','Fox','Panda','Tiger','Eagle','Falcon','Badger','Rabbit','Koala','Dolphin','Owl','Wolf','Lynx','Heron','Beaver','Penguin','Turtle','Hedgehog','Squirrel','Raccoon','Bison','Moose','Walrus','Gecko','Parrot','Puffin','Zebra','Llama','Camel','Robin'];
+// rnd(): uniform in [0,1). Names like "Swift Otter 42": always 20 characters or less.
+const rndInt=(n,rnd)=>Math.min(n-1,Math.floor(rnd()*n));
+function genName(rnd=Math.random){return NAME_ADJ[rndInt(NAME_ADJ.length,rnd)]+' '+NAME_ANIMAL[rndInt(NAME_ANIMAL.length,rnd)]+' '+(10+rndInt(90,rnd));}
+// ISO 3166-1 alpha-2 codes plus XK (Kosovo, which Cloudflare also reports).
+const COUNTRIES=('AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ '+
+'CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR '+
+'GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP '+
+'KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ '+
+'NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW '+
+'SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ '+
+'UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW').split(' ');
+const CSET=new Set(COUNTRIES);
+const validCountry=c=>typeof c==='string'&&CSET.has(c);
+// Flag = two regional-indicator symbols (no images); '' when there is no valid country.
+const flagOf=c=>validCountry(c)?String.fromCodePoint(...[...c].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)):'';
+const withFlag=(name,c)=>(flagOf(c)?flagOf(c)+' ':'')+name;
+// English country name, falling back to the code where Intl.DisplayNames is missing.
+let dnames=null;
+function countryName(c){
+  try{dnames=dnames||new Intl.DisplayNames(['en'],{type:'region'});const n=dnames.of(c);if(n&&n!==c)return n;}catch(e){}
+  return c;
+}
+// Country fallback chain: the server's IP lookup, then the region of the browser
+// languages ("en-GB" -> GB; "cs" has no region), else none ('').
+function langRegion(tag){
+  if(typeof tag!=='string')return '';
+  const parts=tag.split(/[-_]/).slice(1);
+  for(const p of parts){if(/^[A-Za-z]{2}$/.test(p)){const c=p.toUpperCase();return validCountry(c)?c:'';}}
+  return '';
+}
+function pickCountry(server,langs){
+  if(validCountry(server))return server;
+  for(const l of langs||[]){const c=langRegion(l);if(c)return c;}
+  return '';
+}
+// Search for the editor list: by name or code, ignoring case and accents.
+const fold=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function filterCountries(list,q){
+  const f=fold(q).trim();if(!f)return list;
+  return list.filter(x=>fold(x.name).includes(f)||x.code.toLowerCase()===f);
+}
+/*END PROFILE*/
 const KEY='checkers.profile.v1';
 const COLS=['#d9534f','#e08e2b','#3f9d5a','#2f7fd1','#8a5cd1','#c2457f'];
 let storeOk=true;
 function loadProfile(){
   try{const p=JSON.parse(localStorage.getItem(KEY));if(p&&p.id)return p;}catch(e){storeOk=false;}
-  return {id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),name:'',color:COLS[3],stats:{w:0,l:0,d:0},history:[]};
+  return {id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),name:genName(rand),color:COLS[rndInt(COLS.length,rand)],stats:{w:0,l:0,d:0},history:[]};
 }
+function rand(){try{return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;}catch(e){return Math.random();}}
 function saveProfile(){try{localStorage.setItem(KEY,JSON.stringify(prof));}catch(e){storeOk=false;}}
 let prof=loadProfile();
+if(!prof.name){prof.name=genName(rand);saveProfile();} // older profiles saved before a name was set
 const LEVELS={2:'Easy',4:'Normal',6:'Hard'};
 const aiCfg={lvl:prof.ai&&LEVELS[prof.ai.lvl]?prof.ai.lvl:4,side:prof.ai&&prof.ai.side===-1?-1:1};
 const initials=n=>(n||'?').trim().split(/\s+/).map(s=>s[0]).join('').slice(0,2).toUpperCase();
-function renderChip(){$('myAv').textContent=initials(prof.name);$('myAv').style.background=prof.color;$('myName').textContent=(prof.name||'Set name')+(typeof SV!=='undefined'&&SV.cert?' ✓':'');}
+function renderChip(){$('myAv').textContent=initials(prof.name);$('myAv').style.background=prof.color;$('myName').textContent=withFlag(prof.name||'Set name',prof.country)+(typeof SV!=='undefined'&&SV.cert?' ✓':'');}
+// prof.country: undefined = not decided yet, '' = no flag (chosen or unknown), else a code.
+// Decided once: on the hosted page from GET /api/whoami, else from the browser languages.
+async function resolveCountry(){
+  if(prof.country!==undefined)return;
+  let server=null;
+  if(/^https?:$/.test(location.protocol)){
+    try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),3000);const r=await fetch('/api/whoami',{signal:ctl.signal});if(r.ok)server=(await r.json()).country;}catch(e){}
+  }
+  if(prof.country!==undefined)return; // set in the editor meanwhile
+  prof.country=pickCountry(server,navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);
+  saveProfile();renderChip();render();
+}
 function recordResult(res,mode,opp){
   if(mode!=='local'){prof.stats[res]++;}
   prof.history.unshift({t:Date.now(),mode,opp,res});prof.history=prof.history.slice(0,50);saveProfile();
@@ -564,6 +634,13 @@ const dropped=()=>mode==='online'&&started&&!!G&&!G.over&&!(peer&&peer.live);
 const freshGame=()=>({board:initBoard(),turn:1,quiet:0,log:[],last:null,over:null});
 function newGame(){G=freshGame();undoStack=[];sel=null;aiBusy=false;anim=null;closeOver();render();maybeAI();}
 const sideName=s=>s===1?'Red':'White';
+// Country per side for the player bars: me in computer and online games, the opponent online.
+function flags(){
+  if(mode==='ai')return{[aiCfg.side]:prof.country};
+  const os=onlineSide();
+  if(mode==='online'&&os)return{[os]:prof.country,[-os]:peer&&peer.mySide&&peer.opp?peer.opp.country:''};
+  return{};
+}
 function players(){
   const me=prof.name||'You';
   if(mode==='local')return{1:'Red',[-1]:'White'};
@@ -655,13 +732,13 @@ function render(){
   }
   $('board').innerHTML=h;
   playSlide();
-  const P=players(),bs=barSides(viewSide());
+  const P=players(),F=flags(),bs=barSides(viewSide());
   const cnt=s=>G.board.filter(x=>Math.sign(x)===s).length;
   for(const[id,side]of[['barTop',bs.top],['barBot',bs.bottom]]){
     const el=$(id),c=side===1?'r':'w',n=cnt(side),k=G.board.filter(x=>x===2*side).length;
     el.dataset.side=side;
     el.querySelector('.dot').className='dot '+c;
-    el.querySelector('.pn').textContent=P[side];
+    el.querySelector('.pn').textContent=withFlag(P[side],F[side]);
     const turn=!G.over&&G.turn===side;
     el.classList.toggle('turn',turn);el.querySelector('.tm').hidden=!turn;
     el.querySelector('.cnt').innerHTML=`<i class="${c}" aria-hidden="true"></i>${n}${k?' · '+k+' K':''}`;
@@ -808,6 +885,8 @@ $('startAI').onclick=()=>startGame('ai');
 function openProfile(){
   $('pName').value=prof.name;
   $('pCols').innerHTML=COLS.map(c=>`<button type="button" aria-label="Colour ${c}" data-c="${c}" style="background:${c}" class="${c===prof.color?'on':''}"></button>`).join('');
+  delete $('pCols').dataset.sel;
+  $('pCty').dataset.sel=validCountry(prof.country)?prof.country:'';$('pCtyQ').value='';renderCountries();
   $('sW').textContent=prof.stats.w;$('sL').textContent=prof.stats.l;$('sD').textContent=prof.stats.d;
   const R={w:'Won',l:'Lost',d:'Draw'};
   $('pHist').innerHTML=prof.history.length?prof.history.slice(0,20).map(h=>`<div><span>${new Date(h.t).toLocaleDateString()} · ${h.mode}</span><span>${esc(h.opp)}</span><span>${R[h.res]}</span></div>`).join(''):'<span class="small">No games yet</span>';
@@ -817,10 +896,23 @@ function openProfile(){
   else vb.textContent=SV.err?'Server error: '+SV.err:'Save a name to register a signed profile.';
   $('pStore').textContent=storeOk?'Saved in this browser only (localStorage).':'Storage unavailable - profile lasts until you close the page.';
   $('profDlg').showModal();
+  const on=$('pCty').querySelector('[aria-selected=true]');if(on)$('pCty').scrollTop=on.offsetTop-$('pCty').offsetTop-44;
 }
+let CLIST=null;
+function renderCountries(){
+  CLIST=CLIST||COUNTRIES.map(code=>({code,name:countryName(code)})).sort((a,b)=>a.name.localeCompare(b.name,'en'));
+  const sel=$('pCty').dataset.sel||'',q=$('pCtyQ').value;
+  const item=(code,name,fl)=>`<button type="button" role="option" data-cc="${code}" aria-selected="${code===sel}"><span class="fl" aria-hidden="true">${fl}</span><span>${esc(name)}</span></button>`;
+  const list=filterCountries(CLIST,q);
+  $('pCty').innerHTML=(q.trim()?'':item('','No flag','-'))+list.map(x=>item(x.code,x.name,flagOf(x.code))).join('')+(list.length?'':'<p class="small" style="margin:10px 12px">No country found</p>');
+  $('pCtyNow').textContent=sel?'- '+flagOf(sel)+' '+countryName(sel):'- no flag';
+}
+$('pCtyQ').oninput=renderCountries;
+$('pCtyQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const b=$('pCty').querySelector('button');if(b)b.click();}};
+$('pCty').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('pCty').dataset.sel=b.dataset.cc;renderCountries();};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('pCols').onclick=e=>{const c=e.target.dataset.c;if(!c)return;[...$('pCols').children].forEach(x=>x.classList.toggle('on',x.dataset.c===c));$('pCols').dataset.sel=c;};
-$('profForm').onsubmit=()=>{prof.name=$('pName').value.trim().slice(0,20)||'Player';prof.color=$('pCols').dataset.sel||prof.color;saveProfile();renderChip();render();syncServerProfile().then(()=>{renderChip();if(peer&&peer.live)send(hello());});};
+$('profForm').onsubmit=()=>{prof.name=$('pName').value.trim().slice(0,20)||genName(rand);prof.color=$('pCols').dataset.sel||prof.color;prof.country=$('pCty').dataset.sel||'';saveProfile();renderChip();render();syncServerProfile().then(()=>{renderChip();if(peer&&peer.live)send(hello());});};
 $('pReset').onclick=()=>{prof.stats={w:0,l:0,d:0};prof.history=[];saveProfile();openProfile();};
 $('profBtn').onclick=openProfile;
 
@@ -872,6 +964,7 @@ async function initServer(){
     if(SV.kv){try{const latest=await api('profile?id='+encodeURIComponent(c.body.id));if(await verifyCert(latest)&&latest.body.seq>c.body.seq)c=latest;}catch(e){}}
     setCert(c);
   }
+  await countryReady;
   if(prof.name)await syncServerProfile();
   renderChip();render();
 }
@@ -880,12 +973,12 @@ async function syncServerProfile(){
   try{
     const dk=await deviceKey();
     if(!SV.cert){
-      const ts=Date.now(),name=prof.name;
-      const c=await api('register',{name,pub:dk.pub,ts,proof:await signObj(dk.priv,{op:'register',name,pub:dk.pub,ts})});
+      const ts=Date.now(),name=prof.name,country=prof.country||undefined;
+      const c=await api('register',{name,country,pub:dk.pub,ts,proof:await signObj(dk.priv,{op:'register',name,country,pub:dk.pub,ts})});
       if(await verifyCert(c))setCert(c);
-    }else if(SV.cert.body.name!==prof.name){
-      const b=SV.cert.body,name=prof.name;
-      const c=await api('rename',{cert:SV.cert,name,proof:await signObj(dk.priv,{op:'rename',id:b.id,seq:b.seq,name})});
+    }else if(SV.cert.body.name!==prof.name||(SV.cert.body.country||'')!==(prof.country||'')){
+      const b=SV.cert.body,name=prof.name,country=prof.country||undefined;
+      const c=await api('rename',{cert:SV.cert,name,country,proof:await signObj(dk.priv,{op:'rename',id:b.id,seq:b.seq,name,country})});
       if(await verifyCert(c))setCert(c);
     }
     SV.err='';
@@ -998,7 +1091,7 @@ function renderLobby(){
   $('lobOpp').hidden=!opp;
   if(opp){
     $('oppAv').textContent=initials(peer.opp.name);$('oppAv').style.background=/^#[0-9a-f]{6}$/i.test(peer.opp.color||'')?peer.opp.color:COLS[3];
-    $('oppName').textContent=peer.opp.name;
+    $('oppName').textContent=withFlag(peer.opp.name,peer.opp.country);
     const r=$('oppRec');
     if(peer.oppVerified){r.textContent='✓ Verified record: '+fmtStats(peer.oppCert.body.stats);r.className='small ok';}
     else{r.textContent=SV.on?'Unverified profile - the result will not be signed':'Local profile (no server on this page)';r.className='small';}
@@ -1010,7 +1103,7 @@ function renderLobby(){
 // Small inline notes (invalid codes); an empty text clears the note.
 function setConn(txt,cls){$('lobNote').textContent=txt||'';$('lobNote').hidden=!txt;renderLobby();}
 function showPane(id){['onStart','onHost','onJoin'].forEach(p=>$(p).hidden=p!==id);}
-const hello=()=>({t:'hello',name:prof.name||'Player',color:prof.color,cert:SV.cert});
+const hello=()=>({t:'hello',name:prof.name||'Player',color:prof.color,country:prof.country||undefined,cert:SV.cert});
 function send(o){try{if(peer&&peer.dc&&peer.dc.readyState==='open')peer.dc.send(JSON.stringify(o));}catch(e){}}
 const inLobby=()=>L.phase!=='idle'||!(started&&mode==='online');
 async function makePC(host){
@@ -1076,7 +1169,7 @@ function resumeGame(moves){
 }
 function onMsg(m){
   if(m.t==='hello'){
-    peer.opp={name:String(m.name||'Opponent').slice(0,20),color:m.color};
+    peer.opp={name:String(m.name||'Opponent').slice(0,20),color:m.color,country:validCountry(m.country)?m.country:''};
     onOppCert(m.cert);
     if(inLobby()&&L.phase==='connected')lobby('connected',{opp:true});
     if(peer.host&&L.resume&&L.phase==='connected'&&resumable(RS,Date.now()))send({t:'resume',gid:RS.gid,side:RS.side,moves:RS.moves});
@@ -1267,7 +1360,7 @@ renderPwa();
 renderChip();G=freshGame();renderLobby();
 if(!location.hash)history.replaceState(null,'','#home');
 route();
-if(!prof.name)openProfile();
+const countryReady=resolveCountry();
 initServer();
 }
 </script>

@@ -10,8 +10,10 @@ Serverless checkers: moves travel browser-to-browser over a WebRTC data channel,
 
 ## How signed profiles work
 
+First run needs no setup: the page generates a friendly name (e.g. *Swift Otter 42*), a colour and a country flag. The country comes from `GET /api/whoami` (Cloudflare's IP lookup, returns only the 2-letter code, nothing stored), else from the browser language region (`en-GB` -> GB), else no flag. Players change all three in the profile editor (*No flag* hides it).
+
 1. Each browser generates an ECDSA P-256 **device key** (WebCrypto, private key non-extractable, kept in IndexedDB).
-2. `POST /api/register` - the device proves it holds the key; the server returns a **cert**: `{id, pub, name, stats, seq}` signed with the server key. Player id = hash of the device public key.
+2. `POST /api/register` - the device proves it holds the key; the server returns a **cert**: `{id, pub, name, country?, stats, seq}` signed with the server key. Player id = hash of the device public key. `POST /api/rename` changes the name and country together.
 3. Peers exchange certs in the WebRTC `hello` and verify them against `GET /api/key`, so each sees the other's verified record.
 4. At game end both peers build the same **result** `{gid, red:{id,seq}, white:{id,seq}, winner, plies, moves-hash}`, sign it with their device keys and swap signatures.
 5. Each submits `POST /api/result` with its cert, the opponent's cert and both signatures. The server checks everything and returns the next cert (`seq + 1`).
