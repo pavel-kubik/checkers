@@ -49,6 +49,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md). An hourly agent works through it and ope
 public/index.html          the whole game (engine, UI, WebRTC, client crypto)
 public/_headers            security headers for static assets
 public/vendor/qr.js        QR code encoder (byte mode, versions 1-40) for the invite link
+public/vendor/qr-scan.js   QR code decoder for the in-app answer scanner (fallback when BarcodeDetector is missing)
 src/worker.js              Worker entry - /api/* to the signing service, rest to assets
 shared/server.js           profile signing service (register, rename, result) + TURN credentials
 shared/crypto.js           canonical JSON + ECDSA helpers (inline copy in index.html)

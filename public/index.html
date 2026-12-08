@@ -384,7 +384,7 @@ function lobbyView(L){
   switch(L.phase){
     case 'idle':v.msg='No server: you and your opponent swap two codes (chat, email, anything). The host sends an invite, the guest replies with an answer.';break;
     case 'invite':v.msg=host?'Preparing your invite...':'Paste the host\'s invite code, or open their invite link.';break;
-    case 'wait':v.msg=host?'Send the invite to your opponent, then paste their answer below. The invite is valid for 10 minutes.':'Send this answer back to the host. You connect as soon as they paste it.';break;
+    case 'wait':v.msg=host?'Send the invite to your opponent, then scan or paste their answer below. The invite is valid for 10 minutes.':'Send this answer back to the host. You connect as soon as they scan or paste it.';break;
     case 'connecting':v.msg='Connecting to your opponent...';break;
     case 'connected':v.msg=!L.opp?'Connected - exchanging profiles...':host?'Ready. Start the game when you are.':'Ready. Waiting for the host to start the game.';v.start=host&&!!L.opp;break;
     case 'failed':{
