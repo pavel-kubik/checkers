@@ -29,6 +29,16 @@ preview_id = "13c8f19308bd4f4d92af78f7a7916ecc"  # CHECKERS_PROFILES_preview
 binding = "PROFILES"
 id = "13c8f19308bd4f4d92af78f7a7916ecc"  # CHECKERS_PROFILES_preview
 
+# Quick match and room codes (/api/match): one SQLite-backed Durable Object
+# instance pairs players and relays the WebRTC offer / answer (T1.7).
+[[durable_objects.bindings]]
+name = "MATCH"
+class_name = "MatchLobby"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MatchLobby"]
+
 [observability]
 enabled = true
 
