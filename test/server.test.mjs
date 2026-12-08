@@ -97,3 +97,13 @@ test('HTTP router returns JSON errors', async () => {
   const k = await S.handle(new Request('http://x/api/key'), env);
   assert.equal((await k.json()).kid, 'k1');
 });
+
+test('result variant: English leaves it out, other ids must be known variants', async () => {
+  const env = await makeEnv(); const a = await device(), b = await device();
+  const ca = await reg(env, a, 'Alice'), cb = await reg(env, b, 'Bob');
+  for (const variant of ['english', 'nope', '', 7, '__proto__']) {
+    const R = { ...(await game(ca, cb, 'red')), variant };
+    const sigs = { red: await sign(a.priv, R), white: await sign(b.priv, R) };
+    await assert.rejects(S.result(env, { cert: ca, opp: cb, result: R, sigs }), /bad variant/, String(variant));
+  }
+});

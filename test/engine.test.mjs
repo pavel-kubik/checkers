@@ -1,0 +1,143 @@
+// Variant engine (shared/engine.js) and its inline copy inside public/index.html.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as E from '../shared/engine.js';
+
+const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../shared/engine.js', import.meta.url), 'utf8');
+const between = (s, a, b) => s.slice(s.indexOf(a), s.indexOf(b));
+const R = new Function(between(html, '/*I18N*/', '/*END I18N*/') + between(html, '/*RESUME*/', '/*END RESUME*/') +
+  'return {replayMoves,resumeAnswer,resumeAccept};')();
+
+// A test variant: English rules with some fields changed.
+const V = (o) => ({ ...E.ENGLISH, id: 'test', ...o });
+const empty = (n = 8) => new Array(n * n).fill(0);
+const paths = (ms) => ms.map((m) => m.path);
+
+test('inline engine in index.html is byte-identical to shared/engine.js', () => {
+  const a = between(html, '/*ENGINE*/', '/*END*/'), b = between(src, '/*ENGINE*/', '/*END*/');
+  assert.ok(b.length > 1000);
+  assert.equal(a, b);
+});
+
+test('English is the default variant and the only one so far', () => {
+  assert.deepEqual(Object.keys(E.VARIANTS), ['english']);
+  assert.deepEqual({ ...E.ENGLISH }, { id: 'english', size: 8, rows: 3, flyingKings: false, menBack: false, maxCapture: false, crown: 'stop', first: 1 });
+  assert.ok(Object.isFrozen(E.VARIANTS) && Object.isFrozen(E.ENGLISH));
+  for (const id of [undefined, null, '', 'english']) assert.equal(E.variantOf(id), E.ENGLISH);
+  for (const id of ['russian', '__proto__', 'toString', 'constructor', 7, {}]) assert.equal(E.variantOf(id), null, String(id));
+  assert.deepEqual(E.genMoves(E.initBoard(), 1), E.genMoves(E.initBoard(E.ENGLISH), 1, E.ENGLISH));
+});
+
+test('10x10 board: 20 men each, bottom-left square dark, 9 opening moves, squares 1-50', () => {
+  const v = V({ size: 10, rows: 4 }), b = E.initBoard(v);
+  assert.equal(b.length, 100);
+  assert.equal(b.filter((x) => x === 1).length, 20);
+  assert.equal(b.filter((x) => x === -1).length, 20);
+  assert.ok(E.isDarkSq(90, 10) && b[90] === 1);
+  assert.equal(E.genMoves(b, 1, v).length, 9);
+  assert.equal(E.genMoves(b, -1, v).length, 9);
+  assert.equal(E.sqNum(1, 10), 1);
+  assert.equal(E.sqNum(90, 10), 46);
+  assert.equal(E.sqNum(98, 10), 50);
+  assert.equal(E.notation({ path: [61, 50], caps: [] }, v), '31-26');
+});
+
+test('men capture backwards only when the variant allows it', () => {
+  const b = empty(); b[28] = 1; b[37] = -1; // white man diagonally behind the red man
+  assert.ok(E.genMoves(b, 1).every((m) => !m.caps.length), 'English: no backward capture');
+  assert.deepEqual(E.genMoves(b, 1, V({ menBack: true })), [{ path: [28, 46], caps: [37] }]);
+  // men still only step forwards
+  const quiet = empty(); quiet[28] = 1;
+  assert.deepEqual(paths(E.genMoves(quiet, 1, V({ menBack: true }))), [[28, 19], [28, 21]]);
+});
+
+test('flying kings move along the whole diagonal and capture from a distance', () => {
+  const v = V({ flyingKings: true });
+  const b = empty(); b[56] = 2;
+  assert.deepEqual(paths(E.genMoves(b, 1, v)), [[56, 49], [56, 42], [56, 35], [56, 28], [56, 21], [56, 14], [56, 7]]);
+  assert.deepEqual(paths(E.genMoves(b, 1)), [[56, 49]], 'English king: one step');
+  b[35] = -1;
+  assert.deepEqual(E.genMoves(b, 1, v), [28, 21, 14, 7].map((l) => ({ path: [56, l], caps: [35] })), 'any landing square beyond');
+  assert.deepEqual(paths(E.genMoves(b, 1)), [[56, 49]], 'English king cannot capture at a distance');
+});
+
+test('a flying king must land where it can capture again', () => {
+  const v = V({ flyingKings: true });
+  const b = empty(); b[56] = 2; b[35] = -1; b[12] = -1;
+  assert.deepEqual(E.genMoves(b, 1, v), [{ path: [56, 21, 3], caps: [35, 12] }]);
+});
+
+test('captured pieces block: a piece is never jumped twice', () => {
+  const v = V({ flyingKings: true });
+  // King on 63 could loop around; the captured man on 54 must not be taken again on the way back.
+  const b = empty(); b[63] = 2; b[54] = -1; b[29] = -1; b[13] = -1; b[11] = -1;
+  for (const m of E.genMoves(b, 1, v)) assert.equal(new Set(m.caps).size, m.caps.length, m.path.join('-'));
+});
+
+test('maximum capture is mandatory only when the variant says so', () => {
+  const b = empty(); b[42] = 1; b[35] = -1; b[21] = -1; b[40] = 1; b[33] = -1;
+  const en = E.genMoves(b, 1);
+  assert.ok(en.some((m) => m.caps.length === 1), 'English: any capture may be chosen');
+  assert.deepEqual(E.genMoves(b, 1, V({ maxCapture: true })), [{ path: [42, 28, 14], caps: [35, 21] }]);
+});
+
+test('promotion during a capture: stop, continue as a king, or pass as a man', () => {
+  const b = empty(); b[17] = 1; b[10] = -1; b[12] = -1;
+  // English: the move ends on the crowning square.
+  assert.deepEqual(E.genMoves(b, 1), [{ path: [17, 3], caps: [10] }]);
+  // continue: crowned at once and keeps capturing as a king (backwards over 12).
+  const cont = V({ crown: 'continue' });
+  const [m] = E.genMoves(b, 1, cont);
+  assert.deepEqual(m, { path: [17, 3, 21], caps: [10, 12] });
+  assert.equal(E.applyMove(b, m, cont)[21], 2, 'still a king after leaving the far row');
+  // pass: keeps capturing as a man (needs backward captures) and is not crowned.
+  const pass = V({ crown: 'pass', menBack: true });
+  const [p] = E.genMoves(b, 1, pass);
+  assert.deepEqual(p, { path: [17, 3, 21], caps: [10, 12] });
+  assert.equal(E.applyMove(b, p, pass)[21], 1, 'passed through the far row: no crown');
+  // pass without a further capture: crowned where it stops.
+  const b2 = empty(); b2[17] = 1; b2[10] = -1;
+  const [q] = E.genMoves(b2, 1, pass);
+  assert.equal(E.applyMove(b2, q, pass)[3], 2);
+});
+
+test('first move colour comes from the variant and replays agree on it', () => {
+  const v = V({ first: -1 }), eng = { ...E };
+  const w = E.genMoves(E.initBoard(v), -1, v)[0].path, r = E.genMoves(E.initBoard(v), 1, v)[0].path;
+  const g = R.replayMoves([w], eng, v);
+  assert.equal(g.turn, 1);
+  assert.equal(g.variant, 'test');
+  assert.equal(R.replayMoves([r], eng, v), null, 'red may not open');
+  assert.equal(R.replayMoves([w], eng), null, 'English: red opens');
+});
+
+test('resume only agrees on the same variant', () => {
+  const eng = { ...E }, NOW = 1e9;
+  const moves = [E.genMoves(E.initBoard(), 1)[0].path];
+  const rec = { v: 1, gid: 'g1', side: -1, host: false, opp: 'Ana', moves, t: NOW };
+  assert.deepEqual(R.resumeAnswer(rec, { gid: 'g1', side: 1, moves }, eng, NOW), moves, 'older peers send no variant: English');
+  assert.deepEqual(R.resumeAnswer({ ...rec, variant: 'english' }, { gid: 'g1', side: 1, moves, variant: 'english' }, eng, NOW), moves);
+  assert.equal(R.resumeAnswer(rec, { gid: 'g1', side: 1, moves, variant: 'russian' }, eng, NOW), null, 'different variant');
+  assert.equal(R.resumeAnswer({ ...rec, variant: 'nope' }, { gid: 'g1', side: 1, moves, variant: 'nope' }, eng, NOW), null, 'unknown variant');
+  assert.equal(R.resumeAccept({ ...rec, side: 1 }, { gid: 'g1', moves, variant: 'russian' }, eng), false);
+  assert.equal(R.resumeAccept({ ...rec, side: 1 }, { gid: 'g1', moves }, eng), true);
+});
+
+test('computer self-play finishes under every rule switch (10x10, flying kings, max capture)', () => {
+  const vs = [
+    V({ size: 10, rows: 4, flyingKings: true, menBack: true, maxCapture: true, crown: 'pass' }),
+    V({ flyingKings: true, menBack: true, crown: 'continue', first: -1 }),
+  ];
+  for (const v of vs) {
+    let b = E.initBoard(v), side = v.first, n = 0;
+    while (n < 300 && E.genMoves(b, side, v).length) {
+      const m = E.aiPick(b, side, 2, v);
+      assert.ok(m.caps.every((c) => Math.sign(b[c]) === -side), 'only opponent pieces are captured');
+      b = E.applyMove(b, m, v); side = -side; n++;
+    }
+    assert.ok(n > 10);
+    assert.equal(b.length, v.size * v.size);
+  }
+});

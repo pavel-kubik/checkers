@@ -10,6 +10,7 @@
 //                            (both set -> GET /api/turn mints relay credentials)
 
 import { importPriv, importPub, sign, verify, playerId } from './crypto.js';
+import { variantOf } from './engine.js';
 
 export class ApiError extends Error {
   constructor(status, msg) { super(msg); this.status = status; }
@@ -122,7 +123,8 @@ export async function rename(env, req) {
 }
 
 // POST {cert, opp, result, sigs:{red,white}}
-// result = {v:1, gid, red:{id,seq}, white:{id,seq}, winner:'red'|'white'|'draw', plies, moves}
+// result = {v:1, gid, red:{id,seq}, white:{id,seq}, winner:'red'|'white'|'draw', plies, moves, variant?}
+// variant is a rule variant id from shared/engine.js; English checkers results leave it out.
 // Both players sign the identical result with their device keys. The submitter's
 // cert must be at exactly the seq named in the result, so one result can move a
 // profile forward by one step only (no replay, no double counting).
@@ -136,6 +138,8 @@ export async function result(env, req) {
   if (!R || R.v !== 1 || typeof R.gid !== 'string' || !B64U.test(R.gid)) bad(400, 'bad result');
   if (!['red', 'white', 'draw'].includes(R.winner)) bad(400, 'bad winner');
   if (!Number.isInteger(R.plies) || R.plies < 0 || typeof R.moves !== 'string') bad(400, 'bad result');
+  // Only non-English variants are named, so each result has one signed form.
+  if ('variant' in R && !(typeof R.variant === 'string' && R.variant && R.variant !== 'english' && variantOf(R.variant))) bad(400, 'bad variant');
   for (const c of ['red', 'white']) {
     if (!R[c] || typeof R[c].id !== 'string' || !Number.isInteger(R[c].seq)) bad(400, 'bad seat');
   }
