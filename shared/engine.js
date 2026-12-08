@@ -22,6 +22,10 @@ const VARIANTS=Object.freeze({
   // Russian draughts (shashki): white moves first, men capture backwards, flying kings, any capture
   // sequence may be chosen (no maximum rule), a man crowned mid-capture goes on capturing as a king.
   russian:Object.freeze({id:'russian',size:8,rows:3,flyingKings:true,menBack:true,maxCapture:false,crown:'continue',first:-1}),
+  // Brazilian draughts: international rules on 8x8 - white moves first, men capture backwards, flying
+  // kings, the capture taking the most pieces is mandatory (kings count as one), and a man that only
+  // passes the far row during a capture goes on as a man; it is crowned only if the move ends there.
+  brazilian:Object.freeze({id:'brazilian',size:8,rows:3,flyingKings:true,menBack:true,maxCapture:true,crown:'pass',first:-1}),
 });
 const ENGLISH=VARIANTS.english;
 // Known variant by id, or null. Missing id means English (older peers and results).
