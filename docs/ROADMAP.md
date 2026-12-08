@@ -172,6 +172,9 @@ Depends: T4.1
 Depends: T4.1
 - Orthogonal movement; needs its own board rendering of pieces on all squares.
 
+### T4.10 Filipino dama - Philippines
+Depends: T4.1
+
 Each variant task: rules from an authoritative federation source cited in the PR, engine tests for its distinctive captures and promotion, a variant card in setup (name, countries, 2-line rules summary).
 
 ## M5 - Fair competitive play
