@@ -21,12 +21,12 @@ test('inline engine in index.html is byte-identical to shared/engine.js', () => 
   assert.equal(a, b);
 });
 
-test('English is the default variant and the only one so far', () => {
-  assert.deepEqual(Object.keys(E.VARIANTS), ['english']);
+test('English is the default variant', () => {
+  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian']);
   assert.deepEqual({ ...E.ENGLISH }, { id: 'english', size: 8, rows: 3, flyingKings: false, menBack: false, maxCapture: false, crown: 'stop', first: 1 });
   assert.ok(Object.isFrozen(E.VARIANTS) && Object.isFrozen(E.ENGLISH));
   for (const id of [undefined, null, '', 'english']) assert.equal(E.variantOf(id), E.ENGLISH);
-  for (const id of ['russian', '__proto__', 'toString', 'constructor', 7, {}]) assert.equal(E.variantOf(id), null, String(id));
+  for (const id of ['Russian', 'pool', '__proto__', 'toString', 'constructor', 7, {}]) assert.equal(E.variantOf(id), null, String(id));
   assert.deepEqual(E.genMoves(E.initBoard(), 1), E.genMoves(E.initBoard(E.ENGLISH), 1, E.ENGLISH));
 });
 
@@ -140,4 +140,60 @@ test('computer self-play finishes under every rule switch (10x10, flying kings, 
     assert.ok(n > 10);
     assert.equal(b.length, v.size * v.size);
   }
+});
+
+// T4.2 Russian draughts (shashki)
+const RU = E.VARIANTS.russian;
+
+test('Russian draughts: definition, 12 men each, white moves first', () => {
+  assert.deepEqual({ ...RU }, { id: 'russian', size: 8, rows: 3, flyingKings: true, menBack: true, maxCapture: false, crown: 'continue', first: -1 });
+  assert.equal(E.variantOf('russian'), RU);
+  const b = E.initBoard(RU);
+  assert.equal(b.filter((x) => x === 1).length, 12);
+  assert.equal(b.filter((x) => x === -1).length, 12);
+  const eng = { ...E }, w = E.genMoves(b, -1, RU)[0].path, r = E.genMoves(b, 1, RU)[0].path;
+  assert.equal(R.replayMoves([w], eng, RU).turn, 1, 'white opens, then red');
+  assert.equal(R.replayMoves([r], eng, RU), null, 'red may not open');
+});
+
+test('Russian draughts: men capture backwards but only step forwards', () => {
+  const b = empty(); b[28] = 1; b[37] = -1;
+  assert.deepEqual(E.genMoves(b, 1, RU), [{ path: [28, 46], caps: [37] }]);
+  const q = empty(); q[28] = 1;
+  assert.deepEqual(paths(E.genMoves(q, 1, RU)), [[28, 19], [28, 21]]);
+});
+
+test('Russian draughts: kings fly and capture from a distance, landing anywhere beyond', () => {
+  const b = empty(); b[56] = 2; b[35] = -1;
+  assert.deepEqual(E.genMoves(b, 1, RU), [28, 21, 14, 7].map((l) => ({ path: [56, l], caps: [35] })));
+  b[12] = -1; // a second capture is possible only from 21: the king must land there
+  assert.deepEqual(E.genMoves(b, 1, RU), [{ path: [56, 21, 3], caps: [35, 12] }]);
+});
+
+test('Russian draughts: a man crowned mid-capture keeps capturing as a flying king', () => {
+  const b = empty(); b[17] = 1; b[10] = -1; b[12] = -1;
+  const ms = E.genMoves(b, 1, RU);
+  assert.deepEqual(ms, [21, 30, 39].map((l) => ({ path: [17, 3, l], caps: [10, 12] })));
+  for (const m of ms) assert.equal(E.applyMove(b, m, RU)[m.path[2]], 2, 'stays a king');
+  // reaching the far row with nothing more to take: crowned there
+  const b2 = empty(); b2[17] = 1; b2[10] = -1;
+  const [m] = E.genMoves(b2, 1, RU);
+  assert.equal(E.applyMove(b2, m, RU)[3], 2);
+});
+
+test('Russian draughts: capturing is mandatory but any sequence may be chosen (no maximum rule)', () => {
+  const b = empty(); b[42] = 1; b[35] = -1; b[21] = -1; b[40] = 1; b[33] = -1;
+  const ms = E.genMoves(b, 1, RU);
+  assert.ok(ms.every((m) => m.caps.length > 0), 'only captures');
+  assert.ok(ms.some((m) => m.caps.length === 1) && ms.some((m) => m.caps.length === 2), 'short and long captures both allowed');
+});
+
+test('Russian draughts: computer self-play finishes and only takes opponent pieces', () => {
+  let b = E.initBoard(RU), side = RU.first, n = 0;
+  while (n < 200 && E.genMoves(b, side, RU).length) {
+    const m = E.aiPick(b, side, 3, RU);
+    assert.ok(m.caps.every((c) => Math.sign(b[c]) === -side));
+    b = E.applyMove(b, m, RU); side = -side; n++;
+  }
+  assert.ok(n > 10);
 });

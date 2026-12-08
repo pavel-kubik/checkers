@@ -32,7 +32,7 @@ export class MatchLobby {
     server.addEventListener('close', () => { this.mm.close(server); try { server.close(1000, 'bye'); } catch {} });
     server.addEventListener('error', () => this.mm.close(server));
     const a = url.searchParams.get('a'), q = url.searchParams;
-    this.mm.connect(server, a, a === 'rejoin' ? rejoinParams(q.get('gid'), q.get('side'), q.get('host')) : q.get('code'));
+    this.mm.connect(server, a, a === 'rejoin' ? rejoinParams(q.get('gid'), q.get('side'), q.get('host')) : q.get('code'), q.get('v'));
     return new Response(null, { status: 101, webSocket: client });
   }
 }
