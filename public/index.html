@@ -334,12 +334,12 @@ details.code textarea{margin-bottom:10px}
 <script>
 {
 /*I18N*/
-// Localisation (T3.3; Portuguese T3.4, Russian and plurals T3.5, French T3.6, Turkish T3.7, Ukrainian T3.8, Italian T3.9, Dutch T3.10, Polish T3.11): every UI string lives in STR, English first. t(key,{name}) fills
+// Localisation (T3.3; Portuguese T3.4, Russian and plurals T3.5, French T3.6, Turkish T3.7, Ukrainian T3.8, Italian T3.9, Dutch T3.10, Polish T3.11, Czech T3.12): every UI string lives in STR, English first. t(key,{name}) fills
 // {name} placeholders and falls back to English, then to the key. The language is picked
 // once from the saved choice, else the browser languages, else English; the profile
 // editor switches it. Static markup carries data-i18n (text), data-i18n-aria (aria-label)
 // and data-i18n-ph (placeholder) keys; applyI18n() fills them.
-const LANGS={en:'English',es:'Español',pt:'Português (Brasil)',ru:'Русский',fr:'Français',tr:'Türkçe',uk:'Українська',it:'Italiano',nl:'Nederlands',pl:'Polski'};
+const LANGS={en:'English',es:'Español',pt:'Português (Brasil)',ru:'Русский',fr:'Français',tr:'Türkçe',uk:'Українська',it:'Italiano',nl:'Nederlands',pl:'Polski',cs:'Čeština'};
 const LANG_KEY='checkers.lang';
 const STR={
 en:{
@@ -1321,6 +1321,104 @@ pl:{
 'sig.setName':'Ustaw imię, aby mieć zweryfikowany profil','sig.signing':'Podpisuję wynik z przeciwnikiem...',
 'sig.noReply':'Wynik niepodpisany - przeciwnik nie odpowiedział','sig.oppUnverified':'Profil przeciwnika nie jest zweryfikowany - wynik niepodpisany',
 'sig.ok':'Wynik podpisany przez serwer - {s}','sig.fail':'Wynik niepodpisany: {e}'
+},
+cs:{
+'a.back':'Zpět','a.profile':'Profil','a.menu':'Herní menu','a.steps':'Kroky připojení','a.board':'Herní deska',
+'a.invite':'Kód pozvánky','a.answer':'Kód odpovědi','a.cam':'Náhled kamery','a.colour':'Barva {c}',
+'title.home':'Dáma','title.ai':'Počítač','title.online':'Hra online',
+'mode.local':'2 hráči','mode.ai':'Počítač','mode.online':'Online',
+'home.choose':'Vyber si, jak chceš hrát','home.local':'2 hráči na tomto zařízení','home.localSub':'Po každém tahu si předejte telefon',
+'home.ai':'Hrát proti počítači','home.aiSub':'Lehká, normální nebo těžká','home.online':'Hrát online',
+'home.onlineSub':'S kamarádem, peer-to-peer','home.onlineOff':'Vyžaduje připojení k internetu',
+'inst.install':'Nainstalovat aplikaci','inst.no':'Teď ne',
+'pwa.prompt':'Nainstaluj si Dámu do tohoto zařízení: otevřeš ji z plochy a offline zahraješ proti počítači nebo s kamarádem na stejném zařízení.',
+'pwa.ios':'Nainstaluj si Dámu: klepni na tlačítko Sdílet a pak na Přidat na plochu. Hra se pak otevře na celou obrazovku a funguje offline.',
+'ai.level':'Obtížnost','lvl.2':'Lehká','lvl.4':'Normální','lvl.6':'Těžká','ai.colour':'Tvoje barva','ai.redFirst':'Červené - táhnou první',
+'side.r':'Červené','side.w':'Bílé','btn.start':'Začít hru',
+'on.offline':'Jsi offline. Hra online potřebuje internet - hra na tomto zařízení a proti počítači funguje dál.',
+'on.quick':'Hrát s náhodným soupeřem','on.friend':'Hrát s kamarádem','on.manual':'Nebo si vyměňte kódy ručně (funguje bez serveru):',
+'on.host':'Založit hru','on.join':'Připojit se ke hře','on.roomCode':'Kód místnosti','on.share':'Sdílet odkaz','on.copy':'Kopírovat odkaz','on.copied':'Zkopírováno',
+'on.keepWait':'Čekat dál','on.invite':'Pozvat kamaráda','on.aiInstead':'Hrát proti počítači',
+'host.s1':'1. Ať to soupeř naskenuje fotoaparátem v telefonu, nebo mu pošli odkaz','host.copyCode':'Kopírovat kód',
+'host.show':'Zobrazit kód pozvánky','host.s2':'2. Naskenuj QR kód odpovědi z jeho obrazovky, nebo vlož jeho kód odpovědi','host.scan':'Skenovat odpověď',
+'host.ansPh':'Kód odpovědi...','host.connect':'Připojit',
+'join.s1':'1. Vlož kód pozvánky od hostitele','join.ph':'Kód pozvánky...','join.create':'Vytvořit odpověď',
+'join.s2':'2. Ať hostitel naskenuje tento QR kód odpovědi, nebo odpověď zkopíruj a pošli zpět, a pak čekej','join.show':'Zobrazit kód odpovědi','join.copy':'Kopírovat odpověď',
+'btn.retry':'Zkusit znovu','btn.cancel':'Zrušit','btn.back':'Zpět','btn.reconnect':'Znovu připojit','btn.discard':'Zahodit hru',
+'st.invite':'Pozvánka','st.waitAns':'Čekám na odpověď','st.connecting':'Připojování','st.connected':'Připojeno','st.sendAns':'Poslat odpověď',
+'st.find':'Najít soupeře','st.waitOpp':'Čekat na soupeře','st.share':'Sdílet odkaz','st.waitFriend':'Čekám na kamaráda','st.joinRoom':'Vstoupit do místnosti',
+'fail.expiredHost':'Pozvánka vypršela: do 10 minut nepřišla odpověď. Zkusit znovu vytvoří novou pozvánku.',
+'fail.expiredGuest':'Hostitel se do 10 minut nepřipojil. Zkus to znovu, nebo požádej hostitele o novou pozvánku.',
+'fail.nat':'Vaše zařízení se nemohla navzájem spojit. Některé sítě (mobilní data, Wi-Fi v kanceláři nebo ve škole, některé domácí routery) blokují přímá spojení. Zkuste to znovu s oběma zařízeními na stejné Wi-Fi, nebo přepněte jedno zařízení na jinou síť.',
+'fail.natRelay':' Ani přenosový server vás nedokázal spojit.',
+'fail.noreply':'Připojeno, ale druhá hra neodpověděla. Požádej soupeře, ať obnoví stránku, a zkus to znovu.',
+'fail.closed':'Soupeř odešel dřív, než hra začala.',
+'fail.nortc':'Tento prohlížeč neumí spojení peer-to-peer (WebRTC). Zkus aktuální Chrome, Safari nebo Firefox.',
+'fail.nomatch':'Rychlá hra teď není k dispozici. Vyměňte si kódy ručně - funguje to bez serveru.',
+'fail.noroom':'Tahle místnost už neexistuje. Místnost funguje jen jednou a vyprší po 10 minutách - požádej kamaráda o nový odkaz.',
+'fail.roomexp':'Místnost vypršela: do 10 minut se nikdo nepřipojil. Zkusit znovu vytvoří novou místnost.',
+'fail.nobody':'Do 10 minut se nikdo nepřipojil. Zkus to znovu a hledej dál, nebo pozvi kamaráda.',
+'fail.gone':'Soupeř odešel dřív, než hra začala. Zkus to znovu a najdi jiného soupeře.',
+'fail.norejoin':'Soupeř se do 10 minut znovu nepřipojil. Zkus to znovu a čekej dál, nebo hru zahoď.',
+'fail.other':'Něco se pokazilo.',
+'lob.idle':'Bez serveru: ty a soupeř si vyměníte dva kódy (chat, e-mail, cokoli). Hostitel pošle pozvánku, host pošle zpět odpověď.',
+'lob.idleMatch':'Zahraj si hned s náhodným soupeřem, nebo pošli kamarádovi krátký odkaz. Po spárování se spojíte peer-to-peer.',
+'lob.rejoin':'Znovu se připojuji: čekám na soupeře. I on musí otevřít hru a klepnout na Znovu připojit.',
+'lob.slow':'Teď nikdo není online. Čekej dál, pozvi kamaráda, nebo hraj proti počítači.',
+'lob.looking':'Hledám soupeře...','lob.roomMake':'Vytvářím místnost...','lob.roomJoin':'Vstupuji do místnosti kamaráda...',
+'lob.resHost':'Znovu se připojuji: připravuji novou pozvánku...',
+'lob.resGuest':'Znovu se připojuji: vlož novou pozvánku od soupeře, nebo otevři jeho nový odkaz s pozvánkou.',
+'lob.prep':'Připravuji tvou pozvánku...','lob.paste':'Vlož kód pozvánky od hostitele, nebo otevři jeho odkaz s pozvánkou.',
+'lob.roomWait':'Pošli tento odkaz nebo ukaž kamarádovi QR kód. Hra začne, jakmile ho otevře. Místnost platí 10 minut.',
+'lob.resPrefix':'Obnovuji tvou hru. ',
+'lob.waitHost':'Pošli pozvánku soupeři a pak níže naskenuj nebo vlož jeho odpověď. Pozvánka platí 10 minut.',
+'lob.waitGuest':'Pošli tuto odpověď zpět hostiteli. Spojíte se, jakmile ji naskenuje nebo vloží.',
+'lob.oppBack':'Soupeř je zpět - připojování...','lob.connecting':'Připojování k soupeři...',
+'lob.restoring':'Připojeno - obnovuji hru...','lob.exchanging':'Připojeno - výměna profilů...',
+'lob.starting':'Hotovo - hra začíná...','lob.readyHost':'Hotovo. Začni hru, kdy chceš.',
+'lob.readyGuest':'Hotovo. Čekám, až hostitel začne hru.',
+'lob.noSaved':'Soupeř už tuto hru nemá uloženou. Začni novou hru.',
+'opp.verified':'✓ Ověřené skóre: {s}','opp.unverified':'Neověřený profil - výsledek nebude podepsán','opp.local':'Místní profil (na této stránce není server)',
+'code.badAnswer':'To není platný kód odpovědi - požádej soupeře, ať ho zkopíruje znovu.',
+'code.badInvite':'To není platný kód pozvánky - požádej hostitele, ať ho zkopíruje znovu.',
+'code.gathering':'Zjišťuji údaje o síti...','inv.prep':'Připravuji pozvánku...',
+'inv.long':'Pozvánka je pro QR kód moc dlouhá - použij Sdílet odkaz nebo Kopírovat odkaz','ans.long':'Odpověď je pro QR kód moc dlouhá - použij Kopírovat odpověď',
+'qr.room':'QR kód místnosti - naskenuj ho fotoaparátem telefonu a připoj se','qr.invite':'QR kód pozvánky - naskenuj ho fotoaparátem telefonu a připoj se',
+'qr.answer':'QR kód odpovědi - hostitel ho naskenuje tlačítkem Skenovat odpověď','share.text':'Zahraj si se mnou dámu - otevři odkaz a připoj se',
+'scan.ttl':'Skenovat odpověď','scan.starting':'Spouštím kameru...',
+'scan.blocked':'Přístup ke kameře byl zablokován. Povol kameru pro tuto stránku, nebo vlož kód odpovědi.',
+'scan.noCam':'Žádná kamera není k dispozici. Vlož kód odpovědi.',
+'scan.point':'Namiř kameru na QR kód odpovědi na soupeřově obrazovce.',
+'scan.own':'To je tvoje pozvánka. Naskenuj QR kód odpovědi na soupeřově obrazovce.',
+'scan.notAnswer':'Tento QR kód není kód odpovědi. Naskenuj QR kód odpovědi v druhé hře.',
+'game.toMove':'Na tahu','game.result':'Výsledek','game.moves':'Tahy','game.noMoves':'Zatím žádné tahy',
+'game.pieces':'{n} kámen|{n} kameny|{n} kamenů','game.kings':', {n} dáma|, {n} dámy|, {n} dam','game.k':'D',
+'drop.codes':'Pozice uložena. Pro pokračování si vyměňte nové kódy.','drop.tap':'Pozice uložena. Klepni na Znovu připojit - soupeř také.',
+'g.drawR':'Remíza - {reason}','g.winsR':'Vyhrává {name} ({reason})','g.reconnecting':'Znovu se připojuji...','g.lost':'Spojení ztraceno',
+'g.oppGone':'Soupeř se odpojil','g.thinking':'Počítač přemýšlí...','g.yourMove':'Jsi na tahu','g.toMove':'Na tahu: {name}',
+'g.capture':' - braní je povinné',
+'menu.undo':'Vrátit tah','menu.resign':'Vzdát se','menu.new':'Nová hra','menu.home':'Domů','menu.close':'Zavřít',
+'over.head':'Konec hry','over.view':'Zobrazit desku','res.draw':'Remíza','res.win':'Výhra!','res.lose':'Prohra','res.wins':'Vyhrává {name}',
+'rm.rematch':'Odveta','rm.left':'Soupeř odešel','rm.signing':'Podepisuji výsledek...','rm.swap':'Odveta - výměna barev','rm.starting':'Začínáme...',
+'reason.noMoves':'žádné tahy','reason.quiet':'40 tahů bez postupu','reason.resigned':'{side} se vzdaly','reason.left':'{side} opustily hru',
+'end.sending':'Dávám vědět soupeři...','end.ok':'Soupeř informován ✓','end.failed':'Soupeře se nepodařilo zastihnout',
+'leave.ttl':'Opustit tuto hru?','leave.stay':'Hrát dál','leave.go':'Opustit hru','leave.local':'Rozehraná hra se ztratí.',
+'leave.resign':'Odchodem tuto hru vzdáváš - soupeř vyhrává.','leave.giveUp':'Odchodem tuto hru vzdáváš - znovu se připojit nepůjde.',
+'b.waitSign':'Chvilku - podepisuji poslední výsledek','b.lostTap':'Spojení ztraceno - klepni na Znovu připojit','b.youPlay':'Hraješ za {side}',
+'b.reconnected':'Znovu připojeno - hraješ za {side}',
+'resume':'Hra se soupeřem {opp} byla přerušena po {n} tahu. Hraješ za {side}.|Hra se soupeřem {opp} byla přerušena po {n} tazích. Hraješ za {side}.|Hra se soupeřem {opp} byla přerušena po {n} tazích. Hraješ za {side}.',
+'p.you':'Ty','p.opp':'Soupeř','p.computer':'Počítač ({lvl})','p.setName':'Nastavit jméno','p.local':'Místní','p.won':'{side} vyhrály',
+'prof.ttl':'Tvůj profil','prof.name':'Jméno','prof.colour':'Barva','prof.country':'Země','prof.search':'Hledat zemi',
+'prof.lang':'Jazyk','prof.device':'Toto zařízení (všechny režimy)','prof.wins':'Výhry','prof.losses':'Prohry','prof.draws':'Remízy',
+'prof.recent':'Poslední hry','prof.reset':'Vynulovat statistiky','prof.save':'Uložit','prof.noFlag':'Bez vlajky','prof.noCountry':'Žádná země nenalezena',
+'prof.nowNone':'- bez vlajky','h.w':'Výhra','h.l':'Prohra','h.d':'Remíza','h.none':'Zatím žádné hry',
+'v.local':'Pouze místní profil: otevři online verzi a získej profil podepsaný serverem.','v.ok':'Ověřeno serverem','v.version':'verze',
+'v.record':'Podepsané online skóre:','v.err':'Chyba serveru: {e}','v.save':'Ulož jméno a zaregistruj podepsaný profil.',
+'store.ok':'Uloženo jen v tomto prohlížeči (localStorage).','store.no':'Úložiště není k dispozici - profil vydrží, dokud stránku nezavřeš.',
+'stats':'{w}V {l}P {d}R','stats.w':'V','stats.l':'P','stats.d':'R','badge.unverified':'neověřeno',
+'sig.setName':'Nastav si jméno a získej ověřený profil','sig.signing':'Podepisuji výsledek se soupeřem...',
+'sig.noReply':'Výsledek nepodepsán - soupeř neodpověděl','sig.oppUnverified':'Profil soupeře není ověřený - výsledek nepodepsán',
+'sig.ok':'Výsledek podepsán serverem - {s}','sig.fail':'Výsledek nepodepsán: {e}'
 }
 };
 let LANG='en';
@@ -1335,7 +1433,9 @@ const PLURAL_RULES={
   // Turkish keeps the noun singular after a number (1 taş, 2 taş): one form.
   tr:()=>0,
   // Polish 1|2-4|5+ like Russian, but only exactly 1 is singular (21 pionków, not 21 pionek).
-  pl:n=>{const a=Math.abs(n)%100,b=a%10;return Math.abs(n)===1?0:b>=2&&b<=4&&(a<12||a>14)?1:2;}
+  pl:n=>{const a=Math.abs(n)%100,b=a%10;return Math.abs(n)===1?0:b>=2&&b<=4&&(a<12||a>14)?1:2;},
+  // Czech 1|2-4|5+ by the whole number only (1 kámen, 2 kameny, 5 kamenů, 22 kamenů).
+  cs:n=>{const a=Math.abs(n);return a===1?0:a>=2&&a<=4?1:2;}
 };
 // Ukrainian uses the same 1|2-4|5+ rule as Russian (1 хід, 2 ходи, 5 ходів).
 PLURAL_RULES.uk=PLURAL_RULES.ru;
@@ -1350,10 +1450,12 @@ function t(k,v){
 }
 // t() for a count: tn('game.pieces',3) -> "3 pieces".
 const tn=(k,n,v)=>t(k,Object.assign({},v,{n}));
+// Languages without their own table that read a close one: Slovak readers get Czech.
+const LANG_ALIAS={sk:'cs'};
 // Saved choice first, then the browser languages by base tag ("es-MX" -> es), else English.
 function pickLang(saved,langs){
   if(typeof saved==='string'&&STR[saved])return saved;
-  for(const l of langs||[]){const b=String(l||'').toLowerCase().split(/[-_]/)[0];if(STR[b])return b;}
+  for(const l of langs||[]){const t0=String(l||'').toLowerCase().split(/[-_]/)[0],b=LANG_ALIAS[t0]||t0;if(STR[b])return b;}
   return 'en';
 }
 const setLang=l=>{LANG=STR[l]?l:'en';return LANG;};
