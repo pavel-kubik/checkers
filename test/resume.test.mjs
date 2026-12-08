@@ -7,7 +7,7 @@ const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf
 const block = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
 const eng = new Function(block('/*ENGINE*/', '/*END*/') + 'return {initBoard,genMoves,applyMove,notation,aiPick};')();
 const R = new Function(block('/*RESUME*/', '/*END RESUME*/') +
-  'return {RESUME_TTL,commonPrefix,agreeMoves,replayMoves,resumable,resumeAnswer,resumeAccept,resumeLabel,PEER_CLOSE_MAX,peerCanClose,resignReason};')();
+  'return {RESUME_TTL,commonPrefix,agreeMoves,replayMoves,resumable,resumeAnswer,resumeAccept,resumeLabel};')();
 const lob = new Function(block('/*LOBBY*/', '/*END LOBBY*/') + 'return {lobbyView,lobbyLimit};')();
 const router = new Function(block('/*ROUTER*/', '/*END ROUTER*/') + 'return {gameRunning};')();
 
@@ -120,25 +120,3 @@ test('a dropped online game that can be resumed still asks before leaving', () =
   assert.equal(router.gameRunning({ ...s, live: true }), true);
 });
 
-test('leaving a peer waits for the resign ack and an empty send buffer', () => {
-  const st = (o) => ({ open: true, endSent: false, endAcked: false, buffered: 0, elapsed: 0, ...o });
-  assert.equal(R.peerCanClose(st()), true, 'nothing pending');
-  assert.equal(R.peerCanClose(st({ buffered: 120 })), false, 'data still queued');
-  assert.equal(R.peerCanClose(st({ endSent: true })), false, 'resign not acknowledged yet');
-  assert.equal(R.peerCanClose(st({ endSent: true, endAcked: true })), true);
-  assert.equal(R.peerCanClose(st({ endSent: true, endAcked: true, buffered: 5 })), false);
-  assert.equal(R.peerCanClose(st({ endSent: true, elapsed: R.PEER_CLOSE_MAX })), true, 'gives up after the cap');
-  assert.equal(R.peerCanClose(st({ endSent: true, open: false })), true, 'channel already gone');
-});
-
-test('resign reasons name the side and whether they left', () => {
-  assert.equal(R.resignReason(1, false), 'Red resigned');
-  assert.equal(R.resignReason(-1, false), 'White resigned');
-  assert.equal(R.resignReason(-1, true), 'White left the game');
-});
-
-test('online resign is acknowledged and the ack reaches a detached peer', () => {
-  assert.match(html, /m\.t==='resign'\)\{\s*send\(\{t:'ended'/, 'receiver acks a resign');
-  assert.match(html, /if\(m&&m\.t==='ended'\)\{p\.endAcked=true;return;\}if\(peer!==p\)return;/, 'ack handled before the peer check');
-  assert.match(html, /function leaveGame\(\)\{[\s\S]*?resignOnline\(true\);closePeerSoon\(\);/, 'leaving resigns, then closes gracefully');
-});

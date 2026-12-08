@@ -278,6 +278,7 @@ details.code textarea{margin-bottom:10px}
   <p class="small" style="margin:0">Game over</p>
   <h2 id="overTtl"></h2>
   <p id="overSub" style="margin:0 0 4px"></p>
+  <p class="small" id="overEnd" style="margin:0" role="status" hidden></p>
   <p class="small" id="overRes" style="margin:0" hidden></p>
   <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
     <button class="b" id="overRematch" style="min-height:52px;font-size:17px">Rematch</button>
@@ -609,8 +610,12 @@ function resumeAccept(r,m,eng){
   const agreed=agreeMoves(m.moves,r.moves);
   return agreed.length===m.moves.length&&commonPrefix(agreed,m.moves)===agreed.length&&!!replayMoves(m.moves,eng);
 }
-// Leaving a peer: close only once a sent resign is acknowledged and the send buffer is
-// empty, or after PEER_CLOSE_MAX ms, so the last message is not cut off by pc.close().
+const resumeLabel=r=>'Game vs '+(r.opp||'Opponent')+' was interrupted after '+r.moves.length+(r.moves.length===1?' move':' moves')+'. You play '+(r.side===1?'Red':'White')+'.';
+/*END RESUME*/
+/*PEEREND*/
+// Ending an online game: the resigner sends {t:'resign'}, the opponent answers {t:'ended'}.
+// The connection is closed only once that ack is in and the send buffer is empty, or after
+// PEER_CLOSE_MAX ms, so going Home right after resigning cannot cut the message off.
 const PEER_CLOSE_MAX=3000;
 function peerCanClose(s){
   if(!s.open||s.elapsed>=PEER_CLOSE_MAX)return true;
@@ -618,8 +623,32 @@ function peerCanClose(s){
 }
 // Text for a resign message: an explicit resign, or leaving a running game.
 const resignReason=(side,left)=>(side===1?'Red':'White')+(left?' left the game':' resigned');
-const resumeLabel=r=>'Game vs '+(r.opp||'Opponent')+' was interrupted after '+r.moves.length+(r.moves.length===1?' move':' moves')+'. You play '+(r.side===1?'Red':'White')+'.';
-/*END RESUME*/
+// Game-over line for the resigner: sending -> ok (ack) or failed (no ack in time / no channel).
+const resignNote=st=>st==='sending'?'Telling your opponent...':st==='ok'?'Opponent notified \u2713':st==='failed'?'Could not reach your opponent':'';
+// Send a resign on peer p. env: {later(fn,ms), changed()} - changed() runs on every state change.
+function sendResign(p,msg,env){
+  const dc=p.dc;p.endSent=true;
+  if(!dc||dc.readyState!=='open'){p.endState='failed';env.changed();return false;}
+  try{dc.send(JSON.stringify(msg));}catch(e){p.endState='failed';env.changed();return false;}
+  p.endState='sending';env.changed();
+  env.later(()=>{if(p.endState==='sending'){p.endState='failed';env.changed();}},PEER_CLOSE_MAX);
+  return true;
+}
+// The opponent's {t:'ended'} arrived on peer p.
+function onEndAck(p,env){p.endAcked=true;if(p.endState!=='ok'){p.endState='ok';env.changed();}}
+// Close peer p's channel and connection once peerCanClose allows it. env: {now(), later(fn,ms)}.
+function closeWhenDone(p,env){
+  const dc=p.dc,t0=env.now();
+  const tick=()=>{
+    const open=!!(dc&&dc.readyState==='open');
+    if(peerCanClose({open,endSent:!!p.endSent,endAcked:!!p.endAcked,buffered:open?dc.bufferedAmount:0,elapsed:env.now()-t0})){
+      p.closed=true;try{dc&&dc.close();}catch(e){}try{p.pc&&p.pc.close();}catch(e){}return;
+    }
+    env.later(tick,50);
+  };
+  tick();
+}
+/*END PEEREND*/
 
 // ---------- storage / profile ----------
 /*PROFILE*/
@@ -781,6 +810,7 @@ function renderOver(){
   const r=rematchState({mode,live:!!(peer&&peer.live),signing:signingPending()});
   $('overRematch').textContent=r.label;$('overRematch').disabled=!r.on;
   const res=$('resLine').textContent;$('overRes').hidden=!res;$('overRes').textContent=res;
+  const end=mode==='online'&&peer?resignNote(peer.endState):'';$('overEnd').hidden=!end;$('overEnd').textContent=end;
 }
 function closeOver(){if($('overDlg').open)$('overDlg').close();}
 const reducedMotion=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1228,7 +1258,7 @@ function wireDC(dc){
     if(inLobby()){peer.live=false;lobbyFail('closed','Data channel closed by the other side before the game started');return;}
     onDrop(p);
   };
-  dc.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&m.t==='ended'){p.endAcked=true;return;}if(peer!==p)return;onMsg(m);};
+  dc.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&m.t==='ended'){onEndAck(p,PEER_ENV);return;}if(peer!==p)return;onMsg(m);};
 }
 // The channel dropped during a game: keep the position and offer Reconnect.
 function onDrop(p){
@@ -1238,7 +1268,7 @@ function onDrop(p){
   render();
 }
 function startOnline(mySide,gid){
-  peer.mySide=mySide;peer.gid=gid;setRes('');closeOver();anim=null;
+  peer.mySide=mySide;peer.gid=gid;setRes('');closeOver();anim=null;peer.endSent=peer.endAcked=false;peer.endState=null;
   mode='online';started=true;undoStack=[];if(peer.host)track('game_online');
   if(L.phase!=='idle'){clearTimeout(lobT);L.phase='idle';L.role=null;L.resume=false;L.via=null;L.owner=false;}closeMatch();
   // via: the game was paired by the server, so a reconnect goes through the server as well.
@@ -1255,7 +1285,7 @@ function reconnect(){
 }
 // Rebuild the saved game from the agreed move list and continue it.
 function resumeGame(moves){
-  const R=RS;peer.mySide=R.side;peer.gid=R.gid;setRes('');closeOver();anim=null;
+  const R=RS;peer.mySide=R.side;peer.gid=R.gid;setRes('');closeOver();anim=null;peer.endSent=peer.endAcked=false;peer.endState=null;
   mode='online';started=true;undoStack=[];sel=null;
   clearTimeout(lobT);L.phase='idle';L.role=null;L.resume=false;
   // Moves both sides already had are replayed silently; moves this device missed are
@@ -1302,24 +1332,14 @@ function onMsg(m){
   else if(m.t==='rematch'){if(peer.host&&started){if(signingPending())return setTimeout(()=>onMsg(m),500);const s=-peer.mySide,gid=b64u(crypto.getRandomValues(new Uint8Array(12)));startOnline(s,gid);send({t:'start',side:-s,gid});}}
 }
 // Resign this online game: tell the opponent (they acknowledge with "ended") and finish here.
+const PEER_ENV={now:()=>Date.now(),later:(f,ms)=>setTimeout(f,ms),changed:()=>{if($('overDlg').open)renderOver();}};
 function resignOnline(left){
   const s=peer.mySide;
-  send({t:'resign',gid:peer.gid||'',left:!!left});peer.endSent=true;
+  sendResign(peer,{t:'resign',gid:peer.gid||'',left:!!left},PEER_ENV);
   finish(-s,resignReason(s,left));
 }
 // Detach the peer now but close the connection only when peerCanClose allows it.
-function closePeerSoon(){
-  const p=peer;if(!p)return;peer=null;
-  const dc=p.dc,t0=Date.now();
-  const tick=()=>{
-    const open=!!(dc&&dc.readyState==='open');
-    if(peerCanClose({open,endSent:!!p.endSent,endAcked:!!p.endAcked,buffered:open?dc.bufferedAmount:0,elapsed:Date.now()-t0})){
-      try{dc&&dc.close();}catch(e){}try{p.pc.close();}catch(e){}return;
-    }
-    setTimeout(tick,50);
-  };
-  tick();
-}
+function closePeerSoon(){const p=peer;if(!p)return;peer=null;closeWhenDone(p,PEER_ENV);}
 function closePeer(){if(peer){try{peer.dc&&peer.dc.close();}catch(e){}try{peer.pc.close();}catch(e){}}peer=null;}
 async function startHost(resume){
   closePeer();$('ansBox').hidden=true;$('answerIn').value='';$('offerOut').value='';showInvite(''); // never show an old invite

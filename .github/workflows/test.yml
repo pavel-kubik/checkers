@@ -17,3 +17,18 @@ jobs:
         with:
           node-version: 22
       - run: node --test
+
+  # Two real Chromium browsers play online through the dev server (scripts/e2e-online.mjs).
+  # Playwright is installed outside the repo for this job only - it is not a project dependency.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-package-lock playwright@1.63.0
+      - run: '"$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium'
+      - run: node scripts/e2e-online.mjs
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
