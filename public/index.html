@@ -123,6 +123,10 @@ dialog::backdrop{background:#000a}
 .qr{background:#fff;color:#123528;border-radius:10px;width:min(100%,340px);aspect-ratio:1;margin:4px auto 0;display:grid;place-items:center;text-align:center;padding:0;overflow:hidden}
 .qr svg{display:block;width:100%;height:100%}
 .qr .small{color:#3b5a4c;padding:16px}
+.dlgttl{margin:0 0 10px;font-size:1.15rem}
+.scanbox{position:relative;width:100%;aspect-ratio:1;max-height:60vh;background:#000;border-radius:10px;overflow:hidden;margin-bottom:8px}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.scanframe{position:absolute;inset:14%;border:3px solid #fffc;border-radius:12px;box-shadow:0 0 0 999px #0005}
 details.code summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 details.code textarea{margin-bottom:10px}
 [hidden]{display:none!important}
@@ -171,8 +175,9 @@ details.code textarea{margin-bottom:10px}
         <div class="qr" id="inviteQr"></div>
         <div class="row" style="margin:8px 0 6px"><button class="b" id="shareLink" hidden>Share link</button><button class="b g" id="cpLink">Copy link</button><button class="b g" id="cpOffer">Copy code</button></div>
         <details class="code"><summary class="small">Show invite code</summary><textarea id="offerOut" readonly aria-label="Invite code"></textarea></details>
-        <p class="small">2. Paste their answer code</p>
-        <textarea id="answerIn" placeholder="Answer code..."></textarea>
+        <p class="small">2. Scan the answer QR on their screen, or paste their answer code</p>
+        <div class="row" style="margin-bottom:6px"><button class="b" id="scanBtn" hidden>Scan answer</button></div>
+        <textarea id="answerIn" placeholder="Answer code..." aria-label="Answer code"></textarea>
         <div class="row" style="margin-top:6px"><button class="b" id="connectBtn">Connect</button></div>
       </div>
       <div id="onJoin" hidden>
@@ -180,8 +185,9 @@ details.code textarea{margin-bottom:10px}
         <textarea id="offerIn" placeholder="Invite code..."></textarea>
         <div class="row" style="margin:6px 0 10px"><button class="b" id="answerBtn">Create answer</button></div>
         <div id="ansBox" hidden>
-          <p class="small">2. Send this answer back to the host, then wait</p>
-          <textarea id="answerOut" readonly></textarea>
+          <p class="small">2. Let the host scan this answer QR, or copy the answer and send it back, then wait</p>
+          <div class="qr" id="answerQr" hidden></div>
+          <details class="code"><summary class="small">Show answer code</summary><textarea id="answerOut" readonly aria-label="Answer code"></textarea></details>
           <div class="row" style="margin-top:6px"><button class="b g" id="cpAnswer">Copy answer</button></div>
         </div>
       </div>
@@ -240,6 +246,13 @@ details.code textarea{margin-bottom:10px}
   </div>
 </dialog>
 
+<dialog id="scanDlg" aria-labelledby="scanTtl">
+  <h2 id="scanTtl" class="dlgttl">Scan answer</h2>
+  <div class="scanbox"><video id="scanVid" playsinline muted aria-label="Camera preview"></video><span class="scanframe" aria-hidden="true"></span></div>
+  <p class="small" id="scanMsg" role="status" aria-live="polite">Point the camera at the answer QR on your opponent's screen.</p>
+  <div class="row"><button class="b g" id="scanCancel">Cancel</button></div>
+</dialog>
+
 <dialog id="profDlg">
   <form method="dialog" id="profForm">
     <h2 style="margin:0 0 12px;font-size:20px">Your profile</h2>
@@ -262,6 +275,7 @@ details.code textarea{margin-bottom:10px}
 <div class="banner" id="banner"></div>
 
 <script src="vendor/qr.js"></script>
+<script src="vendor/qr-scan.js"></script>
 <script>
 {
 /*ENGINE*/
@@ -641,6 +655,7 @@ function showScreen(s){
   document.body.classList.toggle('ingame',s==='game');
   $('profBtn').hidden=s==='game';$('menuBtn').hidden=s!=='game';
   if(s!=='game'){closeMenu();closeOver();}
+  if(s!=='setup-online')stopScan();
   $('title').textContent=s==='game'?TITLE_GAME[mode]:TITLES[s];
   if(s==='game')render();
   window.scrollTo(0,0);
@@ -866,7 +881,7 @@ function lobbyFail(reason){
   if(L.phase==='idle'||L.phase==='failed')return;
   const at=PHASE_STEP[L.phase]||0;closePeer();lobby('failed',{reason,failedAt:at});
 }
-function lobbyReset(){closePeer();$('ansBox').hidden=true;lobby('idle',{role:null,reason:'',opp:false,relay:false});}
+function lobbyReset(){stopScan();closePeer();$('ansBox').hidden=true;lobby('idle',{role:null,reason:'',opp:false,relay:false});}
 function renderLobby(){
   const v=lobbyView(L),ol=$('lobSteps');
   ol.hidden=!v.steps;
@@ -958,10 +973,11 @@ function startJoin(code){
   lobby('invite',{role:'guest',opp:false,reason:''});
 }
 $('hostBtn').onclick=startHost;
-$('connectBtn').onclick=async()=>{
-  try{const o=await unpack($('answerIn').value);if(o.t!=='a')throw 0;await peer.pc.setRemoteDescription({type:'answer',sdp:o.sdp});lobby('connecting');}
-  catch(e){setConn('That is not a valid answer code - ask your opponent to copy it again.','bad');}
-};
+async function connectAnswer(){
+  try{const o=await unpack($('answerIn').value);if(o.t!=='a')throw 0;await peer.pc.setRemoteDescription({type:'answer',sdp:o.sdp});lobby('connecting');return true;}
+  catch(e){setConn('That is not a valid answer code - ask your opponent to copy it again.','bad');return false;}
+}
+$('connectBtn').onclick=connectAnswer;
 $('joinBtn').onclick=()=>startJoin();
 $('answerBtn').onclick=async()=>{
   let o;try{o=await unpack($('offerIn').value);if(o.t!=='o')throw 0;}catch(e){setConn('That is not a valid invite code - ask the host to copy it again.','bad');return;}
@@ -970,10 +986,11 @@ $('answerBtn').onclick=async()=>{
   pc.ondatachannel=e=>wireDC(e.channel);
   await pc.setRemoteDescription({type:'offer',sdp:o.sdp});
   await pc.setLocalDescription(await pc.createAnswer());
-  $('ansBox').hidden=false;$('answerOut').value='Gathering network info...';
+  $('ansBox').hidden=false;$('answerOut').value='Gathering network info...';showAnswerQr('');
   await gathered(pc);
   if(!peer||peer.pc!==pc)return;
   $('answerOut').value=await pack({t:'a',sdp:pc.localDescription.sdp});
+  showAnswerQr($('answerOut').value);
   if(L.phase==='invite')lobby('wait');
 };
 $('lobCancel').onclick=lobbyReset;
@@ -1003,6 +1020,70 @@ function showInvite(code){
 if(navigator.share)$('shareLink').hidden=false;
 $('shareLink').onclick=async()=>{try{await navigator.share({title:'Checkers',text:'Play checkers with me - open the link to join',url:inviteLink($('offerOut').value)});}catch(e){}};
 $('cpLink').onclick=e=>copy(inviteLink($('offerOut').value),e.target);
+
+// Answer back by QR: the guest shows the answer as a QR code, the host scans it with
+// the camera (BarcodeDetector where the browser has it, else the vendored qr-scan.js).
+function showAnswerQr(code){
+  const box=$('answerQr');
+  if(!window.QR||!code){box.hidden=true;return;}
+  box.hidden=false;
+  try{box.innerHTML=QR.toSVG(QR.encode(code,{ecl:'L'}),{label:'Answer QR code - the host scans it with Scan answer'});}
+  catch(e){box.innerHTML='<span class="small">Answer too long for a QR code - use Copy answer</span>';}
+}
+const canScan=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&(window.BarcodeDetector||window.QRScan));
+$('scanBtn').hidden=!canScan;
+let scan=null;
+function stopScan(){
+  if(!scan)return;
+  const s=scan;scan=null;clearTimeout(s.timer);
+  if(s.stream)s.stream.getTracks().forEach(t=>t.stop());
+  $('scanVid').srcObject=null;
+  if($('scanDlg').open)$('scanDlg').close();
+}
+async function makeDetector(){
+  try{if(window.BarcodeDetector&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))return new BarcodeDetector({formats:['qr_code']});}catch(e){}
+  return null;
+}
+async function readFrame(s,v){
+  if(s.det){try{const r=await s.det.detect(v);return r.length?r[0].rawValue:null;}catch(e){s.det=null;}}
+  if(!window.QRScan||!v.videoWidth)return null;
+  const k=Math.min(1,800/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*k),h=Math.round(v.videoHeight*k);
+  s.cv=s.cv||document.createElement('canvas');s.cv.width=w;s.cv.height=h;
+  const cx=s.cv.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,w,h);
+  return QRScan.scan(cx.getImageData(0,0,w,h));
+}
+async function startScan(){
+  stopScan();
+  const s={stream:null,det:null,timer:0,cv:null};scan=s;
+  $('scanMsg').textContent='Starting the camera...';$('scanMsg').classList.remove('bad');
+  $('scanDlg').showModal();
+  try{s.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false});}
+  catch(e){
+    if(scan!==s)return;
+    $('scanMsg').textContent=e&&e.name==='NotAllowedError'?'Camera access was blocked. Allow the camera for this page, or paste the answer code instead.':'No camera available. Paste the answer code instead.';
+    $('scanMsg').classList.add('bad');return;
+  }
+  if(scan!==s){s.stream.getTracks().forEach(t=>t.stop());return;}
+  const v=$('scanVid');v.srcObject=s.stream;try{await v.play();}catch(e){}
+  s.det=await makeDetector();
+  $('scanMsg').textContent='Point the camera at the answer QR on your opponent\'s screen.';
+  const tick=async()=>{
+    if(scan!==s)return;
+    let txt=null;try{txt=await readFrame(s,v);}catch(e){}
+    if(scan!==s)return;
+    if(txt){
+      let o=null;try{o=await unpack(txt);}catch(e){}
+      if(o&&o.t==='a'){$('answerIn').value=txt.trim();stopScan();connectAnswer();return;}
+      $('scanMsg').textContent=o&&o.t==='o'?'That is your invite. Scan the answer QR on your opponent\'s screen.':'That QR is not an answer code. Scan the answer QR in the other game.';
+    }
+    s.timer=setTimeout(tick,180);
+  };
+  tick();
+}
+$('scanBtn').onclick=startScan;
+$('scanCancel').onclick=stopScan;
+$('scanDlg').addEventListener('close',stopScan);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScan();});
 
 // ---------- boot ----------
 renderChip();G=freshGame();renderLobby();
