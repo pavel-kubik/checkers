@@ -35,6 +35,13 @@ id = "13c8f19308bd4f4d92af78f7a7916ecc"  # CHECKERS_PROFILES_preview
 name = "MATCH"
 class_name = "MatchLobby"
 
+# Previews do not inherit production bindings: bind MATCH again so quick match and
+# rooms work on Worker Previews. Cloudflare gives each Preview its own Durable Object
+# namespace and storage (classes and migrations stay at the top level).
+[[previews.durable_objects.bindings]]
+name = "MATCH"
+class_name = "MatchLobby"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["MatchLobby"]

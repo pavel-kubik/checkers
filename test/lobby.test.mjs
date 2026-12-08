@@ -133,3 +133,8 @@ test('matchDetail explains why the matchmaking socket failed', () => {
   assert.match(dbg.matchDetail({ http: { url: 'u', error: 'TypeError: Failed to fetch' } }), /request failed: TypeError/);
   assert.equal(dbg.matchDetail({ server: 'full' }), 'Server error: full');
 });
+
+test('wrangler.toml binds MATCH for Worker Previews too', () => {
+  const toml = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  assert.match(toml, /\[\[previews\.durable_objects\.bindings\]\]\s*\nname = "MATCH"\s*\nclass_name = "MatchLobby"/);
+});
