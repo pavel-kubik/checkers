@@ -47,8 +47,8 @@ test('t fills placeholders and falls back to English, then to the key', () => {
 
 test('pickLang: saved choice, then browser languages by base tag, else English', () => {
   assert.equal(I.pickLang(null, ['es-MX', 'en-US']), 'es');
-  assert.equal(I.pickLang(null, ['fr-FR', 'es']), 'es', 'first supported language wins');
-  assert.equal(I.pickLang(null, ['fr-FR', 'de']), 'en');
+  assert.equal(I.pickLang(null, ['de-DE', 'es']), 'es', 'first supported language wins');
+  assert.equal(I.pickLang(null, ['de-DE', 'ja']), 'en');
   assert.equal(I.pickLang('en', ['es-ES']), 'en', 'a saved choice beats the browser');
   assert.equal(I.pickLang('es', []), 'es');
   assert.equal(I.pickLang('klingon', ['es_AR']), 'es', 'an unknown saved value is ignored');
@@ -208,5 +208,37 @@ test('Russian reaches the game-over dialog, the lobby and the resume prompt', ()
   const L = { role: 'host', phase: 'wait', reason: '', failedAt: 0, relay: false, opp: false };
   assert.deepEqual(G.lobbySteps(L).map((s) => s.label), ['Приглашение', 'Ждём ответ', 'Связь', 'Готово']);
   assert.equal(G.lobbyView({ ...L, phase: 'failed', reason: 'weird' }).msg, 'Что-то пошло не так.');
+  G.setLang('en');
+});
+
+test('French (T3.6): detection for France, Belgium, West Africa and Canada, 0 and 1 are singular', () => {
+  assert.equal(I.LANGS.fr, 'Français');
+  for (const l of ['fr', 'fr-FR', 'fr-BE', 'fr-CA', 'fr_SN', 'fr-CI', 'fr-CH']) assert.equal(I.pickLang(null, [l]), 'fr', l);
+  assert.equal(I.pickLang(null, ['wo-SN', 'fr-SN', 'en']), 'fr', 'French as a second browser language');
+  assert.equal(I.pickLang(null, ['nl-BE', 'fr-BE']), 'fr', 'Belgium: no Dutch table yet, French next');
+  assert.equal(I.pickLang('en', ['fr-FR']), 'en', 'a saved choice still wins');
+  assert.deepEqual([0, 1, 2, 12].map((n) => I.pluralForm('fr', n)), [0, 0, 1, 1]);
+  for (const [k, v] of Object.entries(I.STR.fr)) assert.doesNotMatch(v, / [:!?]/, `${k}: a no-break space goes before : ! ? so they never wrap alone`);
+  I.setLang('fr');
+  assert.deepEqual([0, 1, 2, 12].map((n) => I.tn('game.pieces', n)), ['0 pion', '1 pion', '2 pions', '12 pions']);
+  assert.deepEqual([1, 3].map((n) => I.tn('game.kings', n)), [', 1 dame', ', 3 dames']);
+  assert.equal(I.t('res.win'), 'Vous avez gagné\u00a0!');
+  assert.equal(I.t('b.youPlay', { side: I.sideName(-1) }), 'Vous jouez les Blancs');
+  assert.equal(I.t('res.wins', { name: 'Swift Otter 42' }), 'Victoire\u00a0: Swift Otter 42');
+  assert.equal(I.t('stats', { w: 3, l: 1, d: 2 }), '3V 1D 2N');
+  I.setLang('en');
+});
+
+test('French reaches the game-over dialog, the lobby and the resume prompt', () => {
+  const G = load(block('/*GAMEUI*/', '/*END GAMEUI*/') + block('/*LOBBY*/', '/*END LOBBY*/') + block('/*PEEREND*/', '/*END PEEREND*/') +
+    block('/*RESUME*/', '/*END RESUME*/'), ',resultText,lobbyView,lobbySteps,resignReason,resumeLabel');
+  G.setLang('fr');
+  assert.deepEqual(G.resultText({ winner: -1, reason: G.resignReason(1, false) }, 1, {}), { title: 'Vous avez perdu', sub: 'Les Rouges ont abandonné' });
+  const L = { role: 'host', phase: 'wait', reason: '', failedAt: 0, relay: false, opp: false };
+  assert.deepEqual(G.lobbySteps(L).map((s) => s.label), ['Inviter', 'Attente réponse', 'Connexion', 'Connecté']);
+  assert.equal(G.lobbyView({ ...L, phase: 'failed', reason: 'weird' }).msg, 'Une erreur s\'est produite.');
+  const rec = { opp: 'Ana', side: 1, moves: [[1, 2]] };
+  assert.equal(G.resumeLabel(rec), 'La partie contre Ana a été interrompue après 1 coup. Vous jouez les Rouges.');
+  assert.equal(G.resumeLabel({ ...rec, moves: [[1, 2], [3, 4]] }), 'La partie contre Ana a été interrompue après 2 coups. Vous jouez les Rouges.');
   G.setLang('en');
 });
