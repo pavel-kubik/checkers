@@ -135,10 +135,6 @@ Depends: T3.5
 Depends: T3.3
 - English stays a full option there (it is an official language); detect `fil` and `tl`.
 
-### T3.14 Arabic - Middle East, North Africa
-Depends: T3.3
-- Right-to-left layout (`dir="rtl"`, mirrored bars and back arrow; the board itself is not mirrored), checked at 360 px.
-
 ## M4 - Rule variants by country
 Business value: players worldwide expect their local rules; each variant opens a market. English checkers stays the default; setup offers the variant with the countries that play it, pre-selected from the browser locale.
 
@@ -214,3 +210,10 @@ Depends: T3.1
 ### T6.3 Store listing kit
 Depends: T6.1
 - Privacy policy page, store descriptions in English (and the T3.3 language), screenshot generator script (Playwright) for phone and tablet sizes, feature graphic.
+
+## Later (moved 2026-12-08)
+Tasks Pavel moved out of the current order. The agent takes them only after every task above is done (they still keep their ids).
+
+### T3.14 Arabic - Middle East, North Africa
+Depends: T3.3
+- Right-to-left layout (`dir="rtl"`, mirrored bars and back arrow; the board itself is not mirrored), checked at 360 px.
