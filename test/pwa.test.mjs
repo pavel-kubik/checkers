@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const pub = (p) => new URL('../public/' + p, import.meta.url);
 const html = readFileSync(pub('index.html'), 'utf8');
 const block = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const P = new Function(block('/*PWA*/', '/*END PWA*/') + 'return {pwaView,isIOS,INSTALL_HINT_KEY};')();
+const P = new Function(block('/*I18N*/', '/*END I18N*/') + block('/*PWA*/', '/*END PWA*/') + 'return {pwaView,isIOS,INSTALL_HINT_KEY};')();
 const manifest = JSON.parse(readFileSync(pub('manifest.webmanifest'), 'utf8'));
 const swSrc = readFileSync(pub('sw.js'), 'utf8');
 

@@ -1,0 +1,123 @@
+// Localisation (the I18N block inside public/index.html): string table, language choice, markup keys.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const block = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
+const I18N = block('/*I18N*/', '/*END I18N*/');
+const load = (more = '', names = '') =>
+  new Function(I18N + more + `return {STR,LANGS,LANG_KEY,t,pickLang,setLang,sideName,applyI18n${names}};`)();
+const I = load();
+const script = html.slice(html.indexOf('/*END I18N*/'), html.lastIndexOf('</script>'));
+const placeholders = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+
+test('every language has exactly the English keys, with the same placeholders', () => {
+  const en = Object.keys(I.STR.en).sort();
+  assert.ok(en.length > 150, 'the table holds the whole UI');
+  assert.deepEqual(Object.keys(I.LANGS).sort(), Object.keys(I.STR).sort());
+  for (const lang of Object.keys(I.STR)) {
+    assert.deepEqual(Object.keys(I.STR[lang]).sort(), en, lang + ' keys');
+    for (const k of en) {
+      assert.deepEqual(placeholders(I.STR[lang][k]), placeholders(I.STR.en[k]), `${lang} ${k} placeholders`);
+      assert.ok(I.STR[lang][k].length > 0, `${lang} ${k} is empty`);
+    }
+  }
+});
+
+test('no long dashes in any string', () => {
+  for (const lang of Object.keys(I.STR)) {
+    for (const [k, v] of Object.entries(I.STR[lang])) assert.doesNotMatch(v, /[–—]/, `${lang} ${k}`);
+  }
+});
+
+test('t fills placeholders and falls back to English, then to the key', () => {
+  I.setLang('en');
+  assert.equal(I.t('res.wins', { name: 'Swift Otter 42' }), 'Swift Otter 42 wins');
+  assert.equal(I.t('res.wins'), '{name} wins', 'missing values stay visible');
+  assert.equal(I.t('nope.key'), 'nope.key');
+  I.setLang('es');
+  assert.equal(I.t('res.win'), '¡Ganaste!');
+  assert.equal(I.t('b.youPlay', { side: I.sideName(-1) }), 'Juegas con Blanco');
+  delete I.STR.es['menu.undo'];
+  assert.equal(I.t('menu.undo'), 'Undo', 'a missing translation shows English');
+  I.STR.es['menu.undo'] = 'Deshacer';
+  assert.equal(I.setLang('xx'), 'en', 'unknown languages fall back to English');
+});
+
+test('pickLang: saved choice, then browser languages by base tag, else English', () => {
+  assert.equal(I.pickLang(null, ['es-MX', 'en-US']), 'es');
+  assert.equal(I.pickLang(null, ['fr-FR', 'es']), 'es', 'first supported language wins');
+  assert.equal(I.pickLang(null, ['fr-FR', 'de']), 'en');
+  assert.equal(I.pickLang('en', ['es-ES']), 'en', 'a saved choice beats the browser');
+  assert.equal(I.pickLang('es', []), 'es');
+  assert.equal(I.pickLang('klingon', ['es_AR']), 'es', 'an unknown saved value is ignored');
+  assert.equal(I.pickLang(undefined, undefined), 'en');
+  assert.equal(I.pickLang(null, [null, '']), 'en');
+});
+
+test('every key used in the markup exists, and the markup text is the English string', () => {
+  const used = [...html.matchAll(/data-i18n(?:-aria|-ph)?="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(used.length > 70);
+  for (const k of used) assert.ok(k in I.STR.en, 'missing key ' + k);
+  // Text written in the page (shown before the script runs) matches the table.
+  for (const m of html.matchAll(/data-i18n="([^"]+)"[^>]*>([^<]*)</g)) assert.equal(m[2], I.STR.en[m[1]], m[1]);
+  for (const m of html.matchAll(/placeholder="([^"]+)" data-i18n-ph="([^"]+)"/g)) assert.equal(m[1], I.STR.en[m[2]], m[2]);
+  for (const m of html.matchAll(/aria-label="([^"]+)" data-i18n-aria="([^"]+)"/g)) assert.equal(m[1], I.STR.en[m[2]], m[2]);
+});
+
+test('every t() key in the script exists, including keys built from tables', () => {
+  const lits = [...script.matchAll(/\bt\('([^']+)'(?!\+)/g)].map((m) => m[1]);
+  assert.ok(lits.length > 80);
+  for (const k of lits) assert.ok(k in I.STR.en, 'missing key ' + k);
+  // Keys chosen with a ternary: t(cond?'a':'b').
+  for (const m of script.matchAll(/\bt\(([^()]*\?[^()]*)\)/g)) {
+    for (const q of m[1].matchAll(/'([a-z]+\.[A-Za-z0-9]+)'/g)) assert.ok(q[1] in I.STR.en, 'missing key ' + q[1]);
+  }
+  const T = new Function(block('/*LOBBY*/', '/*END LOBBY*/') + 'return {LOBBY_STEPS,FAIL_TEXT};')();
+  for (const k of Object.values(T.LOBBY_STEPS).flat()) assert.ok('st.' + k in I.STR.en, 'st.' + k);
+  for (const v of Object.values(T.FAIL_TEXT)) for (const k of [].concat(typeof v === 'string' ? v : Object.values(v))) assert.ok('fail.' + k in I.STR.en, 'fail.' + k);
+  for (const k of ['end.sending', 'end.ok', 'end.failed', 'h.w', 'h.l', 'h.d', 'fail.other', 'lvl.2', 'lvl.4', 'lvl.6']) assert.ok(k in I.STR.en, k);
+  for (const k of script.match(/const TITLES=\{[^}]*\}/)[0].matchAll(/:'([^']+)'/g)) assert.ok(k[1] in I.STR.en, k[1]);
+  for (const k of script.match(/const TITLE_GAME=\{[^}]*\}/)[0].matchAll(/:'([^']+)'/g)) assert.ok(k[1] in I.STR.en, k[1]);
+});
+
+test('no English UI text left in the lobby and game blocks', () => {
+  for (const name of ['LOBBY', 'GAMEUI', 'PWA', 'PEEREND']) {
+    const src = block(`/*${name}*/`, `/*END ${name}*/`).replace(/^\s*\/\/.*$/gm, '');
+    // Sentences in quotes ("Ready. Start ...") would be untranslated UI text.
+    const left = [...src.matchAll(/'([A-Z][a-z]+ [a-z][^']{8,})'/g)].map((m) => m[1]).filter((s) => !/^(Socket|Server|GET|Timed|Failed|Matchmaking)/.test(s));
+    assert.deepEqual(left, [], name);
+  }
+});
+
+test('applyI18n fills text, aria-label and placeholder keys', () => {
+  I.setLang('es');
+  const el = (data) => ({ dataset: data, textContent: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } });
+  const a = el({ i18n: 'menu.resign' }), b = el({ i18nAria: 'a.board' }), c = el({ i18nPh: 'prof.search' });
+  const root = { querySelectorAll: (sel) => ({ '[data-i18n]': [a], '[data-i18n-aria]': [b], '[data-i18n-ph]': [c] })[sel] };
+  I.applyI18n(root);
+  assert.equal(a.textContent, 'Rendirse');
+  assert.equal(b.attrs['aria-label'], 'Tablero de damas');
+  assert.equal(c.attrs.placeholder, 'Buscar país');
+  I.setLang('en');
+});
+
+test('Spanish reaches the game-over dialog, the lobby and the resign texts', () => {
+  const G = load(block('/*GAMEUI*/', '/*END GAMEUI*/') + block('/*LOBBY*/', '/*END LOBBY*/') + block('/*PEEREND*/', '/*END PEEREND*/'),
+    ',resultText,lobbyView,lobbySteps,resignReason,resignNote,rematchState');
+  G.setLang('es');
+  assert.deepEqual(G.resultText({ winner: 1, reason: G.resignReason(-1, false) }, -1, {}), { title: 'Perdiste', sub: 'Blanco se rindió' });
+  assert.equal(G.resultText({ winner: -1, reason: 'x' }, null, { 1: 'Ana', [-1]: 'Bea' }).title, 'Gana Bea');
+  assert.equal(G.resignReason(1, true), 'Rojo abandonó la partida');
+  assert.equal(G.resignNote('ok'), 'Rival avisado ✓');
+  assert.equal(G.resignNote(null), '');
+  assert.equal(G.rematchState({ mode: 'ai' }).label, 'Revancha');
+  const L = { role: 'host', phase: 'wait', reason: '', failedAt: 0, relay: false, opp: false };
+  assert.match(G.lobbyView(L).msg, /^Envía la invitación/);
+  assert.deepEqual(G.lobbySteps(L).map((s) => s.label), ['Invitar', 'Esperando respuesta', 'Conectando', 'Conectado']);
+  assert.match(G.lobbyView({ ...L, phase: 'failed', reason: 'nat', relay: true }).msg, /retransmisión/);
+  assert.equal(G.lobbyView({ ...L, phase: 'failed', reason: 'weird' }).msg, 'Algo salió mal.');
+  G.setLang('en');
+  assert.equal(G.resultText({ winner: 0, reason: 'x' }, 1, {}).title, 'Draw');
+});

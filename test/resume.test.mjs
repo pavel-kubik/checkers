@@ -6,9 +6,9 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const block = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
 const eng = new Function(block('/*ENGINE*/', '/*END*/') + 'return {initBoard,genMoves,applyMove,notation,aiPick};')();
-const R = new Function(block('/*RESUME*/', '/*END RESUME*/') +
+const R = new Function(block('/*I18N*/', '/*END I18N*/') + block('/*RESUME*/', '/*END RESUME*/') +
   'return {RESUME_TTL,commonPrefix,agreeMoves,replayMoves,resumable,resumeAnswer,resumeAccept,resumeLabel};')();
-const lob = new Function(block('/*LOBBY*/', '/*END LOBBY*/') + 'return {lobbyView,lobbyLimit};')();
+const lob = new Function(block('/*I18N*/', '/*END I18N*/') + block('/*LOBBY*/', '/*END LOBBY*/') + 'return {lobbyView,lobbyLimit};')();
 const router = new Function(block('/*ROUTER*/', '/*END ROUTER*/') + 'return {gameRunning};')();
 
 // A deterministic game: the computer plays both sides.
