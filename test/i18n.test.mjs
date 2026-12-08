@@ -450,3 +450,37 @@ test('Czech reaches the game-over dialog, the lobby and the resume prompt', () =
   assert.equal(G.resumeLabel({ ...rec, moves: Array(7).fill([1, 2]) }), 'Hra se soupeřem Tereza byla přerušena po 7 tazích. Hraješ za Červené.');
   G.setLang('en');
 });
+
+test('Filipino (T3.13): detection for fil and tl, English stays the default, one count form', () => {
+  assert.equal(I.LANGS.fil, 'Filipino');
+  for (const l of ['fil', 'fil-PH', 'fil_PH', 'tl', 'tl-PH']) assert.equal(I.pickLang(null, [l]), 'fil', l);
+  assert.equal(I.pickLang(null, ['en-PH', 'fil-PH']), 'en', 'English first in the browser keeps English (it is official there)');
+  assert.equal(I.pickLang(null, ['ceb-PH', 'tl-PH', 'en']), 'fil', 'Tagalog as a second browser language');
+  assert.equal(I.pickLang('en', ['fil-PH']), 'en', 'a saved choice still wins');
+  assert.equal(I.pickLang('tl', ['en']), 'en', 'the alias is only for browser languages, not a saved choice');
+  assert.deepEqual([0, 1, 2, 12, 21].map((n) => I.pluralForm('fil', n)), [0, 0, 0, 0, 0]);
+  I.setLang('fil');
+  assert.deepEqual([0, 1, 2, 12].map((n) => I.tn('game.pieces', n)), ['0 piyesa', '1 piyesa', '2 piyesa', '12 piyesa']);
+  assert.deepEqual([1, 3].map((n) => I.tn('game.kings', n)), [', 1 hari', ', 3 hari']);
+  assert.equal(I.t('res.win'), 'Panalo ka!');
+  assert.equal(I.t('b.youPlay', { side: I.sideName(-1) }), 'Ikaw ang Puti');
+  assert.equal(I.t('res.wins', { name: 'Swift Otter 42' }), 'Swift Otter 42 ang panalo');
+  assert.equal(I.t('g.toMove', { name: I.sideName(1) }), 'Turno: Pula');
+  for (const [k, v] of Object.entries(I.STR.fil)) assert.doesNotMatch(v, /[‘’„“”—–]/, `${k}: no curly quotes or long dashes`);
+  I.setLang('en');
+});
+
+test('Filipino reaches the game-over dialog, the lobby and the resume prompt', () => {
+  const G = load(block('/*GAMEUI*/', '/*END GAMEUI*/') + block('/*LOBBY*/', '/*END LOBBY*/') + block('/*PEEREND*/', '/*END PEEREND*/') +
+    block('/*RESUME*/', '/*END RESUME*/'), ',resultText,lobbyView,lobbySteps,resignReason,resumeLabel');
+  G.setLang('fil');
+  assert.deepEqual(G.resultText({ winner: -1, reason: G.resignReason(1, false) }, 1, {}), { title: 'Talo ka', sub: 'Sumuko ang Pula' });
+  assert.deepEqual(G.resultText({ winner: 1, reason: G.resignReason(-1, true) }, null, { 1: 'Maria', [-1]: 'Jose' }), { title: 'Maria ang panalo', sub: 'Umalis sa laro ang Puti' });
+  const L = { role: 'host', phase: 'wait', reason: '', failedAt: 0, relay: false, opp: false };
+  assert.deepEqual(G.lobbySteps(L).map((s) => s.label), ['Imbitasyon', 'Hintay sa sagot', 'Kumokonekta', 'Konektado']);
+  assert.equal(G.lobbyView({ ...L, phase: 'failed', reason: 'weird' }).msg, 'May nangyaring mali.');
+  const rec = { opp: 'Maria', side: 1, moves: [[1, 2]] };
+  assert.equal(G.resumeLabel(rec), 'Naputol ang laro laban kay Maria pagkatapos ng 1 galaw. Ikaw ang Pula.');
+  assert.equal(G.resumeLabel({ ...rec, moves: Array(7).fill([1, 2]) }), 'Naputol ang laro laban kay Maria pagkatapos ng 7 galaw. Ikaw ang Pula.');
+  G.setLang('en');
+});

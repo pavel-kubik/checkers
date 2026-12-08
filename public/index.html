@@ -334,12 +334,12 @@ details.code textarea{margin-bottom:10px}
 <script>
 {
 /*I18N*/
-// Localisation (T3.3; Portuguese T3.4, Russian and plurals T3.5, French T3.6, Turkish T3.7, Ukrainian T3.8, Italian T3.9, Dutch T3.10, Polish T3.11, Czech T3.12): every UI string lives in STR, English first. t(key,{name}) fills
+// Localisation (T3.3; Portuguese T3.4, Russian and plurals T3.5, French T3.6, Turkish T3.7, Ukrainian T3.8, Italian T3.9, Dutch T3.10, Polish T3.11, Czech T3.12, Filipino T3.13): every UI string lives in STR, English first. t(key,{name}) fills
 // {name} placeholders and falls back to English, then to the key. The language is picked
 // once from the saved choice, else the browser languages, else English; the profile
 // editor switches it. Static markup carries data-i18n (text), data-i18n-aria (aria-label)
 // and data-i18n-ph (placeholder) keys; applyI18n() fills them.
-const LANGS={en:'English',es:'Español',pt:'Português (Brasil)',ru:'Русский',fr:'Français',tr:'Türkçe',uk:'Українська',it:'Italiano',nl:'Nederlands',pl:'Polski',cs:'Čeština'};
+const LANGS={en:'English',es:'Español',pt:'Português (Brasil)',ru:'Русский',fr:'Français',tr:'Türkçe',uk:'Українська',it:'Italiano',nl:'Nederlands',pl:'Polski',cs:'Čeština',fil:'Filipino'};
 const LANG_KEY='checkers.lang';
 const STR={
 en:{
@@ -1419,6 +1419,104 @@ cs:{
 'sig.setName':'Nastav si jméno a získej ověřený profil','sig.signing':'Podepisuji výsledek se soupeřem...',
 'sig.noReply':'Výsledek nepodepsán - soupeř neodpověděl','sig.oppUnverified':'Profil soupeře není ověřený - výsledek nepodepsán',
 'sig.ok':'Výsledek podepsán serverem - {s}','sig.fail':'Výsledek nepodepsán: {e}'
+},
+fil:{
+'a.back':'Bumalik','a.profile':'Profile','a.menu':'Menu ng laro','a.steps':'Mga hakbang ng koneksyon','a.board':'Board ng dama',
+'a.invite':'Code ng imbitasyon','a.answer':'Code ng sagot','a.cam':'Preview ng camera','a.colour':'Kulay {c}',
+'title.home':'Dama','title.ai':'Kompyuter','title.online':'Online',
+'mode.local':'2 manlalaro','mode.ai':'Kompyuter','mode.online':'Online',
+'home.choose':'Piliin kung paano ka maglalaro','home.local':'2 manlalaro sa device na ito','home.localSub':'Ipasa ang phone sa bawat galaw',
+'home.ai':'Kalabanin ang kompyuter','home.aiSub':'Madali, normal o mahirap','home.online':'Maglaro online',
+'home.onlineSub':'Kasama ang kaibigan, peer-to-peer','home.onlineOff':'Kailangan ng internet',
+'inst.install':'I-install ang app','inst.no':'Mamaya na',
+'pwa.prompt':'I-install ang Dama sa device na ito: bubukas ito mula sa home screen at puwedeng laruin offline laban sa kompyuter o sa kaibigan sa parehong device.',
+'pwa.ios':'I-install ang Dama: i-tap ang Share, tapos Add to Home Screen. Bubukas ito nang full screen at puwedeng laruin offline.',
+'ai.level':'Hirap','lvl.2':'Madali','lvl.4':'Normal','lvl.6':'Mahirap','ai.colour':'Kulay mo','ai.redFirst':'Pula - nauuna',
+'side.r':'Pula','side.w':'Puti','btn.start':'Simulan ang laro',
+'on.offline':'Offline ka. Kailangan ng internet para sa online na laro - gumagana pa rin ang laro sa device na ito at laban sa kompyuter.',
+'on.quick':'Random na kalaban','on.friend':'Kalabanin ang kaibigan','on.manual':'O magpalitan ng code nang mano-mano (gumagana kahit walang server):',
+'on.host':'Gumawa ng laro','on.join':'Sumali sa laro','on.roomCode':'Room code','on.share':'I-share ang link','on.copy':'Kopyahin ang link','on.copied':'Nakopya na',
+'on.keepWait':'Maghintay pa','on.invite':'Mag-imbita ng kaibigan','on.aiInstead':'Kompyuter na lang ang kalaban',
+'host.s1':'1. Ipa-scan ito sa camera ng phone ng kalaban mo, o ipadala sa kanila ang link','host.copyCode':'Kopyahin ang code',
+'host.show':'Ipakita ang invite code','host.s2':'2. I-scan ang answer QR sa screen nila, o i-paste ang answer code nila','host.scan':'I-scan ang sagot',
+'host.ansPh':'Answer code...','host.connect':'Kumonekta',
+'join.s1':'1. I-paste ang invite code ng host','join.ph':'Invite code...','join.create':'Gumawa ng sagot',
+'join.s2':'2. Ipa-scan sa host ang answer QR na ito, o kopyahin ang sagot at ipadala pabalik, tapos maghintay','join.show':'Ipakita ang answer code','join.copy':'Kopyahin ang sagot',
+'btn.retry':'Subukan ulit','btn.cancel':'Kanselahin','btn.back':'Bumalik','btn.reconnect':'Kumonekta ulit','btn.discard':'Itapon ang laro',
+'st.invite':'Imbitasyon','st.waitAns':'Hintay sa sagot','st.connecting':'Kumokonekta','st.connected':'Konektado','st.sendAns':'Ipadala ang sagot',
+'st.find':'Hanap ng kalaban','st.waitOpp':'Hintay sa kalaban','st.share':'I-share ang link','st.waitFriend':'Hintay sa kaibigan','st.joinRoom':'Sumali sa room',
+'fail.expiredHost':'Nag-expire ang imbitasyon: walang sagot na dumating sa loob ng 10 minuto. Gagawa ng bagong imbitasyon ang Subukan ulit.',
+'fail.expiredGuest':'Hindi kumonekta ang host sa loob ng 10 minuto. Subukan ulit, o humingi ng bagong imbitasyon sa host.',
+'fail.nat':'Hindi magkakonekta ang mga device ninyo. May mga network (mobile data, Wi-Fi sa opisina o paaralan, ilang router sa bahay) na humaharang sa direktang koneksyon. Subukan ulit na nasa iisang Wi-Fi ang dalawang device, o ilipat ang isang device sa ibang network.',
+'fail.natRelay':' Hindi rin kayo naikonekta ng relay server.',
+'fail.noreply':'Konektado, pero hindi sumagot ang laro ng kalaban. Sabihan ang kalaban mo na i-reload ang page, tapos subukan ulit.',
+'fail.closed':'Umalis ang kalaban mo bago nagsimula ang laro.',
+'fail.nortc':'Hindi kaya ng browser na ito ang peer-to-peer na koneksyon (WebRTC). Subukan ang updated na Chrome, Safari o Firefox.',
+'fail.nomatch':'Hindi available ngayon ang quick match. Magpalitan na lang ng code - gumagana ito kahit walang server.',
+'fail.noroom':'Wala na ang room na iyan. Isang beses lang magagamit ang room at nag-e-expire ito pagkalipas ng 10 minuto - humingi ng bagong link sa kaibigan mo.',
+'fail.roomexp':'Nag-expire ang room: walang sumali sa loob ng 10 minuto. Gagawa ng bagong room ang Subukan ulit.',
+'fail.nobody':'Walang sumali sa loob ng 10 minuto. Subukan ulit para maghanap pa, o mag-imbita ng kaibigan.',
+'fail.gone':'Umalis ang kalaban mo bago nagsimula ang laro. Subukan ulit para maghanap ng ibang kalaban.',
+'fail.norejoin':'Hindi kumonekta ulit ang kalaban mo sa loob ng 10 minuto. Subukan ulit para maghintay pa, o itapon ang laro.',
+'fail.other':'May nangyaring mali.',
+'lob.idle':'Walang server: magpapalitan kayo ng kalaban mo ng dalawang code (chat, email, kahit ano). Magpapadala ang host ng imbitasyon, sasagot ang bisita.',
+'lob.idleMatch':'Kalabanin ang random na kalaban ngayon, o magpadala ng maikling link sa kaibigan. Direkta kayong magkokonekta (peer-to-peer) kapag magkapares na.',
+'lob.rejoin':'Kumokonekta ulit: hinihintay ang kalaban mo. Kailangan din nilang buksan ang laro at i-tap ang Kumonekta ulit.',
+'lob.slow':'Walang online ngayon. Maghintay pa, mag-imbita ng kaibigan, o kompyuter na lang ang kalaban.',
+'lob.looking':'Naghahanap ng kalaban...','lob.roomMake':'Gumagawa ng room...','lob.roomJoin':'Sumasali sa room ng kaibigan mo...',
+'lob.resHost':'Kumokonekta ulit: inihahanda ang bagong imbitasyon...',
+'lob.resGuest':'Kumokonekta ulit: i-paste ang bagong imbitasyon ng kalaban mo, o buksan ang bago nilang invite link.',
+'lob.prep':'Inihahanda ang imbitasyon mo...','lob.paste':'I-paste ang invite code ng host, o buksan ang invite link nila.',
+'lob.roomWait':'Ipadala ang link na ito o ipakita ang QR code sa kaibigan mo. Magsisimula ang laro pagkabukas nila nito. May bisa ang room nang 10 minuto.',
+'lob.resPrefix':'Kumokonekta ulit sa laro mo. ',
+'lob.waitHost':'Ipadala ang imbitasyon sa kalaban mo, tapos i-scan o i-paste ang sagot nila sa ibaba. May bisa ang imbitasyon nang 10 minuto.',
+'lob.waitGuest':'Ipadala pabalik sa host ang sagot na ito. Makokonekta ka kapag na-scan o na-paste na nila ito.',
+'lob.oppBack':'Bumalik na ang kalaban mo - kumokonekta...','lob.connecting':'Kumokonekta sa kalaban mo...',
+'lob.restoring':'Konektado - ibinabalik ang laro mo...','lob.exchanging':'Konektado - nagpapalitan ng profile...',
+'lob.starting':'Handa na - sinisimulan ang laro...','lob.readyHost':'Handa na. Simulan ang laro kapag handa ka na.',
+'lob.readyGuest':'Handa na. Hinihintay ang host na simulan ang laro.',
+'lob.noSaved':'Wala nang naka-save na larong ito ang kalaban mo. Magsimula na lang ng bagong laro.',
+'opp.verified':'✓ Beripikadong rekord: {s}','opp.unverified':'Hindi beripikado ang profile - hindi mapipirmahan ang resulta','opp.local':'Lokal na profile (walang server sa page na ito)',
+'code.badAnswer':'Hindi valid na answer code iyan - sabihan ang kalaban mo na kopyahin ulit.',
+'code.badInvite':'Hindi valid na invite code iyan - sabihan ang host na kopyahin ulit.',
+'code.gathering':'Kinukuha ang impormasyon ng network...','inv.prep':'Inihahanda ang imbitasyon...',
+'inv.long':'Masyadong mahaba ang imbitasyon para sa QR code - gamitin ang I-share ang link o Kopyahin ang link','ans.long':'Masyadong mahaba ang sagot para sa QR code - gamitin ang Kopyahin ang sagot',
+'qr.room':'QR code ng room - i-scan gamit ang camera ng phone para sumali','qr.invite':'QR code ng imbitasyon - i-scan gamit ang camera ng phone para sumali',
+'qr.answer':'QR code ng sagot - i-scan ito ng host gamit ang I-scan ang sagot','share.text':'Maglaro tayo ng dama - buksan ang link para sumali',
+'scan.ttl':'I-scan ang sagot','scan.starting':'Binubuksan ang camera...',
+'scan.blocked':'Hinarang ang access sa camera. Payagan ang camera para sa page na ito, o i-paste na lang ang answer code.',
+'scan.noCam':'Walang camera. I-paste na lang ang answer code.',
+'scan.point':'Itutok ang camera sa answer QR sa screen ng kalaban mo.',
+'scan.own':'Imbitasyon mo iyan. I-scan ang answer QR sa screen ng kalaban mo.',
+'scan.notAnswer':'Hindi answer code ang QR na iyan. I-scan ang answer QR sa kabilang laro.',
+'game.toMove':'Turno','game.result':'Resulta','game.moves':'Mga galaw','game.noMoves':'Wala pang galaw',
+'game.pieces':'{n} piyesa','game.kings':', {n} hari','game.k':'H',
+'drop.codes':'Na-save ang posisyon. Magpalitan ng bagong code para ituloy.','drop.tap':'Na-save ang posisyon. I-tap ang Kumonekta ulit - ita-tap din ito ng kalaban mo.',
+'g.drawR':'Tabla - {reason}','g.winsR':'{name} ang panalo ({reason})','g.reconnecting':'Kumokonekta ulit...','g.lost':'Nawala ang koneksyon',
+'g.oppGone':'Nadiskonekta ang kalaban','g.thinking':'Nag-iisip ang kompyuter...','g.yourMove':'Turno mo','g.toMove':'Turno: {name}',
+'g.capture':' - kailangang kumain',
+'menu.undo':'Ibalik','menu.resign':'Sumuko','menu.new':'Bagong laro','menu.home':'Home','menu.close':'Isara',
+'over.head':'Tapos na ang laro','over.view':'Tingnan ang board','res.draw':'Tabla','res.win':'Panalo ka!','res.lose':'Talo ka','res.wins':'{name} ang panalo',
+'rm.rematch':'Rematch','rm.left':'Umalis ang kalaban','rm.signing':'Pinipirmahan ang resulta...','rm.swap':'Rematch - palit ng kulay','rm.starting':'Sinisimulan...',
+'reason.noMoves':'wala nang galaw','reason.quiet':'40 galaw na walang pag-usad','reason.resigned':'sumuko ang {side}','reason.left':'umalis sa laro ang {side}',
+'end.sending':'Sinasabihan ang kalaban mo...','end.ok':'Naabisuhan ang kalaban ✓','end.failed':'Hindi maabot ang kalaban mo',
+'leave.ttl':'Aalis sa larong ito?','leave.stay':'Ituloy ang laro','leave.go':'Umalis','leave.local':'Mawawala ang kasalukuyang laro.',
+'leave.resign':'Ang pag-alis ay pagsuko sa larong ito - panalo ang kalaban mo.','leave.giveUp':'Ang pag-alis ay pagsuko sa larong ito - hindi ka na makakakonekta ulit.',
+'b.waitSign':'Sandali - pinipirmahan ang huling resulta','b.lostTap':'Nawala ang koneksyon - i-tap ang Kumonekta ulit','b.youPlay':'Ikaw ang {side}',
+'b.reconnected':'Nakakonekta ulit - ikaw ang {side}',
+'resume':'Naputol ang laro laban kay {opp} pagkatapos ng {n} galaw. Ikaw ang {side}.',
+'p.you':'Ikaw','p.opp':'Kalaban','p.computer':'Kompyuter ({lvl})','p.setName':'Ilagay ang pangalan','p.local':'Lokal','p.won':'Panalo ang {side}',
+'prof.ttl':'Profile mo','prof.name':'Pangalan','prof.colour':'Kulay','prof.country':'Bansa','prof.search':'Hanapin ang bansa',
+'prof.lang':'Wika','prof.device':'Device na ito (lahat ng mode)','prof.wins':'Panalo','prof.losses':'Talo','prof.draws':'Tabla',
+'prof.recent':'Mga huling laro','prof.reset':'I-reset ang stats','prof.save':'I-save','prof.noFlag':'Walang bandila','prof.noCountry':'Walang nahanap na bansa',
+'prof.nowNone':'- walang bandila','h.w':'Panalo','h.l':'Talo','h.d':'Tabla','h.none':'Wala pang laro',
+'v.local':'Lokal na profile lang: buksan ang hosted na bersyon para makakuha ng profile na pinirmahan ng server.','v.ok':'Beripikado ng server','v.version':'bersyon',
+'v.record':'Pinirmahang online na rekord:','v.err':'Error ng server: {e}','v.save':'Mag-save ng pangalan para makapagrehistro ng pinirmahang profile.',
+'store.ok':'Naka-save sa browser na ito lang (localStorage).','store.no':'Walang storage - tatagal lang ang profile hanggang isara mo ang page.',
+'stats':'{w}W {l}L {d}D','stats.w':'panalo','stats.l':'talo','stats.d':'tabla','badge.unverified':'hindi beripikado',
+'sig.setName':'Ilagay ang pangalan mo para sa beripikadong profile','sig.signing':'Pinipirmahan ang resulta kasama ang kalaban...',
+'sig.noReply':'Hindi napirmahan ang resulta - hindi sumagot ang kalaban','sig.oppUnverified':'Hindi beripikado ang profile ng kalaban - hindi napirmahan ang resulta',
+'sig.ok':'Pinirmahan ng server ang resulta - {s}','sig.fail':'Hindi napirmahan ang resulta: {e}'
 }
 };
 let LANG='en';
@@ -1435,7 +1533,9 @@ const PLURAL_RULES={
   // Polish 1|2-4|5+ like Russian, but only exactly 1 is singular (21 pionków, not 21 pionek).
   pl:n=>{const a=Math.abs(n)%100,b=a%10;return Math.abs(n)===1?0:b>=2&&b<=4&&(a<12||a>14)?1:2;},
   // Czech 1|2-4|5+ by the whole number only (1 kámen, 2 kameny, 5 kamenů, 22 kamenů).
-  cs:n=>{const a=Math.abs(n);return a===1?0:a>=2&&a<=4?1:2;}
+  cs:n=>{const a=Math.abs(n);return a===1?0:a>=2&&a<=4?1:2;},
+  // Filipino counts without a plural noun (1 piyesa, 5 piyesa; "mga" is not used after a number): one form.
+  fil:()=>0
 };
 // Ukrainian uses the same 1|2-4|5+ rule as Russian (1 хід, 2 ходи, 5 ходів).
 PLURAL_RULES.uk=PLURAL_RULES.ru;
@@ -1451,7 +1551,8 @@ function t(k,v){
 // t() for a count: tn('game.pieces',3) -> "3 pieces".
 const tn=(k,n,v)=>t(k,Object.assign({},v,{n}));
 // Languages without their own table that read a close one: Slovak readers get Czech.
-const LANG_ALIAS={sk:'cs'};
+// Tagalog (tl) is the older tag for Filipino (fil); some browsers still send it.
+const LANG_ALIAS={sk:'cs',tl:'fil'};
 // Saved choice first, then the browser languages by base tag ("es-MX" -> es), else English.
 function pickLang(saved,langs){
   if(typeof saved==='string'&&STR[saved])return saved;
