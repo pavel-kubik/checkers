@@ -63,3 +63,14 @@ test('the page is never served stale from the HTTP cache', () => {
   const h = pub('_headers');
   for (const path of ['/', '/index.html', '/sw.js']) assert.match(h, new RegExp('\\n' + path.replace(/[./]/g, '\\$&') + '\\n  Cache-Control: no-cache'), path);
 });
+
+test('version at the bottom: short fingerprint, local file label, hidden in a game, every language', () => {
+  const V = new Function(block('/*UPDATE*/', '/*END UPDATE*/') + 'return {shortVer};')();
+  assert.equal(V.shortVer('57670c4ae867babd'), '57670c4');
+  assert.equal(V.shortVer(''), '');
+  assert.match(html, /<footer class="ver" id="appVer"><\/footer>/);
+  assert.match(html, /body\.ingame \.ver\{display:none\}/);
+  assert.match(script, /function renderVer\(\)\{\$\('appVer'\)\.textContent=t\('ver',\{v:APP_FP\?shortVer\(APP_FP\):t\('ver\.local'\)\}\);\}/);
+  assert.match(script, /applyLang\(\);renderChip\(\);renderPwa\(\);renderVer\(\);/, 'follows a language switch');
+  assert.match(script, /applyLang\(\);\nrenderPwa\(\);renderVer\(\);/, 'rendered at boot in the chosen language');
+});

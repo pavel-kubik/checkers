@@ -29,6 +29,9 @@ header>.row{min-width:0}
 /* Game screen: board as large as the viewport allows. --bs is the board size.
    Portrait: bar, board, bar, info stacked. Landscape: board left, bars and info right. */
 body.ingame header{padding-top:6px;padding-bottom:6px}
+/* App version at the bottom of every screen but the game (auto update fingerprint, short form). */
+.ver{text-align:center;font-size:12px;color:var(--mut);opacity:.75;padding:4px 16px calc(12px + env(safe-area-inset-bottom,0px));font-variant-numeric:tabular-nums}
+body.ingame .ver{display:none}
 #scrGame{--hdr:56px;--side:0px;padding:0 12px 12px;display:grid;gap:8px;justify-content:center;
   --bs:min(calc(100vw - 24px),calc(100vh - var(--hdr) - 228px));
   grid-template-columns:var(--bs);grid-template-areas:"top" "board" "bot" "info"}
@@ -352,6 +355,7 @@ details.code textarea{margin-bottom:10px}
     </div>
   </form>
 </dialog>
+<footer class="ver" id="appVer"></footer>
 <div class="banner" id="banner"></div>
 
 <script src="vendor/qr.js"></script>
@@ -375,7 +379,7 @@ en:{
 'home.local':'2 players on this device','home.localSub':'Pass the phone between moves',
 'home.ai':'Play the computer','home.aiSub':'Easy, normal or hard','home.onlineOff':'Needs an internet connection',
 'home.play':'Play','home.playSub':'Random opponent online','home.friendSub':'Send a link or show a QR code','home.offline':'Play offline','home.offlineSub':'Computer or 2 players','home.manual':'No server? Swap codes by hand',
-'inst.install':'Install app','inst.no':'Not now','upd.done':'Updated to the latest version',
+'inst.install':'Install app','inst.no':'Not now','upd.done':'Updated to the latest version','ver':'Version {v}','ver.local':'local file',
 'pwa.prompt':'Install Checkers on this device: it opens from your home screen and plays offline against the computer or a friend on the same device.',
 'pwa.ios':'Install Checkers: tap the Share button, then Add to Home Screen. It then opens full screen and plays offline.',
 'ai.level':'Difficulty','lvl.2':'Easy','lvl.4':'Normal','lvl.6':'Hard','ai.colour':'Your colour','ai.redFirst':'Red - moves first',
@@ -473,7 +477,7 @@ es:{
 'home.local':'2 jugadores en este dispositivo','home.localSub':'Pásense el teléfono en cada jugada',
 'home.ai':'Jugar contra la computadora','home.aiSub':'Fácil, normal o difícil','home.onlineOff':'Necesita conexión a internet',
 'home.play':'Jugar','home.playSub':'Rival al azar en línea','home.friendSub':'Envía un enlace o muestra un código QR','home.offline':'Jugar sin conexión','home.offlineSub':'Computadora o 2 jugadores','home.manual':'¿Sin servidor? Intercambien códigos a mano',
-'inst.install':'Instalar app','inst.no':'Ahora no','upd.done':'Actualizado a la última versión',
+'inst.install':'Instalar app','inst.no':'Ahora no','upd.done':'Actualizado a la última versión','ver':'Versión {v}','ver.local':'archivo local',
 'pwa.prompt':'Instala Damas en este dispositivo: se abre desde tu pantalla de inicio y funciona sin conexión contra la computadora o con un amigo en el mismo dispositivo.',
 'pwa.ios':'Instala Damas: toca el botón Compartir y luego Agregar a inicio. Se abrirá en pantalla completa y funcionará sin conexión.',
 'ai.level':'Dificultad','lvl.2':'Fácil','lvl.4':'Normal','lvl.6':'Difícil','ai.colour':'Tu color','ai.redFirst':'Rojo - mueve primero',
@@ -571,7 +575,7 @@ pt:{
 'home.local':'2 jogadores neste aparelho','home.localSub':'Passem o celular a cada jogada',
 'home.ai':'Jogar contra o computador','home.aiSub':'Fácil, normal ou difícil','home.onlineOff':'Precisa de conexão com a internet',
 'home.play':'Jogar','home.playSub':'Adversário aleatório online','home.friendSub':'Envie um link ou mostre um QR code','home.offline':'Jogar offline','home.offlineSub':'Computador ou 2 jogadores','home.manual':'Sem servidor? Troquem códigos manualmente',
-'inst.install':'Instalar app','inst.no':'Agora não','upd.done':'Atualizado para a versão mais recente',
+'inst.install':'Instalar app','inst.no':'Agora não','upd.done':'Atualizado para a versão mais recente','ver':'Versão {v}','ver.local':'arquivo local',
 'pwa.prompt':'Instale o Damas neste aparelho: ele abre na sua tela inicial e funciona offline contra o computador ou com um amigo no mesmo aparelho.',
 'pwa.ios':'Instale o Damas: toque no botão Compartilhar e depois em Adicionar à Tela de Início. Ele abre em tela cheia e funciona offline.',
 'ai.level':'Dificuldade','lvl.2':'Fácil','lvl.4':'Normal','lvl.6':'Difícil','ai.colour':'Sua cor','ai.redFirst':'Vermelho - começa',
@@ -669,7 +673,7 @@ ru:{
 'home.local':'2 игрока на одном устройстве','home.localSub':'Передавайте телефон после каждого хода',
 'home.ai':'Играть с компьютером','home.aiSub':'Легко, средне или сложно','home.onlineOff':'Нужно подключение к интернету',
 'home.play':'Играть','home.playSub':'Случайный соперник онлайн','home.friendSub':'Отправьте ссылку или покажите QR-код','home.offline':'Играть офлайн','home.offlineSub':'Компьютер или 2 игрока','home.manual':'Нет сервера? Обменяйтесь кодами вручную',
-'inst.install':'Установить','inst.no':'Не сейчас','upd.done':'Обновлено до последней версии',
+'inst.install':'Установить','inst.no':'Не сейчас','upd.done':'Обновлено до последней версии','ver':'Версия {v}','ver.local':'локальный файл',
 'pwa.prompt':'Установите Шашки на это устройство: игра открывается с главного экрана и работает без интернета против компьютера или с другом на одном устройстве.',
 'pwa.ios':'Установите Шашки: нажмите «Поделиться», затем «На экран Домой». Игра откроется на весь экран и будет работать без интернета.',
 'ai.level':'Сложность','lvl.2':'Легко','lvl.4':'Средне','lvl.6':'Сложно','ai.colour':'Ваш цвет','ai.redFirst':'Красные - первый ход',
@@ -767,7 +771,7 @@ fr:{
 'home.local':'2 joueurs sur cet appareil','home.localSub':'Passez-vous le téléphone à chaque coup',
 'home.ai':'Jouer contre l\'ordinateur','home.aiSub':'Facile, normal ou difficile','home.onlineOff':'Nécessite une connexion internet',
 'home.play':'Jouer','home.playSub':'Adversaire au hasard en ligne','home.friendSub':'Envoyez un lien ou montrez un QR code','home.offline':'Jouer hors ligne','home.offlineSub':'Ordinateur ou 2 joueurs','home.manual':'Pas de serveur ? Échangez des codes à la main',
-'inst.install':'Installer l\'app','inst.no':'Plus tard','upd.done':'Mis à jour vers la dernière version',
+'inst.install':'Installer l\'app','inst.no':'Plus tard','upd.done':'Mis à jour vers la dernière version','ver':'Version {v}','ver.local':'fichier local',
 'pwa.prompt':'Installez Dames sur cet appareil : l\'app s\'ouvre depuis l\'écran d\'accueil et fonctionne hors ligne contre l\'ordinateur ou avec un ami sur le même appareil.',
 'pwa.ios':'Installez Dames : touchez le bouton Partager, puis Sur l\'écran d\'accueil. L\'app s\'ouvre alors en plein écran et fonctionne hors ligne.',
 'ai.level':'Difficulté','lvl.2':'Facile','lvl.4':'Normal','lvl.6':'Difficile','ai.colour':'Votre couleur','ai.redFirst':'Rouges - jouent en premier',
@@ -865,7 +869,7 @@ tr:{
 'home.local':'Bu cihazda 2 oyuncu','home.localSub':'Her hamlede telefonu birbirinize verin',
 'home.ai':'Bilgisayara karşı oyna','home.aiSub':'Kolay, normal veya zor','home.onlineOff':'İnternet bağlantısı gerekir',
 'home.play':'Oyna','home.playSub':'Çevrim içi rastgele rakip','home.friendSub':'Bağlantı gönderin veya QR kodu gösterin','home.offline':'Çevrim dışı oyna','home.offlineSub':'Bilgisayar veya 2 oyuncu','home.manual':'Sunucu yok mu? Kodları elle paylaşın',
-'inst.install':'Uygulamayı yükle','inst.no':'Şimdi değil','upd.done':'En son sürüme güncellendi',
+'inst.install':'Uygulamayı yükle','inst.no':'Şimdi değil','upd.done':'En son sürüme güncellendi','ver':'Sürüm {v}','ver.local':'yerel dosya',
 'pwa.prompt':'Dama uygulamasını bu cihaza yükleyin: ana ekrandan açılır ve bilgisayara ya da aynı cihazdaki bir arkadaşa karşı çevrim dışı da çalışır.',
 'pwa.ios':'Dama uygulamasını yükleyin: Paylaş düğmesine, ardından Ana Ekrana Ekle\'ye dokunun. Uygulama tam ekran açılır ve çevrim dışı çalışır.',
 'ai.level':'Zorluk','lvl.2':'Kolay','lvl.4':'Normal','lvl.6':'Zor','ai.colour':'Renginiz','ai.redFirst':'Kırmızı - ilk hamleyi yapar',
@@ -963,7 +967,7 @@ uk:{
 'home.local':'2 гравці на одному пристрої','home.localSub':'Передавайте телефон після кожного ходу',
 'home.ai':'Грати з комп\'ютером','home.aiSub':'Легко, середньо або складно','home.onlineOff':'Потрібне підключення до інтернету',
 'home.play':'Грати','home.playSub':'Випадковий суперник онлайн','home.friendSub':'Надішліть посилання або покажіть QR-код','home.offline':'Грати офлайн','home.offlineSub':'Комп\'ютер або 2 гравці','home.manual':'Немає сервера? Обміняйтеся кодами вручну',
-'inst.install':'Встановити','inst.no':'Не зараз','upd.done':'Оновлено до останньої версії',
+'inst.install':'Встановити','inst.no':'Не зараз','upd.done':'Оновлено до останньої версії','ver':'Версія {v}','ver.local':'локальний файл',
 'pwa.prompt':'Встановіть Шашки на цей пристрій: гра відкривається з головного екрана і працює без інтернету проти комп\'ютера або з другом на одному пристрої.',
 'pwa.ios':'Встановіть Шашки: натисніть «Поділитися», потім «На початковий екран». Гра відкриється на весь екран і працюватиме без інтернету.',
 'ai.level':'Складність','lvl.2':'Легко','lvl.4':'Середньо','lvl.6':'Складно','ai.colour':'Ваш колір','ai.redFirst':'Червоні - перший хід',
@@ -1061,7 +1065,7 @@ it:{
 'home.local':'2 giocatori su questo dispositivo','home.localSub':'Passatevi il telefono a ogni mossa',
 'home.ai':'Gioca contro il computer','home.aiSub':'Facile, normale o difficile','home.onlineOff':'Serve una connessione a internet',
 'home.play':'Gioca','home.playSub':'Avversario a caso online','home.friendSub':'Invia un link o mostra un codice QR','home.offline':'Gioca offline','home.offlineSub':'Computer o 2 giocatori','home.manual':'Niente server? Scambiatevi i codici a mano',
-'inst.install':'Installa l\'app','inst.no':'Non ora','upd.done':'Aggiornato all\'ultima versione',
+'inst.install':'Installa l\'app','inst.no':'Non ora','upd.done':'Aggiornato all\'ultima versione','ver':'Versione {v}','ver.local':'file locale',
 'pwa.prompt':'Installa Dama su questo dispositivo: si apre dalla schermata Home e funziona anche offline contro il computer o con un amico sullo stesso dispositivo.',
 'pwa.ios':'Installa Dama: tocca il pulsante Condividi, poi Aggiungi alla schermata Home. L\'app si apre a schermo intero e funziona offline.',
 'ai.level':'Difficoltà','lvl.2':'Facile','lvl.4':'Normale','lvl.6':'Difficile','ai.colour':'Il tuo colore','ai.redFirst':'Rosso - muove per primo',
@@ -1159,7 +1163,7 @@ nl:{
 'home.local':'2 spelers op dit apparaat','home.localSub':'Geef de telefoon door na elke zet',
 'home.ai':'Speel tegen de computer','home.aiSub':'Makkelijk, normaal of moeilijk','home.onlineOff':'Heeft een internetverbinding nodig',
 'home.play':'Spelen','home.playSub':'Willekeurige tegenstander online','home.friendSub':'Stuur een link of laat een QR-code zien','home.offline':'Offline spelen','home.offlineSub':'Computer of 2 spelers','home.manual':'Geen server? Wissel codes met de hand uit',
-'inst.install':'App installeren','inst.no':'Niet nu','upd.done':'Bijgewerkt naar de nieuwste versie',
+'inst.install':'App installeren','inst.no':'Niet nu','upd.done':'Bijgewerkt naar de nieuwste versie','ver':'Versie {v}','ver.local':'lokaal bestand',
 'pwa.prompt':'Installeer Dammen op dit apparaat: het opent vanaf je beginscherm en werkt offline tegen de computer of met een vriend op hetzelfde apparaat.',
 'pwa.ios':'Installeer Dammen: tik op de knop Deel en dan op Zet op beginscherm. Daarna opent het schermvullend en werkt het offline.',
 'ai.level':'Moeilijkheid','lvl.2':'Makkelijk','lvl.4':'Normaal','lvl.6':'Moeilijk','ai.colour':'Jouw kleur','ai.redFirst':'Rood - begint',
@@ -1257,7 +1261,7 @@ pl:{
 'home.local':'2 graczy na tym urządzeniu','home.localSub':'Podawaj telefon po każdym ruchu',
 'home.ai':'Graj z komputerem','home.aiSub':'Łatwy, normalny lub trudny','home.onlineOff':'Wymaga połączenia z internetem',
 'home.play':'Graj','home.playSub':'Losowy przeciwnik online','home.friendSub':'Wyślij link albo pokaż kod QR','home.offline':'Graj offline','home.offlineSub':'Komputer albo 2 graczy','home.manual':'Brak serwera? Wymień kody ręcznie',
-'inst.install':'Zainstaluj aplikację','inst.no':'Nie teraz','upd.done':'Zaktualizowano do najnowszej wersji',
+'inst.install':'Zainstaluj aplikację','inst.no':'Nie teraz','upd.done':'Zaktualizowano do najnowszej wersji','ver':'Wersja {v}','ver.local':'plik lokalny',
 'pwa.prompt':'Zainstaluj Warcaby na tym urządzeniu: otworzysz je z ekranu głównego i zagrasz offline z komputerem lub ze znajomym na tym samym urządzeniu.',
 'pwa.ios':'Zainstaluj Warcaby: stuknij przycisk Udostępnij, a potem Do ekranu początkowego. Gra otworzy się wtedy na pełnym ekranie i zadziała offline.',
 'ai.level':'Poziom trudności','lvl.2':'Łatwy','lvl.4':'Normalny','lvl.6':'Trudny','ai.colour':'Twój kolor','ai.redFirst':'Czerwone - zaczynają',
@@ -1355,7 +1359,7 @@ cs:{
 'home.local':'2 hráči na tomto zařízení','home.localSub':'Po každém tahu si předejte telefon',
 'home.ai':'Hrát proti počítači','home.aiSub':'Lehká, normální nebo těžká','home.onlineOff':'Vyžaduje připojení k internetu',
 'home.play':'Hrát','home.playSub':'Náhodný soupeř online','home.friendSub':'Pošli odkaz nebo ukaž QR kód','home.offline':'Hrát offline','home.offlineSub':'Počítač nebo 2 hráči','home.manual':'Bez serveru? Vyměňte si kódy ručně',
-'inst.install':'Nainstalovat aplikaci','inst.no':'Teď ne','upd.done':'Aktualizováno na nejnovější verzi',
+'inst.install':'Nainstalovat aplikaci','inst.no':'Teď ne','upd.done':'Aktualizováno na nejnovější verzi','ver':'Verze {v}','ver.local':'místní soubor',
 'pwa.prompt':'Nainstaluj si Dámu do tohoto zařízení: otevřeš ji z plochy a offline zahraješ proti počítači nebo s kamarádem na stejném zařízení.',
 'pwa.ios':'Nainstaluj si Dámu: klepni na tlačítko Sdílet a pak na Přidat na plochu. Hra se pak otevře na celou obrazovku a funguje offline.',
 'ai.level':'Obtížnost','lvl.2':'Lehká','lvl.4':'Normální','lvl.6':'Těžká','ai.colour':'Tvoje barva','ai.redFirst':'Červené - táhnou první',
@@ -1453,7 +1457,7 @@ fil:{
 'home.local':'2 manlalaro sa device na ito','home.localSub':'Ipasa ang phone sa bawat galaw',
 'home.ai':'Kalabanin ang kompyuter','home.aiSub':'Madali, normal o mahirap','home.onlineOff':'Kailangan ng internet',
 'home.play':'Maglaro','home.playSub':'Random na kalaban online','home.friendSub':'Magpadala ng link o ipakita ang QR code','home.offline':'Maglaro offline','home.offlineSub':'Kompyuter o 2 manlalaro','home.manual':'Walang server? Magpalitan ng code nang mano-mano',
-'inst.install':'I-install ang app','inst.no':'Mamaya na','upd.done':'Na-update sa pinakabagong bersyon',
+'inst.install':'I-install ang app','inst.no':'Mamaya na','upd.done':'Na-update sa pinakabagong bersyon','ver':'Bersyon {v}','ver.local':'lokal na file',
 'pwa.prompt':'I-install ang Dama sa device na ito: bubukas ito mula sa home screen at puwedeng laruin offline laban sa kompyuter o sa kaibigan sa parehong device.',
 'pwa.ios':'I-install ang Dama: i-tap ang Share, tapos Add to Home Screen. Bubukas ito nang full screen at puwedeng laruin offline.',
 'ai.level':'Hirap','lvl.2':'Madali','lvl.4':'Normal','lvl.6':'Mahirap','ai.colour':'Kulay mo','ai.redFirst':'Pula - nauuna',
@@ -1822,6 +1826,8 @@ function inlineCode(src){
   return out;
 }
 // What to do after a check: nothing, reload now, or wait for a safe moment.
+// Short form shown at the bottom of the page: the first 7 hex digits, like a git commit.
+const shortVer=fp=>fp?String(fp).slice(0,7):'';
 const updateAction=(local,remote,safe)=>!local||!remote||local===remote?'none':safe?'reload':'wait';
 /*END UPDATE*/
 
@@ -2317,7 +2323,7 @@ function applyLang(){
 }
 $('pLang').onchange=()=>{
   setLang($('pLang').value);try{localStorage.setItem(LANG_KEY,LANG);}catch(e){}
-  applyLang();renderChip();renderPwa();renderLobby();if(G)render();if($('overDlg').open)showOver();
+  applyLang();renderChip();renderPwa();renderVer();renderLobby();if(G)render();if($('overDlg').open)showOver();
   if(!$('scanDlg').open)$('scanMsg').textContent=t('scan.point');
   profileTexts();
 };
@@ -2881,6 +2887,7 @@ if(pwaNow().sw)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Only on the hosted page: from file:// there is nothing newer to fetch.
 const APP_FP=/^https?:$/.test(location.protocol)?fingerprint([...document.querySelectorAll('script:not([src]),style')].map(e=>e.textContent)):'';
 let updReady=false,updLast=0;
+function renderVer(){$('appVer').textContent=t('ver',{v:APP_FP?shortVer(APP_FP):t('ver.local')});}
 // Safe = no game in progress, no online connection or lobby, no dialog open.
 const updSafe=()=>screen!=='game'&&!running()&&L.phase==='idle'&&!peer&&!document.querySelector('dialog[open]');
 function maybeReload(){
@@ -2935,7 +2942,7 @@ async function loadBeacon(){
 setLang(pickLang((()=>{try{return localStorage.getItem(LANG_KEY);}catch(e){return null;}})(),
   navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]));
 applyLang();
-renderPwa();
+renderPwa();renderVer();
 renderChip();G=freshGame();renderLobby();
 if(!location.hash)history.replaceState(null,'','#home');
 route();
