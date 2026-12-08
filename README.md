@@ -47,6 +47,11 @@ Only on the hosted page - from `file://` the page makes no analytics requests at
 - **Reading them**: `GET /api/stats?days=30` (1-90) returns `{days:[{date, counts}], totals}`, newest day first. For example `curl https://checkers.kubiklabs.eu/api/stats?days=7`.
 - **Storage**: the `MatchLobby` Durable Object class runs a second instance named `stats` (logic in `shared/stats.js`) that keeps one row per day in its SQLite storage and drops days older than 90. Durable Objects rather than KV because KV allows only 1,000 writes a day on the Free plan; Durable Objects allow 100,000 rows written a day. A per-IP limit (60 events per 10 minutes) is kept in memory only. Without the `MATCH` binding `/api/count` and `/api/stats` answer 404 and the page carries on.
 
+## Languages
+All UI text lives in one table, `STR` in the `/*I18N*/` block of `public/index.html` (English first, then Spanish). The page picks the language saved on this device, else the first browser language it knows (`es-MX` -> Spanish), else English; the profile editor has a *Language* switch. Static markup carries `data-i18n` / `data-i18n-aria` / `data-i18n-ph` keys, script text goes through `t('key', {placeholders})`.
+
+To add a language: copy the `en` table under a new code, translate every value (keep the `{placeholders}`), add the code to `LANGS`. `node --test` (test/i18n.test.mjs) fails on missing keys or placeholders. Game-end reasons and history entries are written in the language active at that moment.
+
 ## Run locally
 
 ```sh

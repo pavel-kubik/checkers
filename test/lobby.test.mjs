@@ -5,14 +5,15 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const block = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const lob = new Function(block('/*LOBBY*/', '/*END LOBBY*/') +
-  'return {LOBBY_STEPS,LOBBY_LIMIT,TIMEOUT_REASON,lobbyLimit,lobbySteps,lobbyView,hasRelay,iceFailed,stepIndex,QUEUE_NOTICE};')();
+const lob = new Function(block('/*I18N*/', '/*END I18N*/') + block('/*LOBBY*/', '/*END LOBBY*/') +
+  'return {LOBBY_STEPS,LOBBY_LIMIT,TIMEOUT_REASON,lobbyLimit,lobbySteps,lobbyView,hasRelay,iceFailed,stepIndex,QUEUE_NOTICE,t};')();
 
+const labels = (k) => lob.LOBBY_STEPS[k].map((s) => lob.t('st.' + s));
 const L = (o) => ({ role: 'host', phase: 'idle', reason: '', failedAt: 0, relay: false, opp: false, ...o });
 const states = (l) => lob.lobbySteps(l).map((s) => s.state);
 
 test('steps are Invite -> Waiting for answer -> Connecting -> Connected for the host', () => {
-  assert.deepEqual(lob.LOBBY_STEPS.host, ['Invite', 'Waiting for answer', 'Connecting', 'Connected']);
+  assert.deepEqual(labels('host'), ['Invite', 'Waiting for answer', 'Connecting', 'Connected']);
   assert.equal(lob.LOBBY_STEPS.guest.length, 4);
   assert.equal(lob.lobbySteps(L({})), null, 'no stepper before host or join is chosen');
 });
@@ -78,7 +79,7 @@ test('relay detection and ICE failure', () => {
 });
 
 test('quick match: Find opponent -> Connecting -> Connected, with a 20 s notice', () => {
-  assert.deepEqual(lob.LOBBY_STEPS.match, ['Find opponent', 'Connecting', 'Connected']);
+  assert.deepEqual(labels('match'), ['Find opponent', 'Connecting', 'Connected']);
   const M = (o) => L({ role: null, via: 'match', ...o });
   assert.deepEqual(states(M({ phase: 'search' })), ['now', 'todo', 'todo']);
   assert.deepEqual(states(M({ role: 'guest', phase: 'connecting' })), ['done', 'now', 'todo']);
@@ -98,8 +99,8 @@ test('quick match: Find opponent -> Connecting -> Connected, with a 20 s notice'
 
 test('rooms: owner shares a link, the friend joins with no answer to send back', () => {
   const R = (o) => L({ role: null, via: 'room', ...o });
-  assert.deepEqual(lob.LOBBY_STEPS.roomOwner, ['Share link', 'Waiting for friend', 'Connecting', 'Connected']);
-  assert.deepEqual(lob.LOBBY_STEPS.roomGuest, ['Join room', 'Connecting', 'Connected']);
+  assert.deepEqual(labels('roomOwner'), ['Share link', 'Waiting for friend', 'Connecting', 'Connected']);
+  assert.deepEqual(labels('roomGuest'), ['Join room', 'Connecting', 'Connected']);
   assert.deepEqual(states(R({ owner: true, phase: 'wait' })), ['done', 'now', 'todo', 'todo']);
   assert.deepEqual(states(R({ owner: false, phase: 'invite' })), ['now', 'todo', 'todo']);
   assert.deepEqual(states(R({ owner: false, role: 'guest', phase: 'connecting' })), ['done', 'now', 'todo']);
@@ -109,7 +110,7 @@ test('rooms: owner shares a link, the friend joins with no answer to send back',
   assert.ok(lob.lobbyView(R({ owner: true, phase: 'failed', reason: 'roomexp' })).retry);
 });
 
-const dbg = new Function(block('/*LOBBY*/', '/*END LOBBY*/') + 'return {debugFlag,matchDetail,DEBUG_KEY};')();
+const dbg = new Function(block('/*I18N*/', '/*END I18N*/') + block('/*LOBBY*/', '/*END LOBBY*/') + 'return {debugFlag,matchDetail,DEBUG_KEY};')();
 
 test('debug mode: ?debug=1 turns it on and is remembered, ?debug=0 turns it off', () => {
   assert.deepEqual(dbg.debugFlag('?debug=1', null), { on: true, store: '1' });
