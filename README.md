@@ -52,9 +52,10 @@ Only on the hosted page - from `file://` the page makes no analytics requests at
 ```sh
 node scripts/dev-server.mjs     # http://localhost:8788 - serves public/ + /api with an in-memory KV
 node --test                     # engine, crypto and API tests
+node scripts/e2e-online.mjs     # two real browsers play online (needs Playwright, see below)
 ```
 
-No dependencies are needed for either. `npx wrangler dev` also works if you prefer the real runtime (put the key in `.dev.vars`).
+No dependencies are needed for the first two. `scripts/e2e-online.mjs` starts the dev server on port 8790 and drives two Chromium browsers through quick match over real WebRTC. One browser delays every data channel send by 600 ms, because on loopback messages always arrive before a connection closes. It checks that a resign or leave reaches the opponent and that the resigner's status line is right. It needs Playwright with Chromium (`npm i --no-save playwright && npx playwright install chromium`); CI runs it in the `e2e` job. `npx wrangler dev` also works if you prefer the real runtime (put the key in `.dev.vars`).
 
 ## Deployment
 
@@ -91,6 +92,7 @@ shared/crypto.js           canonical JSON + ECDSA helpers (inline copy in index.
 scripts/dev-server.mjs     zero-dependency local server
 scripts/gen-key.mjs        server key generator
 scripts/gen-icons.mjs      app icon generator (PNG, zero dependencies)
+scripts/e2e-online.mjs     two-browser online test (resign / leave over a slow channel), needs Playwright
 test/                      node --test suites
 ```
 

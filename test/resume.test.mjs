@@ -119,3 +119,4 @@ test('a dropped online game that can be resumed still asks before leaving', () =
   assert.equal(router.gameRunning({ ...s, resumable: false }), false);
   assert.equal(router.gameRunning({ ...s, live: true }), true);
 });
+
