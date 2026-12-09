@@ -14,13 +14,14 @@
 //   flyingKings kings move and capture along a whole diagonal
 //   menBack     men may also capture backwards (they always move forwards)
 //   maxCapture  a capture must take the most pieces possible; 'italian' then also prefers, in
-//               order, capturing with a king, taking the most kings and taking a king earliest
+//               order, capturing with a king, taking the most kings and taking a king earliest;
+//               'spanish' then prefers taking the most kings
 //   crown       a man reaching the far row during a capture: 'stop' ends the move there,
 //               'continue' crowns it at once and it keeps capturing as a king,
 //               'pass' keeps capturing as a man and is crowned only if it ends there
 //   first       side that moves first (1 = red, the bottom side; -1 = white)
 // Optional fields (absent = off):
-//   mirror      the board is turned so the bottom-right square is dark (Italian draughts)
+//   mirror      the board is turned so the bottom-right square is dark (Italian, Spanish draughts)
 //   kingSafe    men may not capture kings; only a king can take a king
 const VARIANTS=Object.freeze({
   english:Object.freeze({id:'english',size:8,rows:3,flyingKings:false,menBack:false,maxCapture:false,crown:'stop',first:1}),
@@ -44,6 +45,10 @@ const VARIANTS=Object.freeze({
   // capturing the most pieces is mandatory, then with a king, then the most kings, then a king earliest;
   // a man reaching the far row during a capture is crowned and the move ends.
   italian:Object.freeze({id:'italian',size:8,rows:3,flyingKings:false,menBack:false,maxCapture:'italian',crown:'stop',first:-1,mirror:true,kingSafe:true}),
+  // Spanish draughts (damas españolas): the main diagonal runs from each player's right-hand corner,
+  // white moves first, men move and capture forwards only, flying kings, capturing the most pieces is
+  // mandatory, then the most kings; a man reaching the far row during a capture is crowned and stops.
+  spanish:Object.freeze({id:'spanish',size:8,rows:3,flyingKings:true,menBack:false,maxCapture:'spanish',crown:'stop',first:-1,mirror:true}),
 });
 const ENGLISH=VARIANTS.english;
 // Known variant by id, or null. Missing id means English (older peers and results).
@@ -96,6 +101,7 @@ function genMoves(b,side,v=ENGLISH){
   }
   if(caps.length&&v.maxCapture){const mx=Math.max(...caps.map(m=>m.caps.length));caps=caps.filter(m=>m.caps.length===mx);}
   if(caps.length>1&&v.maxCapture==='italian')caps=italianPick(b,caps);
+  if(caps.length>1&&v.maxCapture==='spanish'){const k=m=>m.caps.filter(c=>Math.abs(b[c])===2).length,mx=Math.max(...caps.map(k));caps=caps.filter(m=>k(m)===mx);}
   return caps.length?caps:simple;
 }
 // Italian precedence among captures of equal length: with a king rather than a man, then the most
