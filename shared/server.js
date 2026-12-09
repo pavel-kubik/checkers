@@ -68,8 +68,18 @@ async function checkLatest(env, body) {
   if (cur && cur.body.seq > body.seq) bad(409, 'stale cert - a newer version exists');
 }
 
+// A profile moved to a new device (T5.3) keeps its id, but its stored cert names the new key.
+// Any cert still carrying an older key of that id is retired: it cannot count games any more.
+const sameKey = (a, b) => a.x === b.x && a.y === b.y;
+async function checkKey(env, body, what) {
+  if (!env.PROFILES) return;
+  const cur = await env.PROFILES.get('p:' + body.id, 'json');
+  if (cur && cur.body && !sameKey(cur.body.pub, body.pub)) bad(409, `${what} moved to another device`);
+}
+
 const pick = b => ({ id: b.id, pub: { x: b.pub.x, y: b.pub.y }, name: b.name, country: b.country, stats: { ...b.stats },
   rating: b.rating ? { ...b.rating } : undefined, seq: b.seq });
+// Note: pick() leaves out "moved" and "last", so they only appear on the cert that set them.
 
 // Elo (T5.2): both ratings are taken from the certs at the versions named in the game, so each
 // side's change is computed from the same pre-game numbers whichever path counts it.
@@ -115,6 +125,7 @@ export async function register(env, req) {
   const id = await playerId(pub);
   if (env.PROFILES) {
     const cur = await env.PROFILES.get('p:' + id, 'json');
+    if (cur && !sameKey(cur.body.pub, pub)) bad(409, 'this profile moved to another device');
     if (cur) return cur; // same device key - keep its history
   }
   return issue(env, k, { id, pub: { x: pub.x, y: pub.y }, name, country: cc, stats: { w: 0, l: 0, d: 0 }, seq: 0 });
@@ -126,12 +137,46 @@ export async function rename(env, req) {
   const k = await keys(env);
   const me = await checkCert(k, req && req.cert);
   await checkLatest(env, me);
+  await checkKey(env, me, 'this profile');
   const { name, proof } = req;
   if (typeof name !== 'string' || !NAME.test(name)) bad(400, 'bad name');
   const cc = country(req.country);
   const dk = await importPub(me.pub);
   if (!(await verify(dk, { op: 'rename', id: me.id, seq: me.seq, name, country: cc }, proof))) bad(401, 'bad proof');
   return issue(env, k, { ...pick(me), name, country: cc, seq: me.seq + 1 });
+}
+
+// ---------- profile transfer (T5.3) ----------
+// The old device signs a short-lived transfer request {op:'transfer', id, seq, exp} with its key
+// and shows it as a QR link. The new device posts it with its own public key and a proof
+// {op:'claim', id, seq, pub, ts} signed by that key. The server issues a cert with the same id,
+// name, country, stats and ratings for the new key (seq + 1), which retires the old key:
+// - the request is bound to the stored seq, so it works once (seq moves on) and not after a game;
+// - register / rename / result / replay refuse certs and keys of that id other than the new one.
+// The request is a bearer token until it expires: whoever opens the QR link first gets the profile.
+export const TRANSFER_TTL = 10 * 60;        // seconds a transfer QR stays valid
+export async function transfer(env, req) {
+  const k = await keys(env);
+  if (!env.PROFILES) bad(404, 'profile transfer not enabled');
+  const { req: T, sig, pub, ts, proof } = req || {};
+  if (!T || T.op !== 'transfer' || typeof T.id !== 'string' || !B64U.test(T.id) || !Number.isInteger(T.seq) ||
+    !Number.isInteger(T.exp) || Object.keys(T).length !== 4 || typeof sig !== 'string') bad(400, 'bad transfer request');
+  const now = Math.floor(Date.now() / 1000);
+  if (T.exp < now) bad(410, 'transfer code expired - show a new one on the old device');
+  if (T.exp > now + TRANSFER_TTL + 60) bad(400, 'bad transfer request');
+  const cur = await env.PROFILES.get('p:' + T.id, 'json');
+  if (!cur) bad(404, 'unknown player');
+  const old = await checkCert(k, cur, 'stored cert');
+  if (old.seq !== T.seq) bad(409, 'transfer code already used or the profile changed - show a new one');
+  if (!(await verify(await importPub(old.pub), T, sig))) bad(401, 'transfer request signature invalid');
+  if (!pub || !B64U.test(pub.x) || !B64U.test(pub.y)) bad(400, 'bad public key');
+  if (sameKey(pub, old.pub)) bad(409, 'already on this device');
+  if (typeof ts !== 'number' || Math.abs(Date.now() - ts) > MAX_SKEW_MS) bad(400, 'timestamp out of range');
+  const dk = await importPub(pub).catch(() => bad(400, 'bad public key'));
+  const np = { x: pub.x, y: pub.y };
+  if (!(await verify(dk, { op: 'claim', id: T.id, seq: T.seq, pub: np, ts }, proof))) bad(401, 'bad proof');
+  const body = pick(old);
+  return issue(env, k, { ...body, pub: np, seq: old.seq + 1, moved: now });
 }
 
 // POST {cert, opp, result, sigs:{red,white}}
@@ -146,6 +191,8 @@ export async function result(env, req) {
   const me = await checkCert(k, cert);
   const op = await checkCert(k, opp, 'opponent cert');
   await checkLatest(env, me);
+  await checkKey(env, me, 'this profile');
+  await checkKey(env, op, 'opponent profile');
 
   if (!R || R.v !== 1 || typeof R.gid !== 'string' || !B64U.test(R.gid)) bad(400, 'bad result');
   if (!['red', 'white', 'draw'].includes(R.winner)) bad(400, 'bad winner');
@@ -188,6 +235,8 @@ export async function replayResult(env, req) {
   const me = await checkCert(k, cert);
   const op = await checkCert(k, opp, 'opponent cert');
   await checkLatest(env, me);
+  await checkKey(env, me, 'this profile');
+  await checkKey(env, op, 'opponent profile');
 
   if (!H || typeof H !== 'object' || H.v !== 1 || H.op !== 'game' || typeof H.gid !== 'string' || !B64U.test(H.gid)) bad(400, 'bad game');
   if (Object.keys(H).some((x) => !['v', 'op', 'gid', 'red', 'white', 'variant'].includes(x))) bad(400, 'bad game');
@@ -312,12 +361,12 @@ export async function handle(request, env) {
     if (request.method === 'GET' && path === 'whoami') return json(whoami(request, env));
     if (request.method === 'GET' && path === 'turn') return json(await turn(env, request.headers.get('cf-connecting-ip')));
     if (request.method === 'GET' && path === 'profile') return json(await getProfile(env, url.searchParams.get('id')));
-    if (request.method === 'POST' && ['register', 'rename', 'result', 'replay'].includes(path)) {
+    if (request.method === 'POST' && ['register', 'rename', 'result', 'replay', 'transfer'].includes(path)) {
       const text = await request.text();
       // A signed move list is about 120 bytes per move.
       if (text.length > (path === 'replay' ? 196608 : 16384)) bad(413, 'body too large');
       let body; try { body = JSON.parse(text); } catch { bad(400, 'bad json'); }
-      const fn = { register, rename, result, replay: replayResult }[path];
+      const fn = { register, rename, result, replay: replayResult, transfer }[path];
       return json(await fn(env, body));
     }
     return json({ error: 'not found' }, 404);

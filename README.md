@@ -13,7 +13,7 @@ Serverless checkers: moves travel browser-to-browser over a WebRTC data channel,
 First run needs no setup: the page generates a friendly name (e.g. *Swift Otter 42*), a colour and a country flag. The country comes from `GET /api/whoami` (Cloudflare's IP lookup, returns only the 2-letter code, nothing stored), else from the browser language region (`en-GB` -> GB), else no flag. Players change all three in the profile editor (*No flag* hides it).
 
 1. Each browser generates an ECDSA P-256 **device key** (WebCrypto, private key non-extractable, kept in IndexedDB).
-2. `POST /api/register` - the device proves it holds the key; the server returns a **cert**: `{id, pub, name, country?, stats, seq}` signed with the server key. Player id = hash of the device public key. `POST /api/rename` changes the name and country together.
+2. `POST /api/register` - the device proves it holds the key; the server returns a **cert**: `{id, pub, name, country?, stats, seq}` signed with the server key. Player id = hash of the first device public key (it stays the same when the profile moves to a new device). `POST /api/rename` changes the name and country together.
 3. Peers exchange certs in the WebRTC `hello` and verify them against `GET /api/key`, so each sees the other's verified record.
 4. At game end both peers build the same **result** `{gid, red:{id,seq}, white:{id,seq}, winner, plies, moves-hash}`, sign it with their device keys and swap signatures.
 5. Each submits `POST /api/result` with its cert, the opponent's cert and both signatures. The server checks everything and returns the next cert (`seq + 1`).
@@ -32,6 +32,12 @@ A loser who just leaves never signs step 4, so online games between two verified
 - Both players' changes come from the same pre-game numbers: the opponent cert sent with a result must be at the `seq` the result or game header names (409 otherwise), and the replay path rates the opponent from its stored cert at that `seq`.
 - Farming guard: with KV, `pair:<id>:<id>:<variant>` remembers each game of a pair for 24 h (2 day TTL, one KV write per new game). The 4th and later games of the same pair and variant within 24 h get half the gain, then a quarter, and so on; losses are never damped. Both submissions of one game see the same game number (the game id is stored). Without KV there is no damping.
 - The page shows the Elo of the current variant next to each verified player in the game, the change in the "Result signed by server" line (e.g. `Elo 1216 (+16)`) and every rated variant in the profile.
+
+### Profile transfer to a new device (T5.3)
+- Profile editor -> *Move to another device* (hosted page with KV only). The old device signs `{op:'transfer', id, seq, exp}` (valid 10 minutes) with its device key and shows it as a QR of `<origin>/#xfer=<base64url JSON {req, sig}>`, plus *Copy link*.
+- The new device opens the link (stock camera app), sees the profile's name and record and taps *Move here*. It sends `POST /api/transfer` `{req, sig, pub, ts, proof}`, `proof` = its own device signature over `{op:'claim', id, seq, pub, ts}`. The server checks the request against the **stored** cert (same `seq`, signed by its key, not expired) and issues a cert with the same id, name, country, stats and ratings for the new key (`seq + 1`, field `moved` = time of the move).
+- The old key is retired: the request is bound to the stored `seq`, so it works once and not after a game was counted; `register` with the old key, `rename`, `result` and `replay` refuse any cert of that id whose key is not the stored one (an opponent can't count a game against the old key either). The old device notices it within a few seconds (or on its next start), drops its cert and device key and starts a new generated profile; its *This device* stats stay.
+- The code is a bearer token until it expires or is used: whoever opens the link first gets the profile. Without KV the endpoint is 404.
 
 ## Reconnect and resume
 
