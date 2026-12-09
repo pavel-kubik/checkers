@@ -45,7 +45,14 @@ async function pair(browser, aPatch) {
   const A = await make({ viewport: { width: 360, height: 640 }, hasTouch: true }, aPatch);
   const B = await make({ viewport: { width: 1280, height: 800 } }, null);
   await Promise.all([A.click('#quickBtn'), B.click('#quickBtn')]);
-  for (const p of [A, B]) await p.waitForFunction(() => location.hash === '#game', null, { timeout: 30000 });
+  try {
+    for (const p of [A, B]) await p.waitForFunction(() => location.hash === '#game', null, { timeout: 30000 });
+  } catch (e) {
+    // Say where each page got stuck (lobby phase text, notes), so a CI-only failure can be traced.
+    const where = await Promise.all([A, B].map((p) => p.evaluate(() => [location.hash, document.getElementById('lobMsg').textContent,
+      document.getElementById('lobNote').hidden ? '' : document.getElementById('lobNote').textContent]).catch((x) => String(x))));
+    throw new Error('not paired within 30 s: ' + JSON.stringify(where));
+  }
   await A.waitForTimeout(SLOW_MS + 1500); // hello and certificates arrive through the slow channel too
   return { A, B, errors };
 }
@@ -71,7 +78,7 @@ async function playPlies(A, B, n) {
     await q.waitForFunction((k) => window.checkersDebug.game().log.length > k, i, { timeout: 8000 });
   }
 }
-const stats = (p) => p.evaluate(() => { const c = window.checkersDebug.cert(); return c && { ...c.body.stats, seq: c.body.seq, id: c.body.id }; });
+const stats = (p) => p.evaluate(() => { const c = window.checkersDebug.cert(); return c && { ...c.body.stats, seq: c.body.seq, id: c.body.id, elo: (c.body.rating || {}).english || 1200 }; });
 const storedStats = (p, id) => p.evaluate(async (i) => (await (await fetch('/api/profile?id=' + i)).json()).body, id);
 
 const cases = {
@@ -87,6 +94,11 @@ const cases = {
     const b1 = await stats(B), a1 = await storedStats(B, a0.id);
     if (b1.w !== b0.w + 1 || b1.seq !== b0.seq + 1) throw new Error('B: ' + JSON.stringify([b0, b1]));
     if (a1.stats.l !== a0.l + 1 || a1.seq !== a0.seq + 1) throw new Error('A stored: ' + JSON.stringify([a0, a1]));
+    // Elo (T5.2): the winner gains, the leaver's stored rating drops, the result line shows the change.
+    const a1elo = (a1.rating || {}).english;
+    if (!(b1.elo > b0.elo) || !(a1elo < a0.elo)) throw new Error('Elo: ' + JSON.stringify([a0, a1, b0, b1]));
+    const line = await B.evaluate(() => document.getElementById('resLine').textContent);
+    if (!line.includes('Elo ' + b1.elo + ' (+' + (b1.elo - b0.elo) + ')')) throw new Error('result line: ' + line);
     return errors;
   },
 
@@ -124,6 +136,7 @@ const cases = {
     await B.waitForTimeout(21000);
     const a = await stats(A), bs = await stats(B), stored = await storedStats(A, bs.id);
     if (a.l !== 1 || a.seq !== 1 || bs.w !== 1 || bs.seq !== 1 || stored.seq !== 1) throw new Error('stats: ' + JSON.stringify([a, bs, stored]));
+    if (a.elo !== 1184 || bs.elo !== 1216 || stored.rating.english !== 1216) throw new Error('Elo counted once: ' + JSON.stringify([a, bs, stored]));
     return errors;
   },
   async 'resign is lost - resigner sees "Could not reach" and closes after the cap'(browser) {

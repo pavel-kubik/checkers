@@ -12,6 +12,7 @@
 import { importPriv, importPub, sign, verify, playerId } from './crypto.js';
 import { variantOf } from './engine.js';
 import { moveObj, resignObj, headerId, replay, MAX_PLIES } from './replay.js';
+import { ratingOf, eloDelta, damping, rated, pairGame } from './elo.js';
 
 export class ApiError extends Error {
   constructor(status, msg) { super(msg); this.status = status; }
@@ -48,6 +49,7 @@ async function keys(env) {
 async function issue(env, k, fields) {
   const body = { ...fields, v: 1, kid: k.kid, iat: Math.floor(Date.now() / 1000) };
   if (body.country === undefined) delete body.country;
+  if (body.rating === undefined) delete body.rating;
   const cert = { body, sig: await sign(k.priv, body) };
   if (env.PROFILES) await env.PROFILES.put('p:' + body.id, JSON.stringify(cert));
   return cert;
@@ -66,7 +68,16 @@ async function checkLatest(env, body) {
   if (cur && cur.body.seq > body.seq) bad(409, 'stale cert - a newer version exists');
 }
 
-const pick = b => ({ id: b.id, pub: { x: b.pub.x, y: b.pub.y }, name: b.name, country: b.country, stats: { ...b.stats }, seq: b.seq });
+const pick = b => ({ id: b.id, pub: { x: b.pub.x, y: b.pub.y }, name: b.name, country: b.country, stats: { ...b.stats },
+  rating: b.rating ? { ...b.rating } : undefined, seq: b.seq });
+
+// Elo (T5.2): both ratings are taken from the certs at the versions named in the game, so each
+// side's change is computed from the same pre-game numbers whichever path counts it.
+const SCORE = { w: 1, d: 0.5, l: 0 };
+async function eloAfter(env, mine, theirs, vid, gid, outcome) {
+  const n = await pairGame(env.PROFILES, mine.id, theirs.id, vid, gid);
+  return eloDelta(ratingOf(mine, vid), ratingOf(theirs, vid), SCORE[outcome], damping(n));
+}
 
 export async function getKey(env) {
   const k = await keys(env);
@@ -149,13 +160,16 @@ export async function result(env, req) {
   if (me.id === op.id || R.red.id === R.white.id) bad(403, 'cannot play against yourself');
   if (R[other].id !== op.id) bad(403, 'opponent cert does not match result');
   if (R[color].seq !== me.seq) bad(409, 'result is for another version of this profile');
+  if (R[other].seq !== op.seq) bad(409, 'opponent cert is another version than the result');
 
   if (!sigs || !(await verify(await importPub(me.pub), R, sigs[color]))) bad(401, 'your signature is invalid');
   if (!(await verify(await importPub(op.pub), R, sigs[other]))) bad(401, 'opponent signature is invalid');
 
-  const stats = { ...me.stats };
-  stats[R.winner === 'draw' ? 'd' : R.winner === color ? 'w' : 'l']++;
-  return issue(env, k, { ...pick(me), stats, seq: me.seq + 1, last: R.gid });
+  const stats = { ...me.stats }, out = R.winner === 'draw' ? 'd' : R.winner === color ? 'w' : 'l';
+  stats[out]++;
+  const vid = R.variant || 'english';
+  const rating = rated(me, vid, await eloAfter(env, me, op, vid, R.gid, out));
+  return issue(env, k, { ...pick(me), stats, rating, seq: me.seq + 1, last: R.gid });
 }
 
 // POST {cert, opp, game, moves:[{path, sig}], resign?:{n, side, sig}} (T5.1)
@@ -187,6 +201,7 @@ export async function replayResult(env, req) {
   if (me.id === op.id || H.red.id === H.white.id) bad(403, 'cannot play against yourself');
   if (H[other].id !== op.id) bad(403, 'opponent cert does not match game');
   if (H[color].seq !== me.seq) bad(409, 'game is for another version of this profile');
+  if (H[other].seq !== op.seq) bad(409, 'opponent cert is another version than the game');
 
   const cells = v.size * v.size;
   const okPath = (p) => Array.isArray(p) && p.length >= 2 && p.length <= 40 && p.every((x) => Number.isInteger(x) && x >= 0 && x < cells);
@@ -212,16 +227,19 @@ export async function replayResult(env, req) {
   } else bad(409, 'game not finished');
 
   const outcome = (c) => winner === 0 ? 'd' : (winner === 1) === (c === 'red') ? 'w' : 'l';
+  const vid = v.id;
   if (env.PROFILES) {
     const cur = await env.PROFILES.get('p:' + op.id, 'json');
     const base = cur && cur.body && cur.body.id === op.id ? cur.body : op;
     if (base.seq === H[other].seq) {
       const st = { ...base.stats }; st[outcome(other)]++;
-      await issue(env, k, { ...pick(base), stats: st, seq: base.seq + 1, last: H.gid });
+      const rt = rated(base, vid, await eloAfter(env, base, me, vid, H.gid, outcome(other)));
+      await issue(env, k, { ...pick(base), stats: st, rating: rt, seq: base.seq + 1, last: H.gid });
     }
   }
   const stats = { ...me.stats }; stats[outcome(color)]++;
-  return issue(env, k, { ...pick(me), stats, seq: me.seq + 1, last: H.gid });
+  const rating = rated(me, vid, await eloAfter(env, me, op, vid, H.gid, outcome(color)));
+  return issue(env, k, { ...pick(me), stats, rating, seq: me.seq + 1, last: H.gid });
 }
 
 // ---------- TURN relay credentials ----------
