@@ -111,7 +111,21 @@ Deploys run only through **Cloudflare Workers Builds**: every push to `main` bui
 - Durable Object `MatchLobby` (SQLite-backed class, migration `v1`) is bound as `MATCH` for quick match and rooms (instance `lobby`) and the usage counters (instance `stats`)
 - Optional Web Analytics: the secret `CF_BEACON_TOKEN` turns on the Cloudflare Web Analytics beacon (see Analytics)
 - Optional relay: with the secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` (a Cloudflare Realtime TURN key, dashboard -> Realtime -> TURN) `GET /api/turn` returns short-lived TURN credentials (6 h) and the page adds them to its ICE servers. Rate limit: 20 requests per IP per 10 minutes, counted in `PROFILES` KV under a hashed key. Without the secrets the endpoint is 404 and clients stay STUN-only. Add them with `npx wrangler secret put TURN_KEY_ID` and `npx wrangler secret put TURN_KEY_API_TOKEN`, or in the dashboard (Worker -> Settings -> Variables and Secrets)
-- The secret `PROFILE_SIGNING_JWK` was generated inside Cloudflare and is kept across deploys. To rotate it: `node scripts/gen-key.mjs --raw | npx wrangler secret put PROFILE_SIGNING_JWK` (this invalidates every existing profile)
+- The secret `PROFILE_SIGNING_JWK` was generated inside Cloudflare and is kept across deploys; its key id is `PROFILE_KID` (default `k1`). To change it see *Rotating the server key* below - never just replace the secret, that invalidates every existing profile.
+
+### Rotating the server key (T5.4)
+The Worker accepts one **previous key** next to the signing key: `PROFILE_PREV_JWK` (its JWK; the public part `{kty, crv, x, y}` is enough, so a key generated inside Cloudflare can be rotated too) and `PROFILE_PREV_KID` (its key id; ignored when equal to `PROFILE_KID`). During that grace period:
+- `GET /api/key` returns `{kid, pub, kv, prev: {kid, pub}}`, and pages and the server accept certs signed with either key. Only the current key signs.
+- Every cert the server issues is signed with the current key. On start a page whose cert has another key id posts it to `POST /api/refresh {cert}` and stores the re-signed copy (same record and `seq`, new `kid` and `iat`). With KV the server returns the stored cert, re-signed if needed (also from `register` with the same device key), so a profile keeps its record even when it was not opened during the grace period. Without KV the cert must still verify, so old-key certs not refreshed in time start over.
+- Older pages (before T5.4) verify only the current key, so an opponent's not-yet-refreshed cert shows as unverified to them until it is refreshed.
+
+Steps (production; the Previews base config has its own key and can be rotated the same way with `npx wrangler preview base-config secret ...`):
+1. `node scripts/rotate-key.mjs https://checkers.kubiklabs.eu > rotate.json` - reads the current key id and public key from `/api/key` and writes the four secrets: a new `PROFILE_SIGNING_JWK`, `PROFILE_KID` = next id (`k1` -> `k2`), `PROFILE_PREV_JWK` = the current public key, `PROFILE_PREV_KID` = the current id. It refuses while a previous key is still set.
+2. `npx wrangler secret bulk rotate.json && rm rotate.json` - one upload, so the Worker switches to all four at once (setting them one by one would briefly sign with a mismatched key id).
+3. Check: `curl https://checkers.kubiklabs.eu/api/key` shows the new `kid` and `prev.kid` = the old one; open the app - the profile chip keeps its record.
+4. Grace period: at least 30 days (players who return later still keep their record with KV). Then end it: `npx wrangler secret delete PROFILE_PREV_JWK` and `npx wrangler secret delete PROFILE_PREV_KID`.
+
+If the old key leaked, skip the grace period (delete the previous key right after step 2): forged old-key certs are then refused, and with KV every real profile is still restored from its stored cert.
 
 ## Roadmap
 
@@ -130,13 +144,14 @@ public/vendor/qr-scan.js   QR code decoder for the in-app answer scanner (fallba
 src/worker.js              Worker entry - /api/match to the matchmaking Durable Object, /api/* to the signing service, rest to assets
 shared/stats.js            daily usage counters and /api/count, /api/stats, /api/config (T3.2)
 shared/match.js            matchmaking queue, room codes and rate limit (Durable Object logic)
-shared/server.js           profile signing service (register, rename, result, replay) + TURN credentials
+shared/server.js           profile signing service (register, rename, result, replay, transfer, refresh) + TURN credentials
 shared/replay.js           signed moves: game header, move and resignation objects, engine replay (T5.1)
 shared/elo.js              Elo per variant and the per-pair farming guard (T5.2)
 shared/crypto.js           canonical JSON + ECDSA helpers (inline copy in index.html)
 shared/engine.js           move generation, rules per variant and the computer player (inline copy in index.html)
 scripts/dev-server.mjs     zero-dependency local server
 scripts/gen-key.mjs        server key generator
+scripts/rotate-key.mjs     server key rotation: prints the four secrets for `wrangler secret bulk` (T5.4)
 scripts/gen-icons.mjs      app icon generator (PNG, zero dependencies)
 scripts/e2e-online.mjs     two-browser online test (resign / leave over a slow channel, signed-move replay), needs Playwright
 test/                      node --test suites
@@ -146,4 +161,4 @@ test/                      node --test suites
 
 - Without the TURN secrets (below) players behind symmetric NAT can't connect; from `file://` the game is always STUN-only.
 - The host's invite is a QR code of the invite link (`public/vendor/qr.js`, a small dependency-free encoder), a link to share or copy, or a code to paste. With quick match or a room link no answer has to go back; with the manual swap the guest's answer goes back by QR scan or copy and paste.
-- Server key rotation: bump `PROFILE_KID` and re-issue certs (not automated yet).
+- Server key rotation keeps one previous key at a time; rotate again only after the grace period ended.

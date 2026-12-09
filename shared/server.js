@@ -3,6 +3,10 @@
 //
 // env.PROFILE_SIGNING_JWK  - ECDSA P-256 private key (JWK JSON string), secret
 // env.PROFILE_KID          - key id, bump when rotating (default "k1")
+// env.PROFILE_PREV_JWK     - optional previous signing key during a rotation (T5.4): its JWK,
+//                            the public part {kty,crv,x,y} is enough. Certs signed with it are
+//                            accepted and re-signed with the current key on next use.
+// env.PROFILE_PREV_KID     - key id of that previous key (ignored when equal to PROFILE_KID)
 // env.PROFILES             - optional KV namespace: latest cert per player id
 //                            (enables rollback protection + GET /api/profile)
 // env.TURN_KEY_ID          - optional Cloudflare Realtime TURN key id
@@ -33,17 +37,32 @@ const country = c => {
 let cache = null;
 async function keys(env) {
   if (!env.PROFILE_SIGNING_JWK) bad(503, 'server signing key not configured');
-  if (cache && cache.raw === env.PROFILE_SIGNING_JWK) return cache;
+  const kid = env.PROFILE_KID || 'k1';
+  const sig = [env.PROFILE_SIGNING_JWK, kid, env.PROFILE_PREV_JWK || '', env.PROFILE_PREV_KID || ''].join('\n');
+  if (cache && cache.sig === sig) return cache;
   const jwk = JSON.parse(env.PROFILE_SIGNING_JWK);
   const pub = { x: jwk.x, y: jwk.y };
   cache = {
-    raw: env.PROFILE_SIGNING_JWK,
-    kid: env.PROFILE_KID || 'k1',
+    sig,
+    kid,
     pub,
     priv: await importPriv(jwk),
     pubKey: await importPub(pub),
+    prev: await prevKey(env, kid),
   };
   return cache;
+}
+
+// Key rotation (T5.4): during the grace period the old key verifies only, never signs.
+// Both PROFILE_PREV_JWK and PROFILE_PREV_KID must be set; a previous key id equal to the
+// current one is ignored, so the secrets can be added in any order.
+async function prevKey(env, kid) {
+  if (!env.PROFILE_PREV_JWK || !env.PROFILE_PREV_KID || env.PROFILE_PREV_KID === kid) return null;
+  let jwk;
+  try { jwk = JSON.parse(env.PROFILE_PREV_JWK); } catch { bad(503, 'previous signing key is not valid JSON'); }
+  const pub = { x: jwk && jwk.x, y: jwk && jwk.y };
+  if (!B64U.test(pub.x || '') || !B64U.test(pub.y || '')) bad(503, 'previous signing key has no public part');
+  return { kid: env.PROFILE_PREV_KID, pub, pubKey: await importPub(pub) };
 }
 
 async function issue(env, k, fields) {
@@ -57,8 +76,9 @@ async function issue(env, k, fields) {
 
 async function checkCert(k, cert, what = 'cert') {
   if (!cert || typeof cert !== 'object' || !cert.body || typeof cert.sig !== 'string') bad(400, `bad ${what}`);
-  if (cert.body.kid !== k.kid) bad(401, `${what} signed with an unknown key`);
-  if (!(await verify(k.pubKey, cert.body, cert.sig))) bad(401, `${what} signature invalid`);
+  const key = cert.body.kid === k.kid ? k.pubKey : k.prev && cert.body.kid === k.prev.kid ? k.prev.pubKey : null;
+  if (!key) bad(401, `${what} signed with an unknown key`);
+  if (!(await verify(key, cert.body, cert.sig))) bad(401, `${what} signature invalid`);
   return cert.body;
 }
 
@@ -91,7 +111,31 @@ async function eloAfter(env, mine, theirs, vid, gid, outcome) {
 
 export async function getKey(env) {
   const k = await keys(env);
-  return { kid: k.kid, pub: k.pub, kv: !!env.PROFILES };
+  const out = { kid: k.kid, pub: k.pub, kv: !!env.PROFILES };
+  if (k.prev) out.prev = { kid: k.prev.kid, pub: k.prev.pub };
+  return out;
+}
+
+// Re-sign a cert with the current key, unchanged otherwise (same seq; kid and iat are new).
+const resignCert = (env, k, b) => {
+  const { v, kid, iat, ...fields } = b;
+  return issue(env, k, fields);
+};
+
+// POST {cert} (T5.4) - brings a cert signed with an older server key onto the current key.
+// With KV the stored cert is the truth: it is re-signed if needed and returned, so a profile
+// whose cert outlived the grace period keeps its record. Without KV the cert itself must still
+// verify (current or previous key). Nothing new is claimed, so no device proof is needed.
+export async function refresh(env, req) {
+  const k = await keys(env);
+  const c = req && req.cert;
+  if (!c || typeof c !== 'object' || !c.body || typeof c.body.id !== 'string' || !B64U.test(c.body.id)) bad(400, 'bad cert');
+  if (env.PROFILES) {
+    const cur = await env.PROFILES.get('p:' + c.body.id, 'json');
+    if (cur && cur.body) return cur.body.kid === k.kid ? cur : resignCert(env, k, cur.body);
+  }
+  const me = await checkCert(k, c);
+  return me.kid === k.kid ? c : resignCert(env, k, me);
 }
 
 export async function getProfile(env, id) {
@@ -126,7 +170,7 @@ export async function register(env, req) {
   if (env.PROFILES) {
     const cur = await env.PROFILES.get('p:' + id, 'json');
     if (cur && !sameKey(cur.body.pub, pub)) bad(409, 'this profile moved to another device');
-    if (cur) return cur; // same device key - keep its history
+    if (cur) return cur.body.kid === k.kid ? cur : resignCert(env, k, cur.body); // same device key - keep its history
   }
   return issue(env, k, { id, pub: { x: pub.x, y: pub.y }, name, country: cc, stats: { w: 0, l: 0, d: 0 }, seq: 0 });
 }
@@ -361,12 +405,12 @@ export async function handle(request, env) {
     if (request.method === 'GET' && path === 'whoami') return json(whoami(request, env));
     if (request.method === 'GET' && path === 'turn') return json(await turn(env, request.headers.get('cf-connecting-ip')));
     if (request.method === 'GET' && path === 'profile') return json(await getProfile(env, url.searchParams.get('id')));
-    if (request.method === 'POST' && ['register', 'rename', 'result', 'replay', 'transfer'].includes(path)) {
+    if (request.method === 'POST' && ['register', 'rename', 'result', 'replay', 'transfer', 'refresh'].includes(path)) {
       const text = await request.text();
       // A signed move list is about 120 bytes per move.
       if (text.length > (path === 'replay' ? 196608 : 16384)) bad(413, 'body too large');
       let body; try { body = JSON.parse(text); } catch { bad(400, 'bad json'); }
-      const fn = { register, rename, result, replay: replayResult, transfer }[path];
+      const fn = { register, rename, result, replay: replayResult, transfer, refresh }[path];
       return json(await fn(env, body));
     }
     return json({ error: 'not found' }, 404);

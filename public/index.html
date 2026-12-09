@@ -2670,7 +2670,7 @@ const verifyObj=async(k,o,sig)=>{try{return await crypto.subtle.verify(SIGA,k,un
 const sha=async str=>b64u(new Uint8Array(await crypto.subtle.digest('SHA-256',ENC.encode(str))));
 /*END CRYPTO*/
 const CERT_KEY='checkers.cert.v1';
-const SV={on:false,kid:null,pubKey:null,kv:false,cert:null,err:''};
+const SV={on:false,kid:null,pubKey:null,prev:null,kv:false,cert:null,err:''};
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('checkers',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function idbDo(mode,fn){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q.result);tx.onerror=()=>rej(tx.error);});}
 let devMem=null;
@@ -2691,7 +2691,9 @@ async function api(path,body){
   if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
   return j;
 }
-async function verifyCert(c){return !!(SV.on&&c&&c.body&&c.body.kid===SV.kid&&typeof c.sig==='string'&&await verifyObj(SV.pubKey,c.body,c.sig));}
+// During a server key rotation (T5.4) /api/key also names the previous key; certs signed with it stay valid.
+function certKey(c){return !c||!c.body?null:c.body.kid===SV.kid?SV.pubKey:SV.prev&&c.body.kid===SV.prev.kid?SV.prev.pubKey:null;}
+async function verifyCert(c){const k=SV.on&&certKey(c);return !!(k&&typeof c.sig==='string'&&await verifyObj(k,c.body,c.sig));}
 function setCert(c){SV.cert=c;try{localStorage.setItem(CERT_KEY,JSON.stringify(c));}catch(e){}renderChip();}
 function initServer(){return initServerSteps().finally(()=>svDone&&svDone());}
 async function initServerSteps(){
@@ -2699,11 +2701,17 @@ async function initServerSteps(){
   try{
     const ctl=new AbortController();setTimeout(()=>ctl.abort(),4000);
     const r=await fetch('/api/key',{signal:ctl.signal});if(!r.ok)return;
-    const k=await r.json();SV.kid=k.kid;SV.kv=!!k.kv;SV.pubKey=await importPub(k.pub);SV.on=true;
+    const k=await r.json();SV.kid=k.kid;SV.kv=!!k.kv;SV.pubKey=await importPub(k.pub);
+    if(k.prev&&k.prev.kid&&k.prev.pub)try{SV.prev={kid:k.prev.kid,pubKey:await importPub(k.prev.pub)};}catch(e){}
+    SV.on=true;
   }catch(e){return;}
   let c=null;try{c=JSON.parse(localStorage.getItem(CERT_KEY));}catch(e){}
   const dk=await deviceKey();
   let moved=false;
+  // A cert signed with an older server key gets re-signed with the current one (same record and seq).
+  if(c&&c.body&&c.body.kid!==SV.kid&&c.body.pub&&c.body.pub.x===dk.pub.x){
+    try{const n=await api('refresh',{cert:c});if(await verifyCert(n)&&n.body.kid===SV.kid&&n.body.id===c.body.id&&n.body.seq>=c.body.seq&&n.body.pub.x===dk.pub.x){c=n;try{localStorage.setItem(CERT_KEY,JSON.stringify(c));}catch(e){}}}catch(e){}
+  }
   if(c&&await verifyCert(c)&&c.body.pub.x===dk.pub.x){
     SV.cert=c;
     if(SV.kv){try{const latest=await api('profile?id='+encodeURIComponent(c.body.id));if(await verifyCert(latest)&&latest.body.seq>c.body.seq){c=latest;moved=latest.body.pub.x!==dk.pub.x;}}catch(e){}}
