@@ -116,6 +116,9 @@ button.g{background:#ffffff14;color:var(--ink)}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chk{display:flex;gap:12px;align-items:flex-start;min-height:44px;margin-top:12px;padding:8px 2px;cursor:pointer}
+.chk input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--acc)}
+.chk b{display:block;font-size:15px;font-weight:600}.chk .small{display:block;margin-top:2px}
 textarea,input,select{width:100%;background:#0007;color:var(--ink);border:1px solid #ffffff2a;border-radius:8px;padding:10px;font-size:16px;font-family:inherit}
 textarea{height:84px;font:12px/1.3 ui-monospace,Menlo,monospace;resize:vertical;word-break:break-all}
 .st{font-size:18px;font-weight:600}
@@ -256,6 +259,7 @@ details.code textarea{margin-bottom:10px}
           <p class="small" style="margin:14px 0 6px" data-i18n="on.manual">Or swap codes by hand (works without the server):</p>
         </div>
         <div class="row"><button class="b" id="hostBtn" data-i18n="on.host">Host game</button><button class="b g" id="joinBtn" data-i18n="on.join">Join game</button></div>
+        <label class="chk" for="relayChk"><input type="checkbox" id="relayChk"><span><b data-i18n="on.relay">Hide my IP address</b><span class="small" data-i18n="on.relaySub">Connect only through the relay server, so your opponent never sees your IP address. Can be a little slower.</span></span></label>
       </div>
       <div id="onRoom" hidden>
         <p class="small" style="margin:6px 0 4px;text-align:center"><span data-i18n="on.roomCode">Room code</span> <b id="roomCodeTxt" class="rcode"></b></p>
@@ -439,6 +443,8 @@ en:{
 'fail.expiredGuest':'The host did not connect within 10 minutes. Retry, or ask the host for a new invite.',
 'fail.nat':'Your devices could not reach each other. Some networks (mobile data, office or school Wi-Fi, some home routers) block direct connections. Try again with both devices on the same Wi-Fi, or switch one device to another network.',
 'fail.natRelay':' The relay server could not connect you either.',
+'fail.norelay':'Hide my IP address is on, but the relay server is not available right now, so the game was not connected. Try again later, or turn off Hide my IP address.',
+'on.relay':'Hide my IP address','on.relaySub':'Connect only through the relay server, so your opponent never sees your IP address. Can be a little slower.',
 'fail.noreply':'Connected, but the other game did not answer. Ask your opponent to reload the page, then retry.',
 'fail.closed':'Your opponent left before the game started.',
 'fail.variant':'Your opponent picked rules this version of the game does not have yet. Reload the page to update, then retry.',
@@ -539,6 +545,8 @@ es:{
 'fail.expiredGuest':'El anfitrión no se conectó en 10 minutos. Reintenta o pídele una invitación nueva.',
 'fail.nat':'Sus dispositivos no pudieron comunicarse. Algunas redes (datos móviles, Wi-Fi de oficina o escuela, algunos routers) bloquean las conexiones directas. Prueben de nuevo con ambos dispositivos en el mismo Wi-Fi, o cambien uno de ellos a otra red.',
 'fail.natRelay':' El servidor de retransmisión tampoco pudo conectarlos.',
+'fail.norelay':'Ocultar mi dirección IP está activado, pero el servidor de retransmisión no está disponible ahora, así que la partida no se conectó. Prueba más tarde o desactiva Ocultar mi dirección IP.',
+'on.relay':'Ocultar mi dirección IP','on.relaySub':'Conectar solo a través del servidor de retransmisión, para que tu rival nunca vea tu dirección IP. Puede ser un poco más lento.',
 'fail.noreply':'Conectado, pero el otro juego no respondió. Pide a tu rival que recargue la página y reintenta.',
 'fail.closed':'Tu rival se fue antes de que empezara la partida.',
 'fail.variant':'Tu rival eligió reglas que esta versión del juego aún no tiene. Recarga la página para actualizar y vuelve a intentarlo.',
@@ -639,6 +647,8 @@ pt:{
 'fail.expiredGuest':'O anfitrião não se conectou em 10 minutos. Tente de novo ou peça um convite novo a ele.',
 'fail.nat':'Seus aparelhos não conseguiram se comunicar. Algumas redes (dados móveis, Wi-Fi de escritório ou escola, alguns roteadores) bloqueiam conexões diretas. Tentem de novo com os dois aparelhos no mesmo Wi-Fi, ou mudem um deles para outra rede.',
 'fail.natRelay':' O servidor de retransmissão também não conseguiu conectar vocês.',
+'fail.norelay':'Ocultar meu endereço IP está ativado, mas o servidor de retransmissão não está disponível agora, então a partida não foi conectada. Tente mais tarde ou desative Ocultar meu endereço IP.',
+'on.relay':'Ocultar meu endereço IP','on.relaySub':'Conectar só pelo servidor de retransmissão, para que seu adversário nunca veja seu endereço IP. Pode ser um pouco mais lento.',
 'fail.noreply':'Conectado, mas o outro jogo não respondeu. Peça ao seu adversário para recarregar a página e tente de novo.',
 'fail.closed':'Seu adversário saiu antes de a partida começar.',
 'fail.variant':'Seu adversário escolheu regras que esta versão do jogo ainda não tem. Recarregue a página para atualizar e tente de novo.',
@@ -739,6 +749,8 @@ ru:{
 'fail.expiredGuest':'Создатель партии не подключился за 10 минут. Повторите или попросите новое приглашение.',
 'fail.nat':'Устройства не смогли связаться друг с другом. Некоторые сети (мобильный интернет, Wi-Fi в офисе или школе, некоторые домашние роутеры) блокируют прямые соединения. Попробуйте снова, подключив оба устройства к одному Wi-Fi, или переключите одно из них на другую сеть.',
 'fail.natRelay':' Сервер-ретранслятор тоже не смог вас соединить.',
+'fail.norelay':'Включено «Скрыть мой IP-адрес», но сервер-ретранслятор сейчас недоступен, поэтому соединение не установлено. Попробуйте позже или отключите эту настройку.',
+'on.relay':'Скрыть мой IP-адрес','on.relaySub':'Подключаться только через сервер-ретранслятор, чтобы соперник никогда не видел ваш IP-адрес. Может работать чуть медленнее.',
 'fail.noreply':'Соединение есть, но другая игра не ответила. Попросите соперника перезагрузить страницу и повторите.',
 'fail.closed':'Соперник ушёл до начала партии.',
 'fail.variant':'Соперник выбрал правила, которых в этой версии игры пока нет. Перезагрузите страницу, чтобы обновить её, и повторите попытку.',
@@ -839,6 +851,8 @@ fr:{
 'fail.expiredGuest':'L\'hôte ne s\'est pas connecté en 10 minutes. Réessayez, ou demandez-lui une nouvelle invitation.',
 'fail.nat':'Vos appareils n\'ont pas pu communiquer. Certains réseaux (données mobiles, Wi-Fi de bureau ou d\'école, certaines box) bloquent les connexions directes. Réessayez avec les deux appareils sur le même Wi-Fi, ou passez l\'un d\'eux sur un autre réseau.',
 'fail.natRelay':' Le serveur relais n\'a pas pu vous connecter non plus.',
+'fail.norelay':'Masquer mon adresse IP est activé, mais le serveur relais n\'est pas disponible pour le moment, la partie n\'a donc pas été connectée. Réessayez plus tard ou désactivez ce réglage.',
+'on.relay':'Masquer mon adresse IP','on.relaySub':'Se connecter uniquement via le serveur relais, pour que votre adversaire ne voie jamais votre adresse IP. Peut être un peu plus lent.',
 'fail.noreply':'Connecté, mais l\'autre jeu n\'a pas répondu. Demandez à votre adversaire de recharger la page, puis réessayez.',
 'fail.closed':'Votre adversaire est parti avant le début de la partie.',
 'fail.variant':'Votre adversaire a choisi des règles que cette version du jeu n\'a pas encore. Rechargez la page pour la mettre à jour, puis réessayez.',
@@ -939,6 +953,8 @@ tr:{
 'fail.expiredGuest':'Ev sahibi 10 dakika içinde bağlanmadı. Tekrar deneyin ya da ev sahibinden yeni bir davet isteyin.',
 'fail.nat':'Cihazlarınız birbirine ulaşamadı. Bazı ağlar (mobil veri, iş yeri veya okul Wi-Fi ağları, bazı ev modemleri) doğrudan bağlantıları engeller. İki cihazı aynı Wi-Fi ağına bağlayıp tekrar deneyin ya da cihazlardan birini başka bir ağa geçirin.',
 'fail.natRelay':' Aktarma sunucusu da bağlantı kuramadı.',
+'fail.norelay':'IP adresimi gizle açık, ancak aktarma sunucusu şu anda kullanılamıyor, bu yüzden bağlantı kurulmadı. Daha sonra tekrar deneyin ya da bu ayarı kapatın.',
+'on.relay':'IP adresimi gizle','on.relaySub':'Yalnızca aktarma sunucusu üzerinden bağlan, böylece rakibin IP adresini hiç görmez. Biraz daha yavaş olabilir.',
 'fail.noreply':'Bağlandı, ancak diğer oyun yanıt vermedi. Rakibinizden sayfayı yenilemesini isteyip tekrar deneyin.',
 'fail.closed':'Rakibiniz oyun başlamadan ayrıldı.',
 'fail.variant':'Rakibiniz oyunun bu sürümünde henüz olmayan kurallar seçti. Güncellemek için sayfayı yenileyin ve tekrar deneyin.',
@@ -1039,6 +1055,8 @@ uk:{
 'fail.expiredGuest':'Автор партії не підключився за 10 хвилин. Повторіть або попросіть нове запрошення.',
 'fail.nat':'Пристрої не змогли з\'єднатися один з одним. Деякі мережі (мобільний інтернет, Wi-Fi в офісі чи школі, деякі домашні роутери) блокують прямі з\'єднання. Спробуйте знову, підключивши обидва пристрої до одного Wi-Fi, або перемкніть один з них на іншу мережу.',
 'fail.natRelay':' Сервер-ретранслятор теж не зміг вас з\'єднати.',
+'fail.norelay':'Увімкнено «Приховати мою IP-адресу», але сервер-ретранслятор зараз недоступний, тому з\'єднання не встановлено. Спробуйте пізніше або вимкніть це налаштування.',
+'on.relay':'Приховати мою IP-адресу','on.relaySub':'Підключатися лише через сервер-ретранслятор, щоб суперник ніколи не бачив вашу IP-адресу. Може працювати трохи повільніше.',
 'fail.noreply':'З\'єднання є, але інша гра не відповіла. Попросіть суперника перезавантажити сторінку і повторіть.',
 'fail.closed':'Суперник пішов до початку партії.',
 'fail.variant':'Суперник обрав правила, яких у цій версії гри ще немає. Перезавантажте сторінку, щоб оновити її, і спробуйте ще раз.',
@@ -1139,6 +1157,8 @@ it:{
 'fail.expiredGuest':'Chi ha creato la partita non si è connesso entro 10 minuti. Riprova, o chiedigli un nuovo invito.',
 'fail.nat':'I vostri dispositivi non sono riusciti a comunicare. Alcune reti (dati mobili, Wi-Fi dell\'ufficio o della scuola, alcuni modem di casa) bloccano le connessioni dirette. Riprova con entrambi i dispositivi sulla stessa rete Wi-Fi, o sposta uno dei due su un\'altra rete.',
 'fail.natRelay':' Neanche il server relay è riuscito a collegarvi.',
+'fail.norelay':'Nascondi il mio indirizzo IP è attivo, ma il server relay ora non è disponibile, quindi la partita non è stata collegata. Riprova più tardi o disattiva questa impostazione.',
+'on.relay':'Nascondi il mio indirizzo IP','on.relaySub':'Collegati solo tramite il server relay, così l\'avversario non vede mai il tuo indirizzo IP. Può essere un po\' più lento.',
 'fail.noreply':'Connesso, ma l\'altro gioco non ha risposto. Chiedi al tuo avversario di ricaricare la pagina, poi riprova.',
 'fail.closed':'Il tuo avversario è uscito prima dell\'inizio della partita.',
 'fail.variant':'Il tuo avversario ha scelto regole che questa versione del gioco non ha ancora. Ricarica la pagina per aggiornarla, poi riprova.',
@@ -1239,6 +1259,8 @@ nl:{
 'fail.expiredGuest':'De maker heeft binnen 10 minuten geen verbinding gemaakt. Probeer opnieuw, of vraag de maker om een nieuwe uitnodiging.',
 'fail.nat':'Jullie apparaten konden elkaar niet bereiken. Sommige netwerken (mobiele data, wifi op kantoor of school, sommige routers thuis) blokkeren directe verbindingen. Probeer het opnieuw met beide apparaten op dezelfde wifi, of zet een van de apparaten op een ander netwerk.',
 'fail.natRelay':' Ook de relayserver kon jullie niet verbinden.',
+'fail.norelay':'Verberg mijn IP-adres staat aan, maar de relayserver is nu niet beschikbaar, dus er is geen verbinding gemaakt. Probeer het later opnieuw of zet Verberg mijn IP-adres uit.',
+'on.relay':'Verberg mijn IP-adres','on.relaySub':'Verbind alleen via de relayserver, zodat je tegenstander je IP-adres nooit ziet. Kan iets trager zijn.',
 'fail.noreply':'Verbonden, maar het andere spel antwoordde niet. Vraag je tegenstander de pagina te herladen en probeer het dan opnieuw.',
 'fail.closed':'Je tegenstander is weggegaan voordat het spel begon.',
 'fail.variant':'Je tegenstander koos regels die deze versie van het spel nog niet heeft. Laad de pagina opnieuw om bij te werken en probeer het nog eens.',
@@ -1339,6 +1361,8 @@ pl:{
 'fail.expiredGuest':'Gospodarz nie połączył się w ciągu 10 minut. Ponów albo poproś gospodarza o nowe zaproszenie.',
 'fail.nat':'Wasze urządzenia nie mogły się ze sobą połączyć. Niektóre sieci (dane komórkowe, Wi-Fi w biurze lub szkole, niektóre domowe routery) blokują bezpośrednie połączenia. Spróbuj ponownie z obydwoma urządzeniami w tej samej sieci Wi-Fi albo przełącz jedno urządzenie na inną sieć.',
 'fail.natRelay':' Serwer pośredniczący też nie zdołał was połączyć.',
+'fail.norelay':'Opcja Ukryj mój adres IP jest włączona, ale serwer pośredniczący jest teraz niedostępny, więc nie nawiązano połączenia. Spróbuj później lub wyłącz tę opcję.',
+'on.relay':'Ukryj mój adres IP','on.relaySub':'Łącz tylko przez serwer pośredniczący, aby przeciwnik nigdy nie zobaczył Twojego adresu IP. Może działać nieco wolniej.',
 'fail.noreply':'Połączono, ale druga gra nie odpowiedziała. Poproś przeciwnika o odświeżenie strony i ponów.',
 'fail.closed':'Przeciwnik wyszedł, zanim gra się zaczęła.',
 'fail.variant':'Przeciwnik wybrał zasady, których ta wersja gry jeszcze nie ma. Odśwież stronę, aby ją zaktualizować, i spróbuj ponownie.',
@@ -1439,6 +1463,8 @@ cs:{
 'fail.expiredGuest':'Hostitel se do 10 minut nepřipojil. Zkus to znovu, nebo požádej hostitele o novou pozvánku.',
 'fail.nat':'Vaše zařízení se nemohla navzájem spojit. Některé sítě (mobilní data, Wi-Fi v kanceláři nebo ve škole, některé domácí routery) blokují přímá spojení. Zkuste to znovu s oběma zařízeními na stejné Wi-Fi, nebo přepněte jedno zařízení na jinou síť.',
 'fail.natRelay':' Ani přenosový server vás nedokázal spojit.',
+'fail.norelay':'Skrýt moji IP adresu je zapnuto, ale přenosový server teď není dostupný, takže se hra nepřipojila. Zkuste to později nebo toto nastavení vypněte.',
+'on.relay':'Skrýt moji IP adresu','on.relaySub':'Připojovat se jen přes přenosový server, aby soupeř nikdy neviděl vaši IP adresu. Může být o něco pomalejší.',
 'fail.noreply':'Připojeno, ale druhá hra neodpověděla. Požádej soupeře, ať obnoví stránku, a zkus to znovu.',
 'fail.closed':'Soupeř odešel dřív, než hra začala.',
 'fail.variant':'Soupeř zvolil pravidla, která tato verze hry ještě nemá. Obnovte stránku, aby se aktualizovala, a zkuste to znovu.',
@@ -1539,6 +1565,8 @@ fil:{
 'fail.expiredGuest':'Hindi kumonekta ang host sa loob ng 10 minuto. Subukan ulit, o humingi ng bagong imbitasyon sa host.',
 'fail.nat':'Hindi magkakonekta ang mga device ninyo. May mga network (mobile data, Wi-Fi sa opisina o paaralan, ilang router sa bahay) na humaharang sa direktang koneksyon. Subukan ulit na nasa iisang Wi-Fi ang dalawang device, o ilipat ang isang device sa ibang network.',
 'fail.natRelay':' Hindi rin kayo naikonekta ng relay server.',
+'fail.norelay':'Naka-on ang Itago ang IP address ko, pero hindi available ngayon ang relay server, kaya hindi naikonekta ang laro. Subukan ulit mamaya, o i-off ang setting na ito.',
+'on.relay':'Itago ang IP address ko','on.relaySub':'Kumonekta lang sa pamamagitan ng relay server, para hindi kailanman makita ng kalaban ang IP address mo. Maaaring medyo mas mabagal.',
 'fail.noreply':'Konektado, pero hindi sumagot ang laro ng kalaban. Sabihan ang kalaban mo na i-reload ang page, tapos subukan ulit.',
 'fail.closed':'Umalis ang kalaban mo bago nagsimula ang laro.',
 'fail.variant':'Pumili ang kalaban mo ng mga patakarang wala pa sa bersyong ito ng laro. I-reload ang page para mag-update, saka subukan ulit.',
@@ -1912,6 +1940,17 @@ function lobbyLimit(L){
 const TIMEOUT_REASON={wait:'expired',search:'nobody',connecting:'nat',connected:'noreply'};
 const hasRelay=list=>(list||[]).some(s=>[].concat(s&&s.urls||[]).some(u=>/^turns?:/.test(u)));
 const iceFailed=(conn,ice)=>conn==='failed'||ice==='failed';
+// Relay-only privacy mode (T5.5): with the setting on, the peer connection may use only
+// TURN relay candidates, so the opponent sees the relay's address, never ours. STUN servers
+// are dropped too (they would learn our address for nothing). Without a relay there is no
+// safe way to connect, so this returns null and the lobby fails with "norelay" instead of
+// falling back to a direct connection.
+const RELAY_KEY='checkers.relayOnly';
+function rtcConfig(list,relayOnly){
+  if(!relayOnly)return{iceServers:list||[]};
+  const turn=(list||[]).map(s=>({...s,urls:[].concat(s&&s.urls||[]).filter(u=>/^turns?:/.test(u))})).filter(s=>s.urls.length);
+  return turn.length?{iceServers:turn,iceTransportPolicy:'relay'}:null;
+}
 function lobbySteps(L){
   const key=stepsKey(L);
   if(!key||L.phase==='idle')return null;
@@ -1921,7 +1960,7 @@ function lobbySteps(L){
 }
 // Failure texts are I18N keys (fail.*); expired depends on the role.
 const FAIL_TEXT={expired:{host:'expiredHost',guest:'expiredGuest'},nat:'nat',noreply:'noreply',closed:'closed',variant:'variant',nortc:'nortc',
-  nomatch:'nomatch',noroom:'noroom',roomexp:'roomexp',nobody:'nobody',gone:'gone',norejoin:'norejoin'};
+  nomatch:'nomatch',noroom:'noroom',roomexp:'roomexp',nobody:'nobody',gone:'gone',norejoin:'norejoin',norelay:'norelay'};
 function lobbyView(L){
   const host=L.role==='host',v={steps:lobbySteps(L),msg:'',bad:false,retry:false,cancel:L.phase!=='idle',start:false,slow:false};
   switch(L.phase){
@@ -2979,7 +3018,7 @@ function lobbyFail(reason,detail){
   dlog('lobby failed',reason,'in phase',L.phase,detail||'');
   const at=stepIndex(L),ev=failEvent(reason);if(ev)track(ev);closePeer();closeMatch();lobby('failed',{reason,failedAt:at,detail:detail||('Failed in phase "'+L.phase+'" with reason "'+reason+'"')});
 }
-function lobbyReset(){stopScan();closePeer();closeMatch();$('ansBox').hidden=true;lobby('idle',{role:null,reason:'',opp:false,relay:false,resume:false,via:null,owner:false,slow:false,side:0});if(screen==='game')render();}
+function lobbyReset(){stopScan();closePeer();closeMatch();$('ansBox').hidden=true;lobby('idle',{role:null,reason:'',opp:false,relay:false,relayOnly:false,resume:false,via:null,owner:false,slow:false,side:0});if(screen==='game')render();}
 function renderLobby(){
   const v=lobbyView(L),ol=$('lobSteps');
   ol.hidden=!v.steps;
@@ -3011,18 +3050,23 @@ function showPane(id){['onStart','onHost','onJoin','onRoom'].forEach(p=>$(p).hid
 const hello=()=>({t:'hello',name:prof.name||'Player',color:prof.color,country:prof.country||undefined,cert:SV.cert});
 function send(o){try{if(peer&&peer.dc&&peer.dc.readyState==='open')peer.dc.send(JSON.stringify(o));}catch(e){}}
 const inLobby=()=>L.phase!=='idle'||!(started&&mode==='online');
+// The relay-only setting lives on this device only (localStorage); storage errors mean off.
+function relayOnly(){try{return localStorage.getItem(RELAY_KEY)==='1';}catch(e){return false;}}
+function setRelayOnly(on){try{on?localStorage.setItem(RELAY_KEY,'1'):localStorage.removeItem(RELAY_KEY);}catch(e){}}
 async function makePC(host){
   closePeer();
   if(!window.RTCPeerConnection){lobbyFail('nortc');return null;}
   const list=await iceServers();
   if(L.role!==(host?'host':'guest'))return null; // cancelled while fetching relay info
-  const pc=new RTCPeerConnection({iceServers:list});
-  peer={pc,dc:null,host,mySide:0,opp:null,live:false};L.relay=hasRelay(list);
+  const cfg=rtcConfig(list,relayOnly());
+  if(!cfg){lobbyFail('norelay','Relay-only mode is on but no TURN server is available');return null;}
+  const pc=new RTCPeerConnection(cfg);
+  peer={pc,dc:null,host,mySide:0,opp:null,live:false};L.relay=hasRelay(cfg.iceServers);L.relayOnly=cfg.iceTransportPolicy==='relay';
   // Only the "connecting" phase can fail on ICE: before the host pastes the answer the
   // guest's checks get no reply, which is expected and covered by the 10 minute wait.
   const check=()=>{
     if(!peer||peer.pc!==pc)return;
-    if(L.phase==='connecting'&&iceFailed(pc.connectionState,pc.iceConnectionState))lobbyFail('nat','ICE '+pc.iceConnectionState+', connection '+pc.connectionState+(L.relay?', relay offered':', STUN only'));
+    if(L.phase==='connecting'&&iceFailed(pc.connectionState,pc.iceConnectionState))lobbyFail('nat','ICE '+pc.iceConnectionState+', connection '+pc.connectionState+(L.relayOnly?', relay only':L.relay?', relay offered':', STUN only'));
     else if(!inLobby()&&peer.live&&pc.connectionState==='failed')onDrop(peer);
   };
   pc.onconnectionstatechange=check;pc.oniceconnectionstatechange=check;
@@ -3154,6 +3198,7 @@ function startJoin(code,resume){
   lobby('invite',{role:'guest',opp:false,reason:'',resume});
 }
 $('hostBtn').onclick=()=>startHost(false);
+$('relayChk').checked=relayOnly();$('relayChk').onchange=e=>setRelayOnly(e.target.checked);
 async function connectAnswer(){
   try{const o=await unpack($('answerIn').value);if(o.t!=='a')throw 0;await peer.pc.setRemoteDescription({type:'answer',sdp:o.sdp});lobby('connecting');return true;}
   catch(e){setConn(t('code.badAnswer'),'bad');return false;}
