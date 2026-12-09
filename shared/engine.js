@@ -26,6 +26,10 @@ const VARIANTS=Object.freeze({
   // kings, the capture taking the most pieces is mandatory (kings count as one), and a man that only
   // passes the far row during a capture goes on as a man; it is crowned only if the move ends there.
   brazilian:Object.freeze({id:'brazilian',size:8,rows:3,flyingKings:true,menBack:true,maxCapture:true,crown:'pass',first:-1}),
+  // International draughts (FMJD): the same rules as Brazilian on a 10x10 board with 20 men each -
+  // white moves first, men capture backwards, flying kings, the capture taking the most pieces is
+  // mandatory (kings count as one), a man only passing the far row mid-capture is not crowned.
+  international:Object.freeze({id:'international',size:10,rows:4,flyingKings:true,menBack:true,maxCapture:true,crown:'pass',first:-1}),
 });
 const ENGLISH=VARIANTS.english;
 // Known variant by id, or null. Missing id means English (older peers and results).
@@ -92,16 +96,33 @@ function evalB(b,v=ENGLISH){
   for(let i=0;i<n*n;i++){const p=b[i];if(!p)continue;const r=Math.floor(i/n),c=i%n;let x=Math.abs(p)===2?kv:100+(p>0?n-1-r:r)*4;if(c>1&&c<n-2&&r>1&&r<n-2)x+=4;s+=Math.sign(p)*x;}
   return s;
 }
-function negamax(b,side,d,a,be,v){
+// bud: optional node budget {left}; when it runs out the search throws OUT and the caller
+// keeps the move of the last depth it finished.
+const OUT={};
+function negamax(b,side,d,a,be,v,bud){
+  if(bud&&--bud.left<0)throw OUT;
   const ms=genMoves(b,side,v);if(!ms.length)return -100000-d;
   if(d<=0)return side*evalB(b,v);
   let best=-Infinity;
-  for(const m of ms){const x=-negamax(applyMove(b,m,v),-side,d-1,-be,-a,v);if(x>best)best=x;if(x>a)a=x;if(a>=be)break;}
+  for(const m of ms){const x=-negamax(applyMove(b,m,v),-side,d-1,-be,-a,v,bud);if(x>best)best=x;if(x>a)a=x;if(a>=be)break;}
   return best;
 }
-function aiPick(b,side,depth,v=ENGLISH){
-  const ms=genMoves(b,side,v).sort(()=>Math.random()-.5);let best=ms[0],bv=-Infinity;
-  for(const m of ms){const x=-negamax(applyMove(b,m,v),-side,depth-1,-Infinity,-bv,v);if(x>bv){bv=x;best=m;}}
+function pickAt(ms,b,side,depth,v,bud){
+  let best=ms[0],bv=-Infinity;
+  for(const m of ms){const x=-negamax(applyMove(b,m,v),-side,depth-1,-Infinity,-bv,v,bud);if(x>bv){bv=x;best=m;}}
+  return best;
+}
+// Nodes the computer may search per move on boards larger than 8x8 (10x10 with flying kings
+// branches far more): it deepens 2, 3, 4... up to the level's depth and stops at the budget,
+// so a phone answers in about a second. 8x8 games search the full depth as before.
+const AI_NODES=60000;
+function aiPick(b,side,depth,v=ENGLISH,nodes=AI_NODES){
+  const ms=genMoves(b,side,v).sort(()=>Math.random()-.5);
+  if(v.size<=8||ms.length<2)return pickAt(ms,b,side,depth,v);
+  const bud={left:nodes};let best=pickAt(ms,b,side,Math.min(2,depth),v);
+  for(let d=3;d<=depth;d++){
+    try{best=pickAt([best].concat(ms.filter(m=>m!==best)),b,side,d,v,bud);}catch(e){if(e!==OUT)throw e;break;}
+  }
   return best;
 }
 // Squares are numbered 1, 2, 3... over the dark squares, row by row from the top.
@@ -109,4 +130,4 @@ const sqNum=(i,n=8)=>{let k=0;for(let j=0;j<=i;j++)if(isDarkSq(j,n))k++;return k
 const notation=(m,v=ENGLISH)=>m.path.map(i=>sqNum(i,v.size)).join(m.caps.length?'x':'-');
 /*END*/
 
-export { VARIANTS, ENGLISH, variantOf, isDarkSq, initBoard, genMoves, applyMove, evalB, aiPick, sqNum, notation };
+export { VARIANTS, ENGLISH, variantOf, isDarkSq, initBoard, genMoves, applyMove, evalB, aiPick, AI_NODES, sqNum, notation };

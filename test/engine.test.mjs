@@ -22,7 +22,7 @@ test('inline engine in index.html is byte-identical to shared/engine.js', () => 
 });
 
 test('English is the default variant', () => {
-  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian']);
+  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian', 'international']);
   assert.deepEqual({ ...E.ENGLISH }, { id: 'english', size: 8, rows: 3, flyingKings: false, menBack: false, maxCapture: false, crown: 'stop', first: 1 });
   assert.ok(Object.isFrozen(E.VARIANTS) && Object.isFrozen(E.ENGLISH));
   for (const id of [undefined, null, '', 'english']) assert.equal(E.variantOf(id), E.ENGLISH);
@@ -266,4 +266,72 @@ test('Brazilian draughts: computer self-play finishes and only takes opponent pi
     b = E.applyMove(b, m, BR); side = -side; n++;
   }
   assert.ok(n > 10);
+});
+
+// T4.4 International draughts 10x10 (FMJD)
+const INT = E.VARIANTS.international;
+const ok = (b, side, m, v) => E.genMoves(b, side, v).some((x) => x.path.join() === m.path.join() && x.caps.join() === m.caps.join());
+
+test('International draughts: definition, 10x10, 20 men each, white moves first', () => {
+  assert.deepEqual({ ...INT }, { id: 'international', size: 10, rows: 4, flyingKings: true, menBack: true, maxCapture: true, crown: 'pass', first: -1 });
+  assert.equal(E.variantOf('international'), INT);
+  assert.ok(Object.isFrozen(INT));
+  const b = E.initBoard(INT);
+  assert.equal(b.length, 100);
+  assert.equal(b.filter((x) => x === 1).length, 20);
+  assert.equal(b.filter((x) => x === -1).length, 20);
+  assert.equal(E.genMoves(b, -1, INT).length, 9);
+  const eng = { ...E }, w = E.genMoves(b, -1, INT)[0].path, r = E.genMoves(b, 1, INT)[0].path;
+  assert.equal(R.replayMoves([w], eng, INT).turn, 1, 'white opens, then red');
+  assert.equal(R.replayMoves([r], eng, INT), null, 'red may not open');
+  assert.equal(E.notation({ path: [63, 45, 23], caps: [54, 34] }, INT), '32x23x12');
+});
+
+test('International draughts: the capture taking the most pieces is mandatory, backwards too', () => {
+  const b = empty(10); b[63] = 1; b[54] = -1; b[34] = -1; b[67] = 1; b[58] = -1;
+  assert.deepEqual(E.genMoves(b, 1, INT), [{ path: [63, 45, 23], caps: [54, 34] }]);
+  const back = empty(10); back[45] = 1; back[56] = -1;
+  assert.deepEqual(E.genMoves(back, 1, INT), [{ path: [45, 67], caps: [56] }], 'men capture backwards');
+});
+
+test('International draughts: a king counts as one piece - two men beat one king', () => {
+  const b = empty(10); b[63] = 1; b[54] = -2; b[69] = 1; b[58] = -1; b[38] = -1;
+  assert.deepEqual(E.genMoves(b, 1, INT), [{ path: [69, 47, 29], caps: [58, 38] }]);
+});
+
+test('International draughts: a man passing the far row mid-capture is not crowned', () => {
+  const b = empty(10); b[21] = 1; b[12] = -1; b[14] = -1;
+  const ms = E.genMoves(b, 1, INT);
+  assert.deepEqual(ms, [{ path: [21, 3, 25], caps: [12, 14] }]);
+  assert.equal(E.applyMove(b, ms[0], INT)[25], 1, 'no crown');
+  const b2 = empty(10); b2[21] = 1; b2[12] = -1;
+  assert.equal(E.applyMove(b2, E.genMoves(b2, 1, INT)[0], INT)[3], 2, 'crowned when the capture ends there');
+});
+
+test('International draughts: a flying king captures from afar and must land where it goes on', () => {
+  const b = empty(10); b[90] = 2; b[63] = -1; b[23] = -1;
+  assert.deepEqual(paths(E.genMoves(b, 1, INT)).sort(), [[90, 45, 12], [90, 45, 1]].sort());
+  assert.ok(E.genMoves(b, 1, INT).every((m) => m.caps.join() === '63,23'));
+});
+
+test('International draughts: computer self-play finishes, obeys the maximum rule and answers fast', () => {
+  let b = E.initBoard(INT), side = INT.first, n = 0, worst = 0;
+  while (n < 120 && E.genMoves(b, side, INT).length) {
+    const ms = E.genMoves(b, side, INT), t0 = performance.now(), m = E.aiPick(b, side, 6, INT);
+    worst = Math.max(worst, performance.now() - t0);
+    assert.ok(ok(b, side, m, INT), 'legal move');
+    assert.equal(m.caps.length, Math.max(...ms.map((x) => x.caps.length)), 'AI obeys the maximum rule');
+    b = E.applyMove(b, m, INT); side = -side; n++;
+  }
+  assert.ok(n > 10);
+  assert.ok(worst < 3000, 'node budget keeps every move short: ' + worst.toFixed(0) + ' ms');
+});
+
+test('International draughts: with no node budget left the computer still plays a legal move', () => {
+  const b = E.initBoard(INT);
+  for (const nodes of [0, 1, 50]) assert.ok(ok(b, -1, E.aiPick(b, -1, 6, INT, nodes), INT));
+  assert.ok(E.AI_NODES > 0);
+  // a forced single move is returned at once
+  const f = empty(10); f[63] = 1; f[54] = -1;
+  assert.deepEqual(E.aiPick(f, 1, 6, INT, 0), { path: [63, 45], caps: [54] });
 });
