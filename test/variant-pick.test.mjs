@@ -54,6 +54,12 @@ test('pickVariant: saved choice, then the browser locale, else English', () => {
   assert.equal(p(null, ['sk-SK']), 'czech', 'Slovakia plays Czech rules');
   assert.equal(p(null, ['en-CZ']), 'czech', 'region counts too');
   assert.equal(p('english', ['cs-CZ']), 'english', 'a saved choice beats the browser');
+  assert.equal(p(null, ['tr-TR']), 'turkish');
+  assert.equal(p(null, ['tr']), 'turkish');
+  assert.equal(p(null, ['ar-LB']), 'turkish', 'the Levant plays dama');
+  assert.equal(p(null, ['en-KW']), 'turkish', 'region counts too');
+  assert.equal(p(null, ['ar']), 'english', 'Arabic alone does not decide (North Africa plays other games)');
+  assert.equal(p('english', ['tr-TR']), 'english', 'a saved choice beats the browser');
   assert.equal(P.VAR_KEY, 'checkers.variant');
   for (const id of Object.keys(P.VAR_LOCALES)) assert.ok(VARIANTS[id], id + ' exists in the engine');
 });
@@ -67,6 +73,7 @@ test('picker lists every variant once with name, countries and summary keys that
   assert.ok(rows.some((r) => r.id === 'italian'));
   assert.ok(rows.some((r) => r.id === 'spanish'));
   assert.ok(rows.some((r) => r.id === 'czech'));
+  assert.ok(rows.some((r) => r.id === 'turkish'));
   assert.deepEqual(rows.filter((r) => r.on).map((r) => r.id), ['russian']);
   const I = new Function(html.slice(html.indexOf('/*I18N*/'), html.indexOf('/*END I18N*/')) + 'return {STR};')();
   for (const lang of Object.keys(I.STR)) for (const r of rows) for (const k of [r.name, r.where, r.sum]) assert.ok(I.STR[lang][k], `${lang} ${k}`);
@@ -104,5 +111,6 @@ test('queueVariant accepts short lower-case ids only', () => {
   assert.equal(queueVariant('italian'), 'italian');
   assert.equal(queueVariant('spanish'), 'spanish');
   assert.equal(queueVariant('czech'), 'czech');
+  assert.equal(queueVariant('turkish'), 'turkish');
   for (const v of [undefined, null, '', 'Russian', 'a b', 'x'.repeat(17), '__proto__']) assert.equal(queueVariant(v), 'english', String(v));
 });
