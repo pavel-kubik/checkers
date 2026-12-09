@@ -22,7 +22,7 @@ test('inline engine in index.html is byte-identical to shared/engine.js', () => 
 });
 
 test('English is the default variant', () => {
-  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian', 'international', 'pool', 'italian', 'spanish', 'czech']);
+  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian', 'international', 'pool', 'italian', 'spanish', 'czech', 'turkish']);
   assert.deepEqual({ ...E.ENGLISH }, { id: 'english', size: 8, rows: 3, flyingKings: false, menBack: false, maxCapture: false, crown: 'stop', first: 1 });
   assert.ok(Object.isFrozen(E.VARIANTS) && Object.isFrozen(E.ENGLISH));
   for (const id of [undefined, null, '', 'english']) assert.equal(E.variantOf(id), E.ENGLISH);
@@ -602,4 +602,102 @@ test('Czech draughts: computer self-play finishes with legal moves only', () => 
     b = E.applyMove(b, m, CZ); side = -side; n++;
   }
   assert.ok(n > 10);
+});
+
+// T4.9 Turkish draughts: every square used, orthogonal moves (men forwards or sideways, kings like
+// rooks), white first, maximum capture, captured pieces leave at once, no 180-degree turn for kings,
+// a man only passing the far row mid-capture is crowned only if the move ends there.
+const TK = E.VARIANTS.turkish;
+const sortP = (ms) => paths(ms).map((p) => p.join()).sort();
+
+test('Turkish draughts: definition, 16 men each on the second and third rows, white moves first', () => {
+  assert.deepEqual({ ...TK }, { id: 'turkish', size: 8, rows: 2, flyingKings: true, menBack: false, maxCapture: true, crown: 'pass', first: -1, orth: true });
+  assert.equal(E.variantOf('turkish'), TK);
+  assert.ok(Object.isFrozen(TK));
+  const b = E.initBoard(TK);
+  assert.equal(b.filter((x) => x === 1).length, 16);
+  assert.equal(b.filter((x) => x === -1).length, 16);
+  for (let i = 8; i < 24; i++) assert.equal(b[i], -1, 'white on rows 2 and 3 from the top');
+  for (let i = 40; i < 56; i++) assert.equal(b[i], 1, 'red on rows 2 and 3 from the bottom');
+  for (const i of [0, 7, 56, 63, 24, 39]) assert.equal(b[i], 0, 'back rows and the middle are empty');
+  for (let i = 0; i < 64; i++) assert.ok(E.isPlaySq(i, TK), 'every square is played');
+  assert.ok(!E.isPlaySq(0, E.ENGLISH) && E.isPlaySq(56, E.ENGLISH), 'other boards keep the dark squares');
+  const eng = { ...E };
+  assert.equal(E.genMoves(b, -1, TK).length, 8, 'only the front row can step forwards');
+  assert.ok(E.genMoves(b, -1, TK).every((m) => m.path[1] === m.path[0] + 8));
+  assert.equal(R.replayMoves([[16, 24]], eng, TK).turn, 1, 'white opens, then red');
+  assert.equal(R.replayMoves([[40, 32]], eng, TK), null, 'red may not open');
+});
+
+test('Turkish draughts: men step one square forwards or sideways, never backwards or diagonally', () => {
+  assert.deepEqual(sortP(E.genMoves(iboard({ 36: 1 }), 1, TK)), ['36,28', '36,35', '36,37']);
+  assert.deepEqual(sortP(E.genMoves(iboard({ 27: -1 }), -1, TK)), ['27,26', '27,28', '27,35']);
+  assert.deepEqual(sortP(E.genMoves(iboard({ 32: 1 }), 1, TK)), ['32,24', '32,33'], 'the edge stops sideways steps');
+});
+
+test('Turkish draughts: men capture forwards or sideways, not backwards, and may take kings', () => {
+  assert.deepEqual(E.genMoves(iboard({ 36: 1, 44: -1, 35: -1 }), 1, TK), [{ path: [36, 34], caps: [35] }]);
+  assert.deepEqual(E.genMoves(iboard({ 36: 1, 28: -2 }), 1, TK), [{ path: [36, 20], caps: [28] }], 'a man takes a king');
+  assert.equal(E.genMoves(iboard({ 36: 1, 44: -1 }), 1, TK).every((m) => !m.caps.length), true, 'no backward capture');
+});
+
+test('Turkish draughts: kings move like rooks and capture from a distance, landing on any square beyond', () => {
+  assert.equal(E.genMoves(iboard({ 36: 2 }), 1, TK).length, 14, 'whole rank and file');
+  assert.ok(E.genMoves(iboard({ 36: 2 }), 1, TK).every((m) => m.path[1] % 8 === 4 || Math.floor(m.path[1] / 8) === 4), 'no diagonal moves');
+  const ms = E.genMoves(iboard({ 56: 2, 24: -1 }), 1, TK);
+  assert.deepEqual(sortP(ms), ['56,0', '56,16', '56,8']);
+  assert.ok(ms.every((m) => m.caps.join() === '24'));
+});
+
+test('Turkish draughts: the capture taking the most pieces is compulsory, kings and men count alike', () => {
+  const b = iboard({ 50: 1, 42: -1, 26: -1, 54: 1, 46: -2 });
+  assert.deepEqual(E.genMoves(b, 1, TK), [{ path: [50, 34, 18], caps: [42, 26] }], 'two men beat one king');
+  assert.equal(E.genMoves(b, 1, { ...TK, maxCapture: false }).length, 2, 'without the rule either may capture');
+});
+
+test('Turkish draughts: captured pieces leave at once, so a king may cross the same square again', () => {
+  const b = iboard({ 32: 2, 34: -1, 21: -1, 10: -1, 25: -1, 38: -1 });
+  assert.deepEqual(E.genMoves(b, 1, TK), [{ path: [32, 37, 13, 9, 33, 39], caps: [34, 21, 10, 25, 38] }]);
+  const a = E.applyMove(b, E.genMoves(b, 1, TK)[0], TK);
+  assert.equal(a[39], 2);
+  assert.equal(a.filter((x) => x < 0).length, 0);
+});
+
+test('Turkish draughts: a king may not turn back 180 degrees between two captures', () => {
+  const ms = E.genMoves(iboard({ 35: 2, 33: -1, 37: -1 }), 1, TK);
+  assert.deepEqual(sortP(ms), ['35,32', '35,38', '35,39']);
+  assert.ok(ms.every((m) => m.caps.length === 1));
+});
+
+test('Turkish draughts: a man reaching the far row mid-capture goes on as a man, crowned at the end', () => {
+  const b = iboard({ 17: 1, 9: -1, 2: -1, 11: -1 });
+  const ms = E.genMoves(b, 1, TK);
+  assert.deepEqual(ms, [{ path: [17, 1, 3], caps: [9, 2] }], 'sideways along the far row, not down like a king');
+  assert.equal(E.applyMove(b, ms[0], TK)[3], 2);
+  assert.equal(E.applyMove(iboard({ 9: 1 }), { path: [9, 1], caps: [] }, TK)[1], 2, 'a plain step onto the far row crowns');
+});
+
+test('Turkish draughts: squares are named a1-h8 and moves written in that notation', () => {
+  assert.equal(E.sqName(56, TK), 'a1');
+  assert.equal(E.sqName(7, TK), 'h8');
+  assert.equal(E.sqName(36, TK), 'e4');
+  assert.equal(E.notation({ path: [36, 28], caps: [] }, TK), 'e4-e5');
+  assert.equal(E.notation({ path: [36, 34], caps: [35] }, TK), 'e4xc4');
+  assert.equal(E.sqName(56, E.ENGLISH), '29', 'other variants keep numbers');
+  assert.equal(E.notation({ path: [42, 35], caps: [] }), E.sqNum(42) + '-' + E.sqNum(35));
+});
+
+test('Turkish draughts: computer self-play finishes with legal moves only and answers quickly', () => {
+  let b = E.initBoard(TK), side = TK.first, n = 0;
+  while (n < 160 && E.genMoves(b, side, TK).length) {
+    const m = E.aiPick(b, side, 3, TK);
+    assert.ok(ok(b, side, m, TK), 'legal move');
+    assert.ok(m.caps.every((c) => Math.sign(b[c]) === -side));
+    b = E.applyMove(b, m, TK); side = -side; n++;
+  }
+  assert.ok(n > 10);
+  const t0 = Date.now();
+  const m = E.aiPick(E.initBoard(TK), -1, 6, TK);
+  assert.ok(ok(E.initBoard(TK), -1, m, TK));
+  assert.ok(Date.now() - t0 < 5000, 'the hardest level stays within the node budget');
 });
