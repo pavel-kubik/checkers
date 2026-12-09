@@ -45,7 +45,14 @@ async function pair(browser, aPatch) {
   const A = await make({ viewport: { width: 360, height: 640 }, hasTouch: true }, aPatch);
   const B = await make({ viewport: { width: 1280, height: 800 } }, null);
   await Promise.all([A.click('#quickBtn'), B.click('#quickBtn')]);
-  for (const p of [A, B]) await p.waitForFunction(() => location.hash === '#game', null, { timeout: 30000 });
+  try {
+    for (const p of [A, B]) await p.waitForFunction(() => location.hash === '#game', null, { timeout: 30000 });
+  } catch (e) {
+    // Say where each page got stuck (lobby phase text, notes), so a CI-only failure can be traced.
+    const where = await Promise.all([A, B].map((p) => p.evaluate(() => [location.hash, document.getElementById('lobMsg').textContent,
+      document.getElementById('lobNote').hidden ? '' : document.getElementById('lobNote').textContent]).catch((x) => String(x))));
+    throw new Error('not paired within 30 s: ' + JSON.stringify(where));
+  }
   await A.waitForTimeout(SLOW_MS + 1500); // hello and certificates arrive through the slow channel too
   return { A, B, errors };
 }
