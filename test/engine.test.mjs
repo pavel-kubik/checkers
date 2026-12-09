@@ -22,7 +22,7 @@ test('inline engine in index.html is byte-identical to shared/engine.js', () => 
 });
 
 test('English is the default variant', () => {
-  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian', 'international', 'pool']);
+  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian', 'international', 'pool', 'italian']);
   assert.deepEqual({ ...E.ENGLISH }, { id: 'english', size: 8, rows: 3, flyingKings: false, menBack: false, maxCapture: false, crown: 'stop', first: 1 });
   assert.ok(Object.isFrozen(E.VARIANTS) && Object.isFrozen(E.ENGLISH));
   for (const id of [undefined, null, '', 'english']) assert.equal(E.variantOf(id), E.ENGLISH);
@@ -398,6 +398,86 @@ test('Pool checkers: computer self-play finishes and only takes opponent pieces'
     assert.ok(ok(b, side, m, POOL), 'legal move');
     assert.ok(m.caps.every((c) => Math.sign(b[c]) === -side));
     b = E.applyMove(b, m, POOL); side = -side; n++;
+  }
+  assert.ok(n > 10);
+});
+
+// T4.6 Italian draughts (FID): turned board, white first, men forwards only and never take kings,
+// short kings, and the Italian capture precedence.
+const IT = E.VARIANTS.italian;
+const iboard = (o) => { const b = empty(); for (const [i, p] of Object.entries(o)) b[i] = p; return b; };
+
+test('Italian draughts: definition, turned board, 12 men each, white moves first', () => {
+  assert.deepEqual({ ...IT }, { id: 'italian', size: 8, rows: 3, flyingKings: false, menBack: false, maxCapture: 'italian', crown: 'stop', first: -1, mirror: true, kingSafe: true });
+  assert.equal(E.variantOf('italian'), IT);
+  assert.ok(Object.isFrozen(IT));
+  const b = E.initBoard(IT);
+  assert.equal(b.filter((x) => x === 1).length, 12);
+  assert.equal(b.filter((x) => x === -1).length, 12);
+  assert.ok(E.isDarkSq(63, 8, true) && b[63] === 1, 'bottom-right square is dark and holds a red man');
+  assert.ok(!E.isDarkSq(56, 8, true) && b[56] === 0, 'bottom-left square is light');
+  assert.ok(E.isDarkSq(56, 8) && !E.isDarkSq(63, 8), 'other variants keep the bottom-left dark');
+  assert.equal(E.sqNum(0, 8, true), 1);
+  assert.equal(E.sqNum(63, 8, true), 32);
+  for (let i = 0; i < 64; i++) if (b[i]) assert.ok(E.isDarkSq(i, 8, true), 'every piece on a dark square');
+  const eng = { ...E }, w = E.genMoves(b, -1, IT)[0].path, r = E.genMoves(b, 1, IT)[0].path;
+  assert.equal(E.genMoves(b, -1, IT).length, 7);
+  assert.equal(R.replayMoves([w], eng, IT).turn, 1, 'white opens, then red');
+  assert.equal(R.replayMoves([r], eng, IT), null, 'red may not open');
+  assert.match(E.notation(E.genMoves(b, -1, IT)[0], IT), /^\d+-\d+$/);
+});
+
+test('Italian draughts: a man may not capture a king, only a king can', () => {
+  const b = iboard({ 36: 1, 27: -2 });
+  assert.deepEqual(E.genMoves(b, 1, IT), [{ path: [36, 29], caps: [] }], 'no capture of the king, plain moves only');
+  assert.deepEqual(E.genMoves(b, 1, V({ maxCapture: true })), [{ path: [36, 18], caps: [27] }], 'other rules would take it');
+  b[27] = -1;
+  assert.deepEqual(E.genMoves(b, 1, IT), [{ path: [36, 18], caps: [27] }], 'a man is taken as usual');
+  const k = iboard({ 36: 2, 27: -2 });
+  assert.deepEqual(E.genMoves(k, 1, IT), [{ path: [36, 18], caps: [27] }], 'a king takes a king');
+});
+
+test('Italian draughts: men capture forwards only, kings move and capture one square both ways', () => {
+  assert.deepEqual(paths(E.genMoves(iboard({ 36: 1, 45: -1 }), 1, IT)), [[36, 27], [36, 29]], 'no backward capture');
+  assert.equal(E.genMoves(iboard({ 36: 2 }), 1, IT).length, 4, 'a king steps one square');
+  assert.deepEqual(E.genMoves(iboard({ 36: 2, 45: -1 }), 1, IT), [{ path: [36, 54], caps: [45] }], 'a king captures backwards');
+  assert.deepEqual(E.genMoves(iboard({ 36: 2, 54: -1 }), 1, IT).every((m) => !m.caps.length), true, 'no capture from a distance');
+});
+
+test('Italian draughts: the capture taking the most pieces is compulsory', () => {
+  const b = iboard({ 54: 1, 45: -1, 27: -1, 50: 1, 41: -1 });
+  assert.deepEqual(E.genMoves(b, 1, IT), [{ path: [54, 36, 18], caps: [45, 27] }]);
+});
+
+test('Italian draughts: equal captures - a king must capture rather than a man', () => {
+  const b = iboard({ 36: 2, 27: -1, 50: 1, 41: -1 });
+  assert.deepEqual(E.genMoves(b, 1, IT), [{ path: [36, 18], caps: [27] }]);
+  assert.equal(E.genMoves(b, 1, V({ maxCapture: true, mirror: true })).length, 2, 'the plain maximum rule allows both');
+});
+
+test('Italian draughts: equal captures - take the most kings, then the king met first', () => {
+  const b = iboard({ 36: 2, 27: -1, 45: -2 });
+  assert.deepEqual(E.genMoves(b, 1, IT), [{ path: [36, 54], caps: [45] }], 'the king, not the man');
+  const e = iboard({ 36: 2, 27: -2, 9: -1, 29: -1, 13: -2 });
+  assert.deepEqual(E.genMoves(e, 1, IT), [{ path: [36, 18, 0], caps: [27, 9] }], 'king first beats king second');
+  assert.equal(E.genMoves(e, 1, V({ maxCapture: true, mirror: true, flyingKings: false, menBack: false })).length, 2);
+});
+
+test('Italian draughts: a man reaching the far row during a capture is crowned and the move ends', () => {
+  const b = iboard({ 16: 1, 9: -1, 11: -1 });
+  const ms = E.genMoves(b, 1, IT);
+  assert.deepEqual(ms, [{ path: [16, 2], caps: [9] }]);
+  assert.equal(E.applyMove(b, ms[0], IT)[2], 2);
+});
+
+test('Italian draughts: computer self-play finishes, men never take kings', () => {
+  let b = E.initBoard(IT), side = IT.first, n = 0;
+  while (n < 200 && E.genMoves(b, side, IT).length) {
+    const m = E.aiPick(b, side, 3, IT);
+    assert.ok(ok(b, side, m, IT), 'legal move');
+    assert.ok(m.caps.every((c) => Math.sign(b[c]) === -side));
+    if (Math.abs(b[m.path[0]]) === 1) assert.ok(m.caps.every((c) => Math.abs(b[c]) === 1), 'a man took a king');
+    b = E.applyMove(b, m, IT); side = -side; n++;
   }
   assert.ok(n > 10);
 });

@@ -6,17 +6,22 @@
 
 /*ENGINE*/
 // Board: size*size cells, row by row from the top. 1 red man, 2 red king (bottom side),
-// -1 white man, -2 white king. Pieces stand on the dark squares; the bottom-left square is dark.
+// -1 white man, -2 white king. Pieces stand on the dark squares; the bottom-left square is dark
+// (bottom-right with mirror).
 // Variant fields:
 //   size        board width (8 or 10)
 //   rows        rows of men per side at the start
 //   flyingKings kings move and capture along a whole diagonal
 //   menBack     men may also capture backwards (they always move forwards)
-//   maxCapture  a capture must take the most pieces possible
+//   maxCapture  a capture must take the most pieces possible; 'italian' then also prefers, in
+//               order, capturing with a king, taking the most kings and taking a king earliest
 //   crown       a man reaching the far row during a capture: 'stop' ends the move there,
 //               'continue' crowns it at once and it keeps capturing as a king,
 //               'pass' keeps capturing as a man and is crowned only if it ends there
 //   first       side that moves first (1 = red, the bottom side; -1 = white)
+// Optional fields (absent = off):
+//   mirror      the board is turned so the bottom-right square is dark (Italian draughts)
+//   kingSafe    men may not capture kings; only a king can take a king
 const VARIANTS=Object.freeze({
   english:Object.freeze({id:'english',size:8,rows:3,flyingKings:false,menBack:false,maxCapture:false,crown:'stop',first:1}),
   // Russian draughts (shashki): white moves first, men capture backwards, flying kings, any capture
@@ -34,12 +39,17 @@ const VARIANTS=Object.freeze({
   // flying kings, capturing is compulsory but any capture sequence may be chosen (no maximum rule), and a
   // man that passes the far row mid-capture goes on as a man; it is crowned only if the move ends there.
   pool:Object.freeze({id:'pool',size:8,rows:3,flyingKings:true,menBack:true,maxCapture:false,crown:'pass',first:1}),
+  // Italian draughts (Federazione Italiana Dama): the board turned so each player's right-hand corner is
+  // dark, white moves first, men capture forwards only and may not take kings, kings move one square,
+  // capturing the most pieces is mandatory, then with a king, then the most kings, then a king earliest;
+  // a man reaching the far row during a capture is crowned and the move ends.
+  italian:Object.freeze({id:'italian',size:8,rows:3,flyingKings:false,menBack:false,maxCapture:'italian',crown:'stop',first:-1,mirror:true,kingSafe:true}),
 });
 const ENGLISH=VARIANTS.english;
 // Known variant by id, or null. Missing id means English (older peers and results).
 const variantOf=id=>id===undefined||id===null||id===''?ENGLISH:typeof id==='string'&&Object.prototype.hasOwnProperty.call(VARIANTS,id)?VARIANTS[id]:null;
-const isDarkSq=(i,n=8)=>((Math.floor(i/n)+i%n)&1)===1;
-function initBoard(v=ENGLISH){const n=v.size,b=new Array(n*n).fill(0);for(let i=0;i<n*n;i++){if(!isDarkSq(i,n))continue;const r=Math.floor(i/n);if(r<v.rows)b[i]=-1;else if(r>=n-v.rows)b[i]=1;}return b;}
+const isDarkSq=(i,n=8,mirror=false)=>((Math.floor(i/n)+i%n+(mirror?1:0))&1)===1;
+function initBoard(v=ENGLISH){const n=v.size,b=new Array(n*n).fill(0);for(let i=0;i<n*n;i++){if(!isDarkSq(i,n,v.mirror))continue;const r=Math.floor(i/n);if(r<v.rows)b[i]=-1;else if(r>=n-v.rows)b[i]=1;}return b;}
 const ALL=[[-1,-1],[-1,1],[1,-1],[1,1]];
 function dirs(p){if(Math.abs(p)===2)return ALL;return p>0?[[-1,-1],[-1,1]]:[[1,-1],[1,1]];}
 const capDirs=(p,v)=>v.menBack?ALL:dirs(p);
@@ -54,6 +64,7 @@ function jumps(b,cur,p,path,capd,out,v){
     const m=r*n+c;
     // Captured pieces stay on the board until the move ends and cannot be jumped twice.
     if(!b[m]||Math.sign(b[m])===Math.sign(p)||capd.includes(m))continue;
+    if(v.kingSafe&&!king&&Math.abs(b[m])===2)continue;
     const lands=[];
     for(let r2=r+dr,c2=c+dc;on(r2,c2)&&!b[r2*n+c2];r2+=dr,c2+=dc){lands.push(r2*n+c2);if(!fly)break;}
     if(!lands.length)continue;
@@ -84,7 +95,18 @@ function genMoves(b,side,v=ENGLISH){
     }
   }
   if(caps.length&&v.maxCapture){const mx=Math.max(...caps.map(m=>m.caps.length));caps=caps.filter(m=>m.caps.length===mx);}
+  if(caps.length>1&&v.maxCapture==='italian')caps=italianPick(b,caps);
   return caps.length?caps:simple;
+}
+// Italian precedence among captures of equal length: with a king rather than a man, then the most
+// kings taken, then the sequence that meets a king first (kings flags compared in jump order).
+function italianPick(b,caps){
+  const keep=(f)=>{const mx=Math.max(...caps.map(f));caps=caps.filter(m=>f(m)===mx);};
+  keep(m=>Math.abs(b[m.path[0]])===2?1:0);
+  keep(m=>m.caps.filter(c=>Math.abs(b[c])===2).length);
+  const fl=m=>m.caps.map(c=>Math.abs(b[c])===2?'1':'0').join('');
+  const best=caps.map(fl).sort().pop();
+  return caps.filter(m=>fl(m)===best);
 }
 function applyMove(b,m,v=ENGLISH){
   const n=v.size,nb=b.slice(),from=m.path[0],to=m.path[m.path.length-1];let p=nb[from];
@@ -130,8 +152,8 @@ function aiPick(b,side,depth,v=ENGLISH,nodes=AI_NODES){
   return best;
 }
 // Squares are numbered 1, 2, 3... over the dark squares, row by row from the top.
-const sqNum=(i,n=8)=>{let k=0;for(let j=0;j<=i;j++)if(isDarkSq(j,n))k++;return k;};
-const notation=(m,v=ENGLISH)=>m.path.map(i=>sqNum(i,v.size)).join(m.caps.length?'x':'-');
+const sqNum=(i,n=8,mirror=false)=>{let k=0;for(let j=0;j<=i;j++)if(isDarkSq(j,n,mirror))k++;return k;};
+const notation=(m,v=ENGLISH)=>m.path.map(i=>sqNum(i,v.size,v.mirror)).join(m.caps.length?'x':'-');
 /*END*/
 
 export { VARIANTS, ENGLISH, variantOf, isDarkSq, initBoard, genMoves, applyMove, evalB, aiPick, AI_NODES, sqNum, notation };
