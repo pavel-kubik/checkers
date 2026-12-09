@@ -38,7 +38,7 @@ async function pair(browser, aPatch) {
     if (p) await ctx.addInitScript(patch, p);
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(BASE + '/#home');
+    await page.goto(BASE + '/?debug=1#home'); // window.checkersDebug for the signed-moves cases
     await page.click('#goManual');
     return page;
   };
@@ -63,7 +63,33 @@ const resignAndLeave = (p) => p.evaluate(() => {
   return performance.now();
 });
 
+// Plays `n` plies with the first legal move, on whichever page has the turn (signed moves, T5.1).
+async function playPlies(A, B, n) {
+  for (let i = 0; i < n; i++) {
+    const p = (await A.evaluate(() => window.checkersDebug.move())) ? A : B, q = p === A ? B : A;
+    if (p === B && !(await B.evaluate(() => window.checkersDebug.move()))) throw new Error('nobody can move');
+    await q.waitForFunction((k) => window.checkersDebug.game().log.length > k, i, { timeout: 8000 });
+  }
+}
+const stats = (p) => p.evaluate(() => { const c = window.checkersDebug.cert(); return c && { ...c.body.stats, seq: c.body.seq, id: c.body.id }; });
+const storedStats = (p, id) => p.evaluate(async (i) => (await (await fetch('/api/profile?id=' + i)).json()).body, id);
+
 const cases = {
+  async 'signed moves: opponent leaves after 4 moves - the winner reports the game alone, the loss counts'(browser) {
+    const { A, B, errors } = await pair(browser, null);
+    await playPlies(A, B, 4);
+    const sigs = await B.evaluate(() => { const r = window.checkersDebug.saved(); return r.sg && r.sg.sigs.filter(Boolean).length; });
+    if (sigs !== 4) throw new Error('B holds ' + sigs + ' signed moves ' + JSON.stringify(await Promise.all([A, B].map((p) => p.evaluate(() => { const r = window.checkersDebug.saved(); return [r.side, r.sg && r.sg.H, r.sg && r.sg.sigs.map(Boolean)]; })))));
+    const a0 = await stats(A), b0 = await stats(B);
+    await A.evaluate(() => { document.getElementById('resignBtn').click(); history.replaceState(null, '', '#home'); window.dispatchEvent(new HashChangeEvent('hashchange')); });
+    // B waits 20 s for A's result signature, then sends the signed move list to /api/replay.
+    await B.waitForFunction(() => /Result signed by server/.test(document.getElementById('resLine').textContent), null, { timeout: 30000 });
+    const b1 = await stats(B), a1 = await storedStats(B, a0.id);
+    if (b1.w !== b0.w + 1 || b1.seq !== b0.seq + 1) throw new Error('B: ' + JSON.stringify([b0, b1]));
+    if (a1.stats.l !== a0.l + 1 || a1.seq !== a0.seq + 1) throw new Error('A stored: ' + JSON.stringify([a0, a1]));
+    return errors;
+  },
+
   async 'slow network: resign then Home at once - opponent sees the resignation'(browser) {
     const { A, B, errors } = await pair(browser, { slowMs: SLOW_MS });
     await resignAndLeave(A);
@@ -93,6 +119,11 @@ const cases = {
     await B.waitForFunction(() => document.getElementById('overDlg').open, null, { timeout: 5000 });
     const b = await overlay(B);
     if (b.title !== 'You win!') throw new Error('B: ' + JSON.stringify(b));
+    // Both stay: the two-signature result counts exactly once for each (no replay on top).
+    for (const p of [A, B]) await p.waitForFunction(() => /Result signed by server/.test(document.getElementById('resLine').textContent), null, { timeout: 15000 });
+    await B.waitForTimeout(21000);
+    const a = await stats(A), bs = await stats(B), stored = await storedStats(A, bs.id);
+    if (a.l !== 1 || a.seq !== 1 || bs.w !== 1 || bs.seq !== 1 || stored.seq !== 1) throw new Error('stats: ' + JSON.stringify([a, bs, stored]));
     return errors;
   },
   async 'resign is lost - resigner sees "Could not reach" and closes after the cap'(browser) {

@@ -20,6 +20,13 @@ First run needs no setup: the page generates a friendly name (e.g. *Swift Otter 
 
 A result names each player's exact `seq`, so it can advance a profile by one step only. With the optional `PROFILES` KV binding the server also rejects older certs (no rolling back to hide losses). Without KV the server is fully stateless.
 
+### Signed moves and server replay (T5.1)
+A loser who just leaves never signs step 4, so online games between two verified profiles are also signed move by move:
+- At `start` both pages derive the same **game header** `{v:1, op:'game', gid, red:{id,seq}, white:{id,seq}, variant?}` from the two certs (`gameHeader` in `shared/replay.js`, inline copy in the `/*SIGNED*/` block of `index.html`). `hid` = SHA-256 of its canonical JSON.
+- Every move goes out as `{t:'move', path, n, sig}`, `sig` = the mover's device signature over `{op:'move', game:hid, n, path}` (`n` = 0 for the first move). A resignation (also leaving a running game) carries `{n, sig}` over `{op:'resign', game:hid, n, side}`. The receiver verifies each signature with the opponent's cert key and keeps the signed list with the saved game (`checkers.resume.v1`, field `sg`).
+- If the two-signature result does not complete within 20 s (or the opponent is already gone), the **winner** (red for a draw) sends `POST /api/replay` `{cert, opp, game, moves:[{path, sig}], resign?}`. The server checks every signature, replays the moves with `shared/engine.js` and accepts the result only when the game ended on the board (no legal move, or 40 moves each without progress) or by the signed resignation. The submitter's cert must be at the header's `seq` (one step per game, as with `/api/result`). With KV the opponent's stored cert gets the result as well (`seq + 1`), but only if it is still at the header's `seq` - so a game already counted through `/api/result` is never counted twice; the opponent's page picks the new cert up from `GET /api/profile` on its next start. Without KV only the submitter is updated.
+- Older pages send unsigned moves; such games keep the two-signature path only. Moves received during a reconnect are not signed yet, so a resumed game can only be reported by replay if no move was missed.
+
 ## Reconnect and resume
 
 Each device saves the running online game in `localStorage` (`checkers.resume.v1`: game id, its colour, host or guest, opponent name, move list; kept 6 hours). If the data channel drops mid-game, the game screen offers *Reconnect*: the original host makes a new invite, the guest answers as usual (also after a page reload, from the card on the *Play online* screen). Once connected the host sends `resume {gid, side, moves}`; the guest checks the game id and colours, agrees on the move list (the longer list wins when one extends the other, because a move sent but never received was still played) and replies `resumed {gid, moves}`, or `resumeNo` if it does not have that game. Both rebuild the position by replaying the list with the engine; the game id stays the same, so result signing works as before. Games paired by the server (*Play a random opponent* or a room link) reconnect through the server too: the saved game remembers `via`, and *Reconnect* opens `/api/match?a=rejoin&gid=<game id>&side=<1|-1>&host=<1|0>`. The first player back waits (up to 10 minutes, *Cancel* at any time); when the other player of the same game id and opposite colour arrives, the server pairs them with their old roles, relays the new offer and answer, and the resume exchange above runs unchanged. No codes to swap. From `file://` or without the server, *Reconnect* falls back to the code swap.
@@ -111,13 +118,14 @@ public/vendor/qr-scan.js   QR code decoder for the in-app answer scanner (fallba
 src/worker.js              Worker entry - /api/match to the matchmaking Durable Object, /api/* to the signing service, rest to assets
 shared/stats.js            daily usage counters and /api/count, /api/stats, /api/config (T3.2)
 shared/match.js            matchmaking queue, room codes and rate limit (Durable Object logic)
-shared/server.js           profile signing service (register, rename, result) + TURN credentials
+shared/server.js           profile signing service (register, rename, result, replay) + TURN credentials
+shared/replay.js           signed moves: game header, move and resignation objects, engine replay (T5.1)
 shared/crypto.js           canonical JSON + ECDSA helpers (inline copy in index.html)
 shared/engine.js           move generation, rules per variant and the computer player (inline copy in index.html)
 scripts/dev-server.mjs     zero-dependency local server
 scripts/gen-key.mjs        server key generator
 scripts/gen-icons.mjs      app icon generator (PNG, zero dependencies)
-scripts/e2e-online.mjs     two-browser online test (resign / leave over a slow channel), needs Playwright
+scripts/e2e-online.mjs     two-browser online test (resign / leave over a slow channel, signed-move replay), needs Playwright
 test/                      node --test suites
 ```
 

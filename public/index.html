@@ -2223,6 +2223,21 @@ let mode='local',G,undoStack=[],sel=null,aiBusy=false,started=false,screen=null,
 let peer=null; // {pc,dc,host,mySide,opp:{name,color},live}
 let MS=null,qT=null,sigDone=false; // matchmaking socket, quick-match notice timer, offer/answer swapped
 let L={role:null,phase:'idle',reason:'',failedAt:0,relay:false,opp:false,resume:false},lobT=null; // online lobby state
+/*SIGNED*/
+// Game header: both players derive the identical object at the start of an online game from the
+// two certs they swapped (red = the side moving up the board). Every signed move and resignation
+// names the header's hash, so a signature also proves the signer agreed to these seats and
+// profile versions. English games leave the variant out.
+function gameHeader(gid,red,white,variant){
+  const h={v:1,op:'game',gid,red:{id:red.id,seq:red.seq},white:{id:white.id,seq:white.seq}};
+  if(variant&&variant!=='english')h.variant=variant;
+  return h;
+}
+// Move n (0 = the first move of the game) as signed by its mover.
+const moveObj=(hid,n,path)=>({op:'move',game:hid,n,path:path.slice()});
+// Resignation by side ('red' or 'white') after n moves were played.
+const resignObj=(hid,n,side)=>({op:'resign',game:hid,n,side});
+/*END SIGNED*/
 // Saved online game for reconnecting (RESUME block): {v,gid,side,host,opp,moves:[path],t,over}
 const RESUME_KEY='checkers.resume.v1',ENG={initBoard,genMoves,applyMove,notation,variantOf};
 let RS=(()=>{try{return JSON.parse(localStorage.getItem(RESUME_KEY)||'null');}catch(e){return null;}})(),reconnecting=false;
@@ -2300,7 +2315,7 @@ function doMove(m,fromNet){
   G.quiet=(m.caps.length||Math.abs(p)===1)?0:G.quiet+1;
   G.log.push(notation(m,v));G.last=m.path;G.turn=-G.turn;sel=null;
   anim={g:G,path:m.path.slice(),t:performance.now()};
-  if(mode==='online'&&!fromNet&&peer&&peer.live)send({t:'move',path:m.path});
+  if(mode==='online'&&!fromNet&&peer&&peer.live)sendMove(G.log.length-1,m.path);
   if(mode==='online'&&RS&&peer&&RS.gid===peer.gid){RS.moves.push(m.path.slice());saveResume();}
   if(!genMoves(G.board,G.turn,v).length)finish(-G.turn,t('reason.noMoves'));
   else if(G.quiet>=80)finish(0,t('reason.quiet'));
@@ -2702,13 +2717,14 @@ function setRes(t){$('resLine').hidden=!t;$('resLine').textContent=t||'';if($('o
 function rsFor(gid){peer.rsm=peer.rsm||{};return peer.rsm[gid]=peer.rsm[gid]||{gid};}
 function signingPending(){return !!(peer&&peer.rsm&&Object.values(peer.rsm).some(r=>r.ready&&!r.done));}
 function beginSigning(){
+  if(SV.on&&SV.cert&&(!peer||!peer.live)){submitReplay();return;}
   if(!SV.on||!SV.cert||!peer||!peer.live||!peer.gid){if(SV.on&&peer&&peer.live&&!SV.cert)setRes(t('sig.setName'));return;}
   const rs=rsFor(peer.gid);
   Object.assign(rs,{ready:true,mySide:peer.mySide,variant:GV().id,winner:G.over.winner,plies:G.log.length,log:G.log.join(' '),myCert:SV.cert});
   setRes(t('sig.signing'));
   send({t:'seat',gid:rs.gid,cert:SV.cert});
   stepSign(rs);
-  setTimeout(()=>{if(!rs.done){rs.done=true;setRes(t('sig.noReply'));render();}},20000);
+  setTimeout(()=>{if(!rs.done){rs.done=true;submitReplay().then(ok=>{if(!ok)setRes(t('sig.noReply'));render();});}},20000);
 }
 async function stepSign(rs){
   if(!rs.ready||!rs.oppCert||rs.done)return;
@@ -2734,6 +2750,59 @@ async function stepSign(rs){
     setRes(t('sig.ok',{s:fmtStats(c.body.stats)}));
   }catch(e){setRes(t('sig.fail',{e:e.message}));}
   rs.done=true;render();
+}
+// Signed moves (T5.1): when both profiles are verified, every move and a resignation are signed
+// with the device key and kept with the saved game (RS.sg). If the opponent never signs the
+// result (left, closed the app), the winner sends the signed move list to /api/replay and the
+// server replays it - the loss counts for the opponent too.
+let sgQ=Promise.resolve(),sgKey=null;
+const sideKey=s=>s===1?'red':'white';
+function initSigned(R,v){
+  const oc=peer&&peer.oppCert;
+  if(!SV.on||!SV.cert||!oc||!oc.body||typeof oc.body.id!=='string'||!Number.isInteger(oc.body.seq)||!oc.body.pub)return;
+  const me=SV.cert.body,op=oc.body,H=R.side===1?gameHeader(R.gid,me,op,v.id):gameHeader(R.gid,op,me,v.id);
+  const sg=R.sg={H,hid:null,opp:oc,sigs:[],resign:null};sgKey=null;
+  // The opponent's cert may still be verifying (it came with 'hello' just before 'start'); without a
+  // valid cert the game stays unsigned (hid stays null).
+  sgQ=sgQ.then(async()=>{if(!await verifyCert(oc))return;sg.hid=await sha(canon(H));if(RS===R)saveResume();}).catch(()=>{});
+}
+async function oppKey(sg){if(!sgKey||sgKey.sg!==sg)sgKey={sg,k:await importPub(sg.opp.body.pub)};return sgKey.k;}
+function sendMove(n,path){
+  const sg=RS&&peer&&RS.gid===peer.gid?RS.sg:null,p=path.slice();
+  if(!sg){send({t:'move',path:p});return;}
+  sgQ=sgQ.then(async()=>{
+    let sig;try{if(sg.hid){sig=await signObj((await deviceKey()).priv,moveObj(sg.hid,n,p));sg.sigs[n]=sig;if(RS&&RS.sg===sg)saveResume();}}catch(e){}
+    send(sig?{t:'move',path:p,n,sig}:{t:'move',path:p});
+  });
+}
+function keepMoveSig(n,path,sig){
+  const sg=RS&&RS.sg;if(!sg||typeof sig!=='string')return;
+  sgQ=sgQ.then(async()=>{if(sg.hid&&await verifyObj(await oppKey(sg),moveObj(sg.hid,n,path),sig)){sg.sigs[n]=sig;if(RS&&RS.sg===sg)saveResume();}}).catch(()=>{});
+}
+function keepResignSig(n,sig){
+  const sg=RS&&RS.sg;if(!sg||typeof sig!=='string'||!Number.isInteger(n)||n<0)return;
+  const side=sideKey(-RS.side);
+  sgQ=sgQ.then(async()=>{if(sg.hid&&await verifyObj(await oppKey(sg),resignObj(sg.hid,n,side),sig)){sg.resign={n,side,sig};if(RS&&RS.sg===sg)saveResume();}}).catch(()=>{});
+}
+// Report the finished game by replay. Only the winner sends it (red for a draw), so the two
+// devices don't race. Resolves true once a request was made (the result line says how it went).
+async function submitReplay(){
+  await sgQ;
+  const R=RS,sg=R&&R.sg,o=G&&G.over;
+  if(!SV.on||!SV.cert||!sg||!sg.hid||sg.sent||!o||!R.over)return false;
+  if(!(o.winner===R.side||o.winner===0&&R.side===1))return false;
+  const mine=sideKey(R.side);if(SV.cert.body.seq!==sg.H[mine].seq||SV.cert.body.id!==sg.H[mine].id)return false;
+  const n=sg.resign?sg.resign.n:R.moves.length,moves=[];
+  if(n>R.moves.length)return false;
+  for(let i=0;i<n;i++){if(!sg.sigs[i])return false;moves.push({path:R.moves[i],sig:sg.sigs[i]});}
+  sg.sent=true;setRes(t('sig.signing'));
+  try{
+    const c=await api('replay',{cert:SV.cert,opp:sg.opp,game:sg.H,moves,resign:sg.resign||undefined});
+    if(!await verifyCert(c))throw new Error('server returned an invalid cert');
+    setCert(c);if(peer&&peer.live)send({t:'cert',cert:c});
+    setRes(t('sig.ok',{s:fmtStats(c.body.stats)}));
+  }catch(e){setRes(t('sig.fail',{e:e.message}));}
+  render();return true;
 }
 async function onOppCert(c){const p=peer;p.oppCert=c;p.oppVerified=await verifyCert(c);if(p!==peer)return;badges();renderLobby();}
 
@@ -2859,7 +2928,7 @@ function startOnline(mySide,gid,v=ENGLISH){
   mode='online';started=true;undoStack=[];if(peer.host)track('game_online');
   if(L.phase!=='idle'){clearTimeout(lobT);L.phase='idle';L.role=null;L.resume=false;L.via=null;L.owner=false;}closeMatch();
   // via: the game was paired by the server, so a reconnect goes through the server as well.
-  RS={v:1,gid,side:mySide,host:!!peer.host,opp:peer.opp?peer.opp.name:'',moves:[],t:Date.now(),via:peer.via||null,variant:v.id};saveResume();
+  RS={v:1,gid,side:mySide,host:!!peer.host,opp:peer.opp?peer.opp.name:'',moves:[],t:Date.now(),via:peer.via||null,variant:v.id};initSigned(RS,v);saveResume();
   G=freshGame(v);sel=null;render();banner(t('b.youPlay',{side:sideName(mySide)}));
   if(screen!=='game')go('game');
 }
@@ -2878,7 +2947,7 @@ function resumeGame(moves){
   // Moves both sides already had are replayed silently; moves this device missed are
   // played as if just received, so a game that ended on a lost move finishes here too.
   const k=commonPrefix(R.moves,moves);
-  G=replayMoves(moves.slice(0,k),ENG,variantOf(R.variant)||ENGLISH);R.moves=moves.slice(0,k);R.over=!!G.over;saveResume();
+  G=replayMoves(moves.slice(0,k),ENG,variantOf(R.variant)||ENGLISH);R.moves=moves.slice(0,k);if(R.sg)R.sg.sigs.length=Math.min(R.sg.sigs.length,k);R.over=!!G.over;saveResume();
   for(const path of moves.slice(k)){const mv=genMoves(G.board,G.turn,GV()).find(x=>samePath(x.path,path));if(mv)doMove(mv,true);}
   render();banner(t('b.reconnected',{side:sideName(R.side)}));
   if(screen!=='game')go('game');
@@ -2917,9 +2986,10 @@ function onMsg(m){
   else if(m.t==='move'){
     if(!started||G.over||G.turn===peer.mySide||!Array.isArray(m.path))return;
     const mv=genMoves(G.board,G.turn,GV()).find(x=>x.path.length===m.path.length&&x.path.every((s,k)=>s===m.path[k]));
-    if(mv)doMove(mv,true);
+    if(mv){doMove(mv,true);keepMoveSig(G.log.length-1,mv.path,m.sig);}
   }else if(m.t==='resign'){
     send({t:'ended',gid:typeof m.gid==='string'?m.gid.slice(0,64):''}); // ack, so the resigner may close
+    if(started&&!G.over)keepResignSig(m.n,m.sig);
     if(started&&!G.over){finish(peer.mySide,resignReason(-peer.mySide,!!m.left));render();}
   }
   else if(m.t==='rematch'){if(peer.host&&started){if(signingPending())return setTimeout(()=>onMsg(m),500);hostStart(-peer.mySide,GV());}}
@@ -2927,8 +2997,11 @@ function onMsg(m){
 // Resign this online game: tell the opponent (they acknowledge with "ended") and finish here.
 const PEER_ENV={now:()=>Date.now(),later:(f,ms)=>setTimeout(f,ms),changed:()=>{if($('overDlg').open)renderOver();}};
 function resignOnline(left){
-  const s=peer.mySide;
-  sendResign(peer,{t:'resign',gid:peer.gid||'',left:!!left},PEER_ENV);
+  const s=peer.mySide,p=peer,msg={t:'resign',gid:peer.gid||'',left:!!left},sg=RS&&RS.gid===peer.gid?RS.sg:null;
+  // The resignation is signed when the game is (T5.1), so the winner can report it alone.
+  // endSent at once keeps the channel open until the signed message went out.
+  if(sg&&sg.hid){p.endSent=true;const n=G.log.length;sgQ=sgQ.then(async()=>{try{msg.n=n;msg.sig=await signObj((await deviceKey()).priv,resignObj(sg.hid,n,sideKey(s)));}catch(e){}sendResign(p,msg,PEER_ENV);});}
+  else sendResign(peer,msg,PEER_ENV);
   finish(-s,resignReason(s,left));
 }
 // Detach the peer now but close the connection only when peerCanClose allows it.
@@ -3236,7 +3309,8 @@ const countryReady=resolveCountry();
 initServer();
 loadBeacon();
 // Debug mode: inspect the connection from the console (checkersDebug.lobby(), .peer(), .drop()).
-if(DEBUG)window.checkersDebug={lobby:()=>L,peer:()=>peer,saved:()=>RS,drop:()=>{try{peer&&peer.dc&&peer.dc.close();}catch(e){}}};
+if(DEBUG)window.checkersDebug={lobby:()=>L,peer:()=>peer,saved:()=>RS,game:()=>G,cert:()=>SV.cert,drop:()=>{try{peer&&peer.dc&&peer.dc.close();}catch(e){}},
+  move:()=>{if(G.over||!canControl(G.turn))return false;doMove(genMoves(G.board,G.turn,GV())[0]);render();return true;}};
 }
 </script>
 </body>
