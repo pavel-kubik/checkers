@@ -497,3 +497,65 @@ test('home (redesign): board, Play, Play a friend, Play offline with computer an
   assert.match(script, /\$\('goFriend'\)\.onclick=\(\)=>homeOnline\('room'\)/, 'Play a friend opens a room with link and QR');
   for (const l of Object.keys(I.STR)) for (const k of ['home.play', 'home.playSub', 'home.friendSub', 'home.offline', 'home.offlineSub', 'home.manual']) assert.ok(I.STR[l][k], `${l} ${k}`);
 });
+
+// ---------- T1.8 language switch on every screen ----------
+const L = load('', ',langRows,langBtnText');
+
+test('language sheet lists every language in LANGS once, under its own name, current one ticked', () => {
+  const rows = L.langRows('es');
+  assert.deepEqual(rows.map((r) => r.code), Object.keys(L.LANGS));
+  assert.equal(new Set(rows.map((r) => r.code)).size, rows.length, 'no duplicates');
+  for (const r of rows) assert.equal(r.name, L.LANGS[r.code]);
+  assert.deepEqual(rows.filter((r) => r.on).map((r) => r.code), ['es']);
+});
+
+test('header language button: code in capitals and a label in the current language', () => {
+  L.setLang('es');
+  assert.deepEqual(L.langBtnText(), { code: 'ES', label: 'Idioma: Español' });
+  L.setLang('fil');
+  assert.equal(L.langBtnText().code, 'FIL');
+  L.setLang('en');
+  assert.deepEqual(L.langBtnText(), { code: 'EN', label: 'Language: English' });
+  for (const l of Object.keys(L.STR)) assert.ok(L.STR[l]['lang.ttl'], l + ' has lang.ttl');
+});
+
+test('header has one language button (globe, no flag) before the profile chip and the menu button', () => {
+  const header = html.slice(html.indexOf('<header>'), html.indexOf('</header>'));
+  const ids = [...header.matchAll(/<button[^>]*id="(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, ['backBtn', 'langBtn', 'profBtn', 'menuBtn']);
+  const btn = header.slice(header.indexOf('id="langBtn"'), header.indexOf('id="profBtn"'));
+  assert.match(btn, /aria-haspopup="dialog"/);
+  assert.doesNotMatch(btn, /[\u{1F1E6}-\u{1F1FF}]/u, 'never a flag');
+  assert.match(script, /\$\('profBtn'\)\.hidden=s==='game'/, 'the chip hides in a game, the language button does not');
+  assert.doesNotMatch(script, /\$\('langBtn'\)\.hidden/);
+});
+
+test('the profile editor has no language field', () => {
+  const dlg = html.slice(html.indexOf('<dialog id="profDlg">'), html.indexOf('</dialog>', html.indexOf('<dialog id="profDlg">')));
+  assert.doesNotMatch(dlg, /<select|pLang|lang\.ttl|prof\.lang/);
+  assert.doesNotMatch(html, /pLang|prof\.lang/);
+});
+
+test('switching language mid-game redraws texts and keeps position, turn, move list and connection', () => {
+  const src = html.slice(html.indexOf('/*LANGSWITCH*/'), html.indexOf('/*END LANGSWITCH*/'));
+  const calls = [];
+  const el = (id) => ({ id, open: id === 'overDlg', textContent: '' });
+  const els = {};
+  const $ = (id) => (els[id] ||= el(id));
+  const G = { board: [[0, 1], [-1, 0]], turn: -1, log: ['11-15', '22-18'], over: null };
+  const peer = { live: true, dc: { readyState: 'open' } };
+  const before = JSON.stringify({ G, peer });
+  const store = {};
+  const fn = new Function('L', '$', 'G', 'peer', 'localStorage', 'log', I18N + `
+    const applyLang=()=>log.push('applyLang'),renderChip=()=>log.push('chip'),renderPwa=()=>{},renderVer=()=>{},
+      renderLobby=()=>log.push('lobby'),render=()=>log.push('render'),showOver=()=>log.push('over'),profileTexts=()=>log.push('prof');
+    ${src}; switchLang(L); return LANG;`);
+  const lang = fn('ru', $, G, peer, { setItem: (k, v) => { store[k] = v; } }, calls);
+  assert.equal(lang, 'ru');
+  assert.equal(store['checkers.lang'], 'ru', 'remembered on this device');
+  assert.deepEqual(calls, ['applyLang', 'chip', 'lobby', 'render', 'over'], 'redraws the open screen and game-over dialog');
+  assert.equal(JSON.stringify({ G, peer }), before, 'game and connection untouched');
+  L.setLang('ru');
+  assert.equal(els.scanMsg.textContent, L.t('scan.point'), 'idle scanner hint follows the language');
+  L.setLang('en');
+});

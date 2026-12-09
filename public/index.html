@@ -20,8 +20,19 @@ if(/^https?:$/.test(location.protocol)){const l=document.createElement('link');l
 body{margin:0;background:radial-gradient(ellipse at top,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(4vw,14px)}
 h1{font-size:22px;margin:0;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header>.row{min-width:0}
-.chip{display:flex;align-items:center;gap:8px;background:#0006;border:1px solid #ffffff22;border-radius:99px;padding:4px 12px 4px 4px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px;white-space:nowrap;flex:none;max-width:55%;overflow:hidden}
+/* Header fit: the title truncates first (row shrinks 1000x faster), the name in the chip second. */
+header>.row{flex:1 1000 auto;min-width:auto}
+header h1{min-width:2.5em}
+header{gap:8px}
+/* Language button: same place on every screen, globe plus the language code, never a flag. */
+.langbtn{display:flex;align-items:center;gap:4px;min-height:44px;min-width:44px;padding:0 10px 0 8px;background:#0006;border:1px solid #ffffff22;border-radius:99px;color:var(--ink);font:inherit;font-size:13px;font-weight:700;letter-spacing:.04em;cursor:pointer;flex:none}
+.langbtn svg{width:20px;height:20px;flex:none}
+#langList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px;margin-bottom:4px}
+#langList .mi{gap:8px;min-height:48px;padding:0 12px}
+#langList .mi .grow{flex:1;min-width:0}
+#langList .mi .tick{width:22px;height:22px;flex:none;color:var(--acc)}
+#langList .mi[aria-current=true]{background:#ffffff10}
+.chip{display:flex;align-items:center;gap:8px;background:#0006;border:1px solid #ffffff22;border-radius:99px;padding:4px 12px 4px 4px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px;white-space:nowrap;flex:0 1 auto;min-width:44px;max-width:55%;overflow:hidden}
 #myName{overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-width:399px){.chip{max-width:46%}} /* generated names are long: keep screen titles readable */
 .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;flex:none}
@@ -186,6 +197,7 @@ details.code textarea{margin-bottom:10px}
     <button class="back" id="backBtn" aria-label="Back" data-i18n-aria="a.back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4 7.5 12l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1 id="title">Checkers</h1>
   </div>
+  <button class="langbtn" id="langBtn" aria-label="Language: English" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.6 7.5h14.8M4.6 16.5h14.8"/></svg><span id="langCode">EN</span></button>
   <button class="chip" id="profBtn" aria-label="Profile" data-i18n-aria="a.profile"><span class="av" id="myAv"></span><span id="myName"></span></button>
   <button class="iconbtn" id="menuBtn" aria-label="Game menu" data-i18n-aria="a.menu" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="2.4" rx="1.2"/><rect x="3" y="10.8" width="18" height="2.4" rx="1.2"/><rect x="3" y="16.6" width="18" height="2.4" rx="1.2"/></svg></button>
 </header>
@@ -302,6 +314,12 @@ details.code textarea{margin-bottom:10px}
   <button class="mi" id="menuClose" style="color:var(--mut)" data-i18n="menu.close">Close</button>
 </dialog>
 
+<dialog id="langDlg" class="sheet" aria-labelledby="langTtl">
+  <h2 id="langTtl" class="dlgttl" style="padding:4px 14px 0" data-i18n="lang.ttl">Language</h2>
+  <div id="langList"></div>
+  <button class="mi" id="langClose" style="color:var(--mut)" data-i18n="menu.close">Close</button>
+</dialog>
+
 <dialog id="overDlg" aria-labelledby="overTtl">
   <p class="small" style="margin:0" data-i18n="over.head">Game over</p>
   <h2 id="overTtl"></h2>
@@ -341,8 +359,6 @@ details.code textarea{margin-bottom:10px}
     <p class="small" style="margin:12px 0 6px" id="pCtyLbl"><span data-i18n="prof.country">Country</span> <span id="pCtyNow"></span></p>
     <input id="pCtyQ" type="search" placeholder="Search country" data-i18n-ph="prof.search" autocomplete="off" aria-label="Search country" data-i18n-aria="prof.search" aria-controls="pCty">
     <div class="clist" id="pCty" role="listbox" aria-labelledby="pCtyLbl"></div>
-    <label class="small" for="pLang" style="display:block;margin:12px 0 6px" data-i18n="prof.lang">Language</label>
-    <select id="pLang"></select>
     <div id="vBox" class="small" style="margin:14px 0 0;padding:10px;border-radius:8px;background:#0004"></div>
     <p class="small" style="margin:12px 0 0" data-i18n="prof.device">This device (all modes)</p>
     <div class="stats" style="margin-top:4px"><div><b id="sW">0</b><span class="small" data-i18n="prof.wins">Wins</span></div><div><b id="sL">0</b><span class="small" data-i18n="prof.losses">Losses</span></div><div><b id="sD">0</b><span class="small" data-i18n="prof.draws">Draws</span></div></div>
@@ -459,7 +475,7 @@ en:{
 'resume':'Game vs {opp} was interrupted after {n} move. You play {side}.|Game vs {opp} was interrupted after {n} moves. You play {side}.',
 'p.you':'You','p.opp':'Opponent','p.computer':'Computer ({lvl})','p.setName':'Set name','p.local':'Local','p.won':'{side} won',
 'prof.ttl':'Your profile','prof.name':'Name','prof.colour':'Colour','prof.country':'Country','prof.search':'Search country',
-'prof.lang':'Language','prof.device':'This device (all modes)','prof.wins':'Wins','prof.losses':'Losses','prof.draws':'Draws',
+'lang.ttl':'Language','prof.device':'This device (all modes)','prof.wins':'Wins','prof.losses':'Losses','prof.draws':'Draws',
 'prof.recent':'Recent games','prof.reset':'Reset stats','prof.save':'Save','prof.noFlag':'No flag','prof.noCountry':'No country found',
 'prof.nowNone':'- no flag','h.w':'Won','h.l':'Lost','h.d':'Draw','h.none':'No games yet',
 'v.local':'Local-only profile: open the hosted version to get a server-signed profile.','v.ok':'Verified by server','v.version':'version',
@@ -558,7 +574,7 @@ es:{
 'resume':'La partida contra {opp} se interrumpió tras {n} jugada. Juegas con {side}.|La partida contra {opp} se interrumpió tras {n} jugadas. Juegas con {side}.',
 'p.you':'Tú','p.opp':'Rival','p.computer':'Computadora ({lvl})','p.setName':'Elige un nombre','p.local':'Local','p.won':'Ganó {side}',
 'prof.ttl':'Tu perfil','prof.name':'Nombre','prof.colour':'Color','prof.country':'País','prof.search':'Buscar país',
-'prof.lang':'Idioma','prof.device':'Este dispositivo (todos los modos)','prof.wins':'Victorias','prof.losses':'Derrotas','prof.draws':'Tablas',
+'lang.ttl':'Idioma','prof.device':'Este dispositivo (todos los modos)','prof.wins':'Victorias','prof.losses':'Derrotas','prof.draws':'Tablas',
 'prof.recent':'Partidas recientes','prof.reset':'Borrar estadísticas','prof.save':'Guardar','prof.noFlag':'Sin bandera','prof.noCountry':'No se encontró el país',
 'prof.nowNone':'- sin bandera','h.w':'Ganada','h.l':'Perdida','h.d':'Tablas','h.none':'Aún no hay partidas',
 'v.local':'Perfil solo local: abre la versión alojada para obtener un perfil firmado por el servidor.','v.ok':'Verificado por el servidor','v.version':'versión',
@@ -657,7 +673,7 @@ pt:{
 'resume':'A partida contra {opp} foi interrompida após {n} jogada. Você joga com {side}.|A partida contra {opp} foi interrompida após {n} jogadas. Você joga com {side}.',
 'p.you':'Você','p.opp':'Adversário','p.computer':'Computador ({lvl})','p.setName':'Defina um nome','p.local':'Local','p.won':'{side} venceu',
 'prof.ttl':'Seu perfil','prof.name':'Nome','prof.colour':'Cor','prof.country':'País','prof.search':'Buscar país',
-'prof.lang':'Idioma','prof.device':'Este aparelho (todos os modos)','prof.wins':'Vitórias','prof.losses':'Derrotas','prof.draws':'Empates',
+'lang.ttl':'Idioma','prof.device':'Este aparelho (todos os modos)','prof.wins':'Vitórias','prof.losses':'Derrotas','prof.draws':'Empates',
 'prof.recent':'Partidas recentes','prof.reset':'Zerar estatísticas','prof.save':'Salvar','prof.noFlag':'Sem bandeira','prof.noCountry':'Nenhum país encontrado',
 'prof.nowNone':'- sem bandeira','h.w':'Vitória','h.l':'Derrota','h.d':'Empate','h.none':'Nenhuma partida ainda',
 'v.local':'Perfil apenas local: abra a versão hospedada para obter um perfil assinado pelo servidor.','v.ok':'Verificado pelo servidor','v.version':'versão',
@@ -756,7 +772,7 @@ ru:{
 'resume':'Партия прервана (соперник: {opp}), сделан {n} ход. Ваш цвет: {side}.|Партия прервана (соперник: {opp}), сделано {n} хода. Ваш цвет: {side}.|Партия прервана (соперник: {opp}), сделано {n} ходов. Ваш цвет: {side}.',
 'p.you':'Вы','p.opp':'Соперник','p.computer':'Компьютер ({lvl})','p.setName':'Укажите имя','p.local':'Локально','p.won':'Победа: {side}',
 'prof.ttl':'Ваш профиль','prof.name':'Имя','prof.colour':'Цвет','prof.country':'Страна','prof.search':'Поиск страны',
-'prof.lang':'Язык','prof.device':'Это устройство (все режимы)','prof.wins':'Выигрыши','prof.losses':'Проигрыши','prof.draws':'Ничьи',
+'lang.ttl':'Язык','prof.device':'Это устройство (все режимы)','prof.wins':'Выигрыши','prof.losses':'Проигрыши','prof.draws':'Ничьи',
 'prof.recent':'Последние партии','prof.reset':'Сбросить статистику','prof.save':'Сохранить','prof.noFlag':'Без флага','prof.noCountry':'Страна не найдена',
 'prof.nowNone':'- без флага','h.w':'Выигрыш','h.l':'Проигрыш','h.d':'Ничья','h.none':'Партий пока нет',
 'v.local':'Только локальный профиль: откройте версию на сайте, чтобы получить профиль, подписанный сервером.','v.ok':'Подтверждено сервером','v.version':'версия',
@@ -855,7 +871,7 @@ fr:{
 'resume':'La partie contre {opp} a été interrompue après {n} coup. Vous jouez les {side}.|La partie contre {opp} a été interrompue après {n} coups. Vous jouez les {side}.',
 'p.you':'Vous','p.opp':'Adversaire','p.computer':'Ordinateur ({lvl})','p.setName':'Choisir un nom','p.local':'Local','p.won':'Victoire des {side}',
 'prof.ttl':'Votre profil','prof.name':'Nom','prof.colour':'Couleur','prof.country':'Pays','prof.search':'Chercher un pays',
-'prof.lang':'Langue','prof.device':'Cet appareil (tous les modes)','prof.wins':'Victoires','prof.losses':'Défaites','prof.draws':'Nulles',
+'lang.ttl':'Langue','prof.device':'Cet appareil (tous les modes)','prof.wins':'Victoires','prof.losses':'Défaites','prof.draws':'Nulles',
 'prof.recent':'Parties récentes','prof.reset':'Réinitialiser les stats','prof.save':'Enregistrer','prof.noFlag':'Sans drapeau','prof.noCountry':'Aucun pays trouvé',
 'prof.nowNone':'- sans drapeau','h.w':'Gagnée','h.l':'Perdue','h.d':'Nulle','h.none':'Aucune partie pour l\'instant',
 'v.local':'Profil local uniquement : ouvrez la version en ligne pour obtenir un profil signé par le serveur.','v.ok':'Vérifié par le serveur','v.version':'version',
@@ -954,7 +970,7 @@ tr:{
 'resume':'{opp} ile oynanan oyun {n} hamleden sonra yarıda kaldı. Taşlarınız: {side}.',
 'p.you':'Siz','p.opp':'Rakip','p.computer':'Bilgisayar ({lvl})','p.setName':'İsim belirle','p.local':'Yerel','p.won':'{side} kazandı',
 'prof.ttl':'Profiliniz','prof.name':'İsim','prof.colour':'Renk','prof.country':'Ülke','prof.search':'Ülke ara',
-'prof.lang':'Dil','prof.device':'Bu cihaz (tüm modlar)','prof.wins':'Galibiyet','prof.losses':'Mağlubiyet','prof.draws':'Beraberlik',
+'lang.ttl':'Dil','prof.device':'Bu cihaz (tüm modlar)','prof.wins':'Galibiyet','prof.losses':'Mağlubiyet','prof.draws':'Beraberlik',
 'prof.recent':'Son oyunlar','prof.reset':'İstatistikleri sıfırla','prof.save':'Kaydet','prof.noFlag':'Bayrak yok','prof.noCountry':'Ülke bulunamadı',
 'prof.nowNone':'- bayrak yok','h.w':'Kazanıldı','h.l':'Kaybedildi','h.d':'Berabere','h.none':'Henüz oyun yok',
 'v.local':'Yalnızca yerel profil: sunucu imzalı bir profil için çevrim içi sürümü açın.','v.ok':'Sunucu tarafından doğrulandı','v.version':'sürüm',
@@ -1053,7 +1069,7 @@ uk:{
 'resume':'Партію перервано (суперник: {opp}), зроблено {n} хід. Ваш колір: {side}.|Партію перервано (суперник: {opp}), зроблено {n} ходи. Ваш колір: {side}.|Партію перервано (суперник: {opp}), зроблено {n} ходів. Ваш колір: {side}.',
 'p.you':'Ви','p.opp':'Суперник','p.computer':'Комп\'ютер ({lvl})','p.setName':'Вкажіть ім\'я','p.local':'Локально','p.won':'Перемога: {side}',
 'prof.ttl':'Ваш профіль','prof.name':'Ім\'я','prof.colour':'Колір','prof.country':'Країна','prof.search':'Пошук країни',
-'prof.lang':'Мова','prof.device':'Цей пристрій (усі режими)','prof.wins':'Виграші','prof.losses':'Поразки','prof.draws':'Нічиї',
+'lang.ttl':'Мова','prof.device':'Цей пристрій (усі режими)','prof.wins':'Виграші','prof.losses':'Поразки','prof.draws':'Нічиї',
 'prof.recent':'Останні партії','prof.reset':'Скинути статистику','prof.save':'Зберегти','prof.noFlag':'Без прапора','prof.noCountry':'Країну не знайдено',
 'prof.nowNone':'- без прапора','h.w':'Виграш','h.l':'Поразка','h.d':'Нічия','h.none':'Партій ще немає',
 'v.local':'Лише локальний профіль: відкрийте версію на сайті, щоб отримати профіль, підписаний сервером.','v.ok':'Підтверджено сервером','v.version':'версія',
@@ -1152,7 +1168,7 @@ it:{
 'resume':'La partita contro {opp} si è interrotta dopo {n} mossa. Giochi con il {side}.|La partita contro {opp} si è interrotta dopo {n} mosse. Giochi con il {side}.',
 'p.you':'Tu','p.opp':'Avversario','p.computer':'Computer ({lvl})','p.setName':'Scegli un nome','p.local':'Locale','p.won':'Vince il {side}',
 'prof.ttl':'Il tuo profilo','prof.name':'Nome','prof.colour':'Colore','prof.country':'Paese','prof.search':'Cerca un paese',
-'prof.lang':'Lingua','prof.device':'Questo dispositivo (tutte le modalità)','prof.wins':'Vittorie','prof.losses':'Sconfitte','prof.draws':'Patte',
+'lang.ttl':'Lingua','prof.device':'Questo dispositivo (tutte le modalità)','prof.wins':'Vittorie','prof.losses':'Sconfitte','prof.draws':'Patte',
 'prof.recent':'Partite recenti','prof.reset':'Azzera le statistiche','prof.save':'Salva','prof.noFlag':'Nessuna bandiera','prof.noCountry':'Nessun paese trovato',
 'prof.nowNone':'- nessuna bandiera','h.w':'Vinta','h.l':'Persa','h.d':'Patta','h.none':'Ancora nessuna partita',
 'v.local':'Solo profilo locale: apri la versione online per avere un profilo firmato dal server.','v.ok':'Verificato dal server','v.version':'versione',
@@ -1251,7 +1267,7 @@ nl:{
 'resume':'Het spel tegen {opp} is onderbroken na {n} zet. Je speelt met {side}.|Het spel tegen {opp} is onderbroken na {n} zetten. Je speelt met {side}.',
 'p.you':'Jij','p.opp':'Tegenstander','p.computer':'Computer ({lvl})','p.setName':'Naam kiezen','p.local':'Lokaal','p.won':'{side} wint',
 'prof.ttl':'Jouw profiel','prof.name':'Naam','prof.colour':'Kleur','prof.country':'Land','prof.search':'Land zoeken',
-'prof.lang':'Taal','prof.device':'Dit apparaat (alle modi)','prof.wins':'Gewonnen','prof.losses':'Verloren','prof.draws':'Remises',
+'lang.ttl':'Taal','prof.device':'Dit apparaat (alle modi)','prof.wins':'Gewonnen','prof.losses':'Verloren','prof.draws':'Remises',
 'prof.recent':'Recente spellen','prof.reset':'Statistieken wissen','prof.save':'Opslaan','prof.noFlag':'Geen vlag','prof.noCountry':'Geen land gevonden',
 'prof.nowNone':'- geen vlag','h.w':'Gewonnen','h.l':'Verloren','h.d':'Remise','h.none':'Nog geen spellen',
 'v.local':'Alleen een lokaal profiel: open de online versie voor een profiel dat de server ondertekent.','v.ok':'Geverifieerd door de server','v.version':'versie',
@@ -1350,7 +1366,7 @@ pl:{
 'resume':'Gra (przeciwnik: {opp}) została przerwana po {n} ruchu. Twój kolor: {side}.|Gra (przeciwnik: {opp}) została przerwana po {n} ruchach. Twój kolor: {side}.|Gra (przeciwnik: {opp}) została przerwana po {n} ruchach. Twój kolor: {side}.',
 'p.you':'Ty','p.opp':'Przeciwnik','p.computer':'Komputer ({lvl})','p.setName':'Ustaw imię','p.local':'Lokalnie','p.won':'{side} wygrały',
 'prof.ttl':'Twój profil','prof.name':'Imię','prof.colour':'Kolor','prof.country':'Kraj','prof.search':'Szukaj kraju',
-'prof.lang':'Język','prof.device':'To urządzenie (wszystkie tryby)','prof.wins':'Wygrane','prof.losses':'Przegrane','prof.draws':'Remisy',
+'lang.ttl':'Język','prof.device':'To urządzenie (wszystkie tryby)','prof.wins':'Wygrane','prof.losses':'Przegrane','prof.draws':'Remisy',
 'prof.recent':'Ostatnie gry','prof.reset':'Wyzeruj statystyki','prof.save':'Zapisz','prof.noFlag':'Bez flagi','prof.noCountry':'Nie znaleziono kraju',
 'prof.nowNone':'- bez flagi','h.w':'Wygrana','h.l':'Przegrana','h.d':'Remis','h.none':'Jeszcze brak gier',
 'v.local':'Profil tylko lokalny: otwórz wersję online, aby dostać profil podpisany przez serwer.','v.ok':'Zweryfikowany przez serwer','v.version':'wersja',
@@ -1449,7 +1465,7 @@ cs:{
 'resume':'Hra se soupeřem {opp} byla přerušena po {n} tahu. Hraješ za {side}.|Hra se soupeřem {opp} byla přerušena po {n} tazích. Hraješ za {side}.|Hra se soupeřem {opp} byla přerušena po {n} tazích. Hraješ za {side}.',
 'p.you':'Ty','p.opp':'Soupeř','p.computer':'Počítač ({lvl})','p.setName':'Nastavit jméno','p.local':'Místní','p.won':'{side} vyhrály',
 'prof.ttl':'Tvůj profil','prof.name':'Jméno','prof.colour':'Barva','prof.country':'Země','prof.search':'Hledat zemi',
-'prof.lang':'Jazyk','prof.device':'Toto zařízení (všechny režimy)','prof.wins':'Výhry','prof.losses':'Prohry','prof.draws':'Remízy',
+'lang.ttl':'Jazyk','prof.device':'Toto zařízení (všechny režimy)','prof.wins':'Výhry','prof.losses':'Prohry','prof.draws':'Remízy',
 'prof.recent':'Poslední hry','prof.reset':'Vynulovat statistiky','prof.save':'Uložit','prof.noFlag':'Bez vlajky','prof.noCountry':'Žádná země nenalezena',
 'prof.nowNone':'- bez vlajky','h.w':'Výhra','h.l':'Prohra','h.d':'Remíza','h.none':'Zatím žádné hry',
 'v.local':'Pouze místní profil: otevři online verzi a získej profil podepsaný serverem.','v.ok':'Ověřeno serverem','v.version':'verze',
@@ -1548,7 +1564,7 @@ fil:{
 'resume':'Naputol ang laro laban kay {opp} pagkatapos ng {n} galaw. Ikaw ang {side}.',
 'p.you':'Ikaw','p.opp':'Kalaban','p.computer':'Kompyuter ({lvl})','p.setName':'Ilagay ang pangalan','p.local':'Lokal','p.won':'Panalo ang {side}',
 'prof.ttl':'Profile mo','prof.name':'Pangalan','prof.colour':'Kulay','prof.country':'Bansa','prof.search':'Hanapin ang bansa',
-'prof.lang':'Wika','prof.device':'Device na ito (lahat ng mode)','prof.wins':'Panalo','prof.losses':'Talo','prof.draws':'Tabla',
+'lang.ttl':'Wika','prof.device':'Device na ito (lahat ng mode)','prof.wins':'Panalo','prof.losses':'Talo','prof.draws':'Tabla',
 'prof.recent':'Mga huling laro','prof.reset':'I-reset ang stats','prof.save':'I-save','prof.noFlag':'Walang bandila','prof.noCountry':'Walang nahanap na bansa',
 'prof.nowNone':'- walang bandila','h.w':'Panalo','h.l':'Talo','h.d':'Tabla','h.none':'Wala pang laro',
 'v.local':'Lokal na profile lang: buksan ang hosted na bersyon para makakuha ng profile na pinirmahan ng server.','v.ok':'Beripikado ng server','v.version':'bersyon',
@@ -1601,6 +1617,11 @@ function pickLang(saved,langs){
   return 'en';
 }
 const setLang=l=>{LANG=STR[l]?l:'en';return LANG;};
+// Language sheet rows: every language once, under its own name, the current one ticked.
+const langRows=cur=>Object.keys(LANGS).map(code=>({code,name:LANGS[code],on:code===cur}));
+// Header language button: the code in capitals (never a flag: flags mean a player's country)
+// and an aria-label like "Idioma: Español".
+const langBtnText=()=>({code:LANG.toUpperCase(),label:t('lang.ttl')+': '+LANGS[LANG]});
 // Side names and game-end reasons in the current language.
 const sideName=s=>t(s===1?'side.r':'side.w');
 // Fill data-i18n keys under root (needs a DOM; tests pass a fake one).
@@ -2388,19 +2409,36 @@ function profileTexts(){
   else if(SV.cert){const b=SV.cert.body;vb.innerHTML=`<b style="color:var(--ok)">${esc(t('v.ok'))}</b> · id ${esc(b.id.slice(0,8))} · ${esc(t('v.version'))} ${b.seq}<br>${esc(t('v.record'))} <b>${b.stats.w}</b> ${esc(t('stats.w'))} · <b>${b.stats.l}</b> ${esc(t('stats.l'))} · <b>${b.stats.d}</b> ${esc(t('stats.d'))}`;}
   else vb.textContent=SV.err?t('v.err',{e:SV.err}):t('v.save');
   $('pStore').textContent=t(storeOk?'store.ok':'store.no');
-  $('pLang').innerHTML=Object.keys(LANGS).map(l=>`<option value="${l}"${l===LANG?' selected':''} lang="${l}">${esc(LANGS[l])}</option>`).join('');
 }
-// Language switch: applies at once and is remembered on this device.
 function applyLang(){
   document.documentElement.lang=LANG;applyI18n(document);
   if(screen)$('title').textContent=t(screen==='game'?TITLE_GAME[mode]:TITLES[screen]);
+  renderLangBtn();
 }
-$('pLang').onchange=()=>{
-  setLang($('pLang').value);try{localStorage.setItem(LANG_KEY,LANG);}catch(e){}
+function renderLangBtn(){const b=langBtnText();$('langCode').textContent=b.code;$('langBtn').setAttribute('aria-label',b.label);}
+/*LANGSWITCH*/
+// Language switch (header button on every screen): applies at once on the current screen and
+// is remembered on this device. Only texts are redrawn: the game, timers and connection stay.
+function switchLang(l){
+  setLang(l);try{localStorage.setItem(LANG_KEY,LANG);}catch(e){}
   applyLang();renderChip();renderPwa();renderVer();renderLobby();if(G)render();if($('overDlg').open)showOver();
   if(!$('scanDlg').open)$('scanMsg').textContent=t('scan.point');
-  profileTexts();
-};
+  if($('profDlg').open)profileTexts();
+}
+/*END LANGSWITCH*/
+const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function openLangSheet(){
+  $('langList').innerHTML=langRows(LANG).map(r=>`<button type="button" class="mi" data-lang="${r.code}" lang="${r.code}"${r.on?' aria-current="true"':''}><span class="grow">${esc(r.name)}</span>${r.on?TICK:''}</button>`).join('');
+  $('langDlg').showModal();
+}
+const closeLang=()=>{if($('langDlg').open)$('langDlg').close();};
+$('langBtn').onclick=openLangSheet;
+$('langClose').onclick=closeLang;
+$('langList').onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;closeLang();if(b.dataset.lang!==LANG)switchLang(b.dataset.lang);};
+$('langDlg').addEventListener('click',e=>{ // a tap on the backdrop closes the sheet
+  const r=$('langDlg').getBoundingClientRect();
+  if(e.target===$('langDlg')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeLang();
+});
 let CLIST=null;
 function renderCountries(){
   if(!CLIST||CLIST.lang!==LANG){CLIST=COUNTRIES.map(code=>({code,name:countryName(code,LANG)})).sort((a,b)=>a.name.localeCompare(b.name,LANG));CLIST.lang=LANG;}
