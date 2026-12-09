@@ -65,6 +65,11 @@ const VARIANTS=Object.freeze({
   // removed at once and a king may not reverse between captures; a man only passing the far row during
   // a capture goes on as a man and is crowned only if the move ends there.
   turkish:Object.freeze({id:'turkish',size:8,rows:2,flyingKings:true,menBack:false,maxCapture:true,crown:'pass',first:-1,orth:true}),
+  // Filipino dama (Philippines): close to Brazilian draughts on a board turned so the double corner is
+  // on each player's left, white (light) moves first, men move forwards but capture both ways, flying
+  // kings, the capture taking the most pieces is mandatory (equal lines are a free choice, kings count as
+  // one), and a man reaching the far row during a capture is crowned at once and goes on as a king.
+  filipino:Object.freeze({id:'filipino',size:8,rows:3,flyingKings:true,menBack:true,maxCapture:true,crown:'continue',first:-1,mirror:true}),
 });
 const ENGLISH=VARIANTS.english;
 // Known variant by id, or null. Missing id means English (older peers and results).

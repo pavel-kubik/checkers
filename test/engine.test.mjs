@@ -22,7 +22,7 @@ test('inline engine in index.html is byte-identical to shared/engine.js', () => 
 });
 
 test('English is the default variant', () => {
-  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian', 'international', 'pool', 'italian', 'spanish', 'czech', 'turkish']);
+  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian', 'international', 'pool', 'italian', 'spanish', 'czech', 'turkish', 'filipino']);
   assert.deepEqual({ ...E.ENGLISH }, { id: 'english', size: 8, rows: 3, flyingKings: false, menBack: false, maxCapture: false, crown: 'stop', first: 1 });
   assert.ok(Object.isFrozen(E.VARIANTS) && Object.isFrozen(E.ENGLISH));
   for (const id of [undefined, null, '', 'english']) assert.equal(E.variantOf(id), E.ENGLISH);
@@ -700,4 +700,69 @@ test('Turkish draughts: computer self-play finishes with legal moves only and an
   const m = E.aiPick(E.initBoard(TK), -1, 6, TK);
   assert.ok(ok(E.initBoard(TK), -1, m, TK));
   assert.ok(Date.now() - t0 < 5000, 'the hardest level stays within the node budget');
+});
+
+// T4.10 Filipino dama: Brazilian-like rules on a board turned so the double corner is on the left,
+// white first, men capture both ways, flying kings, the most pieces must be taken (equal lines are a
+// free choice), a man crowned during a capture goes on capturing as a king.
+const PH = E.VARIANTS.filipino;
+
+test('Filipino dama: definition, turned board, 12 men each, white moves first', () => {
+  assert.deepEqual({ ...PH }, { id: 'filipino', size: 8, rows: 3, flyingKings: true, menBack: true, maxCapture: true, crown: 'continue', first: -1, mirror: true });
+  assert.equal(E.variantOf('filipino'), PH);
+  assert.ok(Object.isFrozen(PH));
+  const b = E.initBoard(PH);
+  assert.equal(b.filter((x) => x === 1).length, 12);
+  assert.equal(b.filter((x) => x === -1).length, 12);
+  assert.ok(b[63] === 1 && b[56] === 0, 'the near-left corner is light: double corner on the left');
+  const eng = { ...E }, w = E.genMoves(b, -1, PH)[0].path, r = E.genMoves(b, 1, PH)[0].path;
+  assert.equal(E.genMoves(b, -1, PH).length, 7);
+  assert.equal(R.replayMoves([w], eng, PH).turn, 1, 'white opens, then red');
+  assert.equal(R.replayMoves([r], eng, PH), null, 'red may not open');
+});
+
+test('Filipino dama: men step forwards only but capture backwards too', () => {
+  assert.deepEqual(paths(E.genMoves(iboard({ 36: 1 }), 1, PH)), [[36, 27], [36, 29]]);
+  assert.deepEqual(E.genMoves(iboard({ 36: 1, 45: -1 }), 1, PH), [{ path: [36, 54], caps: [45] }]);
+});
+
+test('Filipino dama: kings fly and capture from a distance, landing on any square beyond', () => {
+  assert.equal(E.genMoves(iboard({ 36: 2 }), 1, PH).length, 13, 'a king runs along the whole diagonal');
+  const ms = E.genMoves(iboard({ 36: 2, 18: -1 }), 1, PH);
+  assert.deepEqual(paths(ms).sort(), [[36, 0], [36, 9]]);
+  assert.ok(ms.every((m) => m.caps.join() === '18'));
+});
+
+test('Filipino dama: the capture taking the most pieces is compulsory, even over a king', () => {
+  const b = iboard({ 54: 1, 45: -1, 27: -1, 50: 1, 41: -2 });
+  assert.deepEqual(E.genMoves(b, 1, PH), [{ path: [54, 36, 18], caps: [45, 27] }]);
+  assert.equal(E.genMoves(b, 1, V({ flyingKings: true, menBack: true, mirror: true })).length, 2, 'without the rule the king capture is allowed');
+});
+
+test('Filipino dama: equal captures are a free choice (no most-kings rule)', () => {
+  const ms = E.genMoves(iboard({ 36: 1, 27: -2, 29: -1 }), 1, PH);
+  assert.deepEqual(ms.map((m) => m.caps.join()).sort(), ['27', '29']);
+  assert.equal(E.genMoves(iboard({ 36: 1, 27: -2, 29: -1 }), 1, E.VARIANTS.spanish).length, 1, 'Spanish rules would force the king');
+});
+
+test('Filipino dama: a man crowned during a capture goes on capturing as a flying king', () => {
+  // the man jumps 9 onto the far row at 2, then as a king takes 20 from a distance
+  const b = iboard({ 16: 1, 9: -1, 20: -1 });
+  const ms = E.genMoves(b, 1, PH);
+  assert.deepEqual(sortP(ms), [29, 38, 47].map((l) => [16, 2, l].join()));
+  assert.ok(ms.every((m) => m.caps.join() === '9,20'));
+  for (const m of ms) assert.equal(E.applyMove(b, m, PH)[m.path[2]], 2, 'stays a king');
+  const pass = V({ flyingKings: true, menBack: true, maxCapture: true, crown: 'pass', mirror: true });
+  assert.deepEqual(E.genMoves(b, 1, pass), [{ path: [16, 2], caps: [9] }], 'Brazilian-style passing stops as a man');
+});
+
+test('Filipino dama: computer self-play finishes with legal moves only', () => {
+  let b = E.initBoard(PH), side = PH.first, n = 0;
+  while (n < 200 && E.genMoves(b, side, PH).length) {
+    const m = E.aiPick(b, side, 3, PH);
+    assert.ok(ok(b, side, m, PH), 'legal move');
+    assert.ok(m.caps.every((c) => Math.sign(b[c]) === -side));
+    b = E.applyMove(b, m, PH); side = -side; n++;
+  }
+  assert.ok(n > 10);
 });
