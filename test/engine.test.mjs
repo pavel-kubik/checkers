@@ -22,7 +22,7 @@ test('inline engine in index.html is byte-identical to shared/engine.js', () => 
 });
 
 test('English is the default variant', () => {
-  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian']);
+  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian']);
   assert.deepEqual({ ...E.ENGLISH }, { id: 'english', size: 8, rows: 3, flyingKings: false, menBack: false, maxCapture: false, crown: 'stop', first: 1 });
   assert.ok(Object.isFrozen(E.VARIANTS) && Object.isFrozen(E.ENGLISH));
   for (const id of [undefined, null, '', 'english']) assert.equal(E.variantOf(id), E.ENGLISH);
@@ -194,6 +194,76 @@ test('Russian draughts: computer self-play finishes and only takes opponent piec
     const m = E.aiPick(b, side, 3, RU);
     assert.ok(m.caps.every((c) => Math.sign(b[c]) === -side));
     b = E.applyMove(b, m, RU); side = -side; n++;
+  }
+  assert.ok(n > 10);
+});
+
+// T4.3 Brazilian draughts: international draughts rules on the 8x8 board
+const BR = E.VARIANTS.brazilian;
+
+test('Brazilian draughts: definition, 12 men each, white moves first', () => {
+  assert.deepEqual({ ...BR }, { id: 'brazilian', size: 8, rows: 3, flyingKings: true, menBack: true, maxCapture: true, crown: 'pass', first: -1 });
+  assert.equal(E.variantOf('brazilian'), BR);
+  assert.ok(Object.isFrozen(BR));
+  const b = E.initBoard(BR);
+  assert.equal(b.filter((x) => x === 1).length, 12);
+  assert.equal(b.filter((x) => x === -1).length, 12);
+  const eng = { ...E }, w = E.genMoves(b, -1, BR)[0].path, r = E.genMoves(b, 1, BR)[0].path;
+  assert.equal(R.replayMoves([w], eng, BR).turn, 1, 'white opens, then red');
+  assert.equal(R.replayMoves([r], eng, BR), null, 'red may not open');
+});
+
+test('Brazilian draughts: men capture backwards but only step forwards', () => {
+  const b = empty(); b[28] = 1; b[37] = -1;
+  assert.deepEqual(E.genMoves(b, 1, BR), [{ path: [28, 46], caps: [37] }]);
+  const q = empty(); q[28] = 1;
+  assert.deepEqual(paths(E.genMoves(q, 1, BR)), [[28, 19], [28, 21]]);
+});
+
+test('Brazilian draughts: the capture taking the most pieces is mandatory', () => {
+  const b = empty(); b[42] = 1; b[35] = -1; b[21] = -1; b[40] = 1; b[33] = -1;
+  const ms = E.genMoves(b, 1, BR);
+  assert.ok(ms.length > 0 && ms.every((m) => m.caps.length === 2), 'the one-piece captures are not allowed');
+  assert.ok(ms.some((m) => m.path.join() === '42,28,14'));
+  // Same position under Russian rules offers both.
+  assert.ok(E.genMoves(b, 1, RU).some((m) => m.caps.length === 1));
+});
+
+test('Brazilian draughts: a king counts as one piece - two men beat one king', () => {
+  const b = empty(); b[56] = 1; b[49] = -2; b[62] = 1; b[53] = -1; b[37] = -1;
+  assert.deepEqual(E.genMoves(b, 1, BR), [{ path: [62, 44, 30], caps: [53, 37] }]);
+});
+
+test('Brazilian draughts: equal captures leave a free choice', () => {
+  const b = empty(); b[42] = 1; b[35] = -1; b[46] = 1; b[37] = -1;
+  assert.deepEqual(paths(E.genMoves(b, 1, BR)).sort(), [[42, 28], [46, 28]].sort());
+});
+
+test('Brazilian draughts: a man passing the far row mid-capture goes on as a man and is not crowned', () => {
+  const b = empty(); b[17] = 1; b[10] = -1; b[12] = -1;
+  const ms = E.genMoves(b, 1, BR);
+  assert.deepEqual(ms, [{ path: [17, 3, 21], caps: [10, 12] }], 'one landing square: it captures like a man, not a flying king');
+  assert.equal(E.applyMove(b, ms[0], BR)[21], 1, 'no crown');
+  // ending the capture on the far row: crowned
+  const b2 = empty(); b2[17] = 1; b2[10] = -1;
+  const [m] = E.genMoves(b2, 1, BR);
+  assert.equal(E.applyMove(b2, m, BR)[3], 2);
+});
+
+test('Brazilian draughts: kings fly and must land where the capture goes on', () => {
+  const b = empty(); b[56] = 2; b[35] = -1;
+  assert.deepEqual(E.genMoves(b, 1, BR), [28, 21, 14, 7].map((l) => ({ path: [56, l], caps: [35] })));
+  b[12] = -1;
+  assert.deepEqual(E.genMoves(b, 1, BR), [{ path: [56, 21, 3], caps: [35, 12] }]);
+});
+
+test('Brazilian draughts: computer self-play finishes and only takes opponent pieces', () => {
+  let b = E.initBoard(BR), side = BR.first, n = 0;
+  while (n < 200 && E.genMoves(b, side, BR).length) {
+    const ms = E.genMoves(b, side, BR), m = E.aiPick(b, side, 3, BR);
+    assert.ok(m.caps.every((c) => Math.sign(b[c]) === -side));
+    assert.equal(m.caps.length, Math.max(...ms.map((x) => x.caps.length)), 'AI obeys the maximum rule');
+    b = E.applyMove(b, m, BR); side = -side; n++;
   }
   assert.ok(n > 10);
 });
