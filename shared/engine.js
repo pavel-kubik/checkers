@@ -30,6 +30,10 @@ const VARIANTS=Object.freeze({
   // white moves first, men capture backwards, flying kings, the capture taking the most pieces is
   // mandatory (kings count as one), a man only passing the far row mid-capture is not crowned.
   international:Object.freeze({id:'international',size:10,rows:4,flyingKings:true,menBack:true,maxCapture:true,crown:'pass',first:-1}),
+  // Pool checkers (American Pool Checkers Association): red (dark) moves first, men capture backwards,
+  // flying kings, capturing is compulsory but any capture sequence may be chosen (no maximum rule), and a
+  // man that passes the far row mid-capture goes on as a man; it is crowned only if the move ends there.
+  pool:Object.freeze({id:'pool',size:8,rows:3,flyingKings:true,menBack:true,maxCapture:false,crown:'pass',first:1}),
 });
 const ENGLISH=VARIANTS.english;
 // Known variant by id, or null. Missing id means English (older peers and results).
