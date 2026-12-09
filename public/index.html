@@ -364,6 +364,14 @@ details.code textarea{margin-bottom:10px}
   <div class="row"><button class="b g" id="scanCancel" data-i18n="btn.cancel">Cancel</button></div>
 </dialog>
 
+<dialog id="xferDlg" aria-labelledby="xferTtl">
+  <h2 id="xferTtl" class="dlgttl" data-i18n="xfer.ttl">Move profile to another device</h2>
+  <p class="small" id="xferMsg" role="status" aria-live="polite"></p>
+  <div class="qr" id="xferQr" hidden></div>
+  <p class="small" id="xferTime" style="text-align:center"></p>
+  <div class="row"><button class="b g" id="xferCopy" hidden data-i18n="on.copy">Copy link</button><button class="b" id="xferGo" hidden></button><button class="b g" id="xferClose" data-i18n="menu.close">Close</button></div>
+</dialog>
+
 <dialog id="profDlg">
   <form method="dialog" id="profForm">
     <h2 style="margin:0 0 12px;font-size:20px" data-i18n="prof.ttl">Your profile</h2>
@@ -499,7 +507,8 @@ en:{
 'stats':'{w}W {l}L {d}D','stats.w':'W','stats.l':'L','stats.d':'D','badge.unverified':'unverified',
 'sig.setName':'Set your name to get a verified profile','sig.signing':'Signing result with opponent...',
 'sig.noReply':'Result not signed - opponent did not respond','sig.oppUnverified':'Opponent profile is not verified - result not signed',
-'sig.ok':'Result signed by server - {s}','sig.fail':'Result not signed: {e}'
+'sig.ok':'Result signed by server - {s}','sig.fail':'Result not signed: {e}',
+'xfer.btn':'Move to another device','xfer.ttl':'Move profile to another device','xfer.show':'On the new device, scan this code with the camera or open the copied link. It works once, for {m} minutes. Whoever opens it gets this profile.','xfer.time':'Expires in {t}','xfer.exp':'The code expired. Make a new one to move the profile.','xfer.exp2':'This code expired. Show a new one on the old device.','xfer.done':'Done - the profile is on the new device now. This device starts a new profile.','xfer.ask':'Move the profile {name} ({rec}) to this device? It replaces the profile on this device.','xfer.go':'Move here','xfer.ok':'Profile moved to this device','xfer.err':'Could not move the profile: {e}','xfer.off':'Moving a profile needs a connection to the game server.','xfer.same':'This profile is already on this device.','xfer.qr':'Profile transfer QR code','xfer.moved':'Your profile was moved to another device. This device has a new profile.'
 },
 es:{
 'a.back':'Atrás','a.profile':'Perfil','a.menu':'Menú de la partida','a.steps':'Pasos de la conexión','a.board':'Tablero de damas',
@@ -598,7 +607,8 @@ es:{
 'stats':'{w}G {l}P {d}E','stats.w':'G','stats.l':'P','stats.d':'E','badge.unverified':'sin verificar',
 'sig.setName':'Elige tu nombre para obtener un perfil verificado','sig.signing':'Firmando el resultado con el rival...',
 'sig.noReply':'Resultado sin firmar: el rival no respondió','sig.oppUnverified':'El perfil del rival no está verificado: resultado sin firmar',
-'sig.ok':'Resultado firmado por el servidor - {s}','sig.fail':'Resultado sin firmar: {e}'
+'sig.ok':'Resultado firmado por el servidor - {s}','sig.fail':'Resultado sin firmar: {e}',
+'xfer.btn':'Mover a otro dispositivo','xfer.ttl':'Mover el perfil a otro dispositivo','xfer.show':'En el nuevo dispositivo, escanea este código con la cámara o abre el enlace copiado. Funciona una sola vez, durante {m} minutos. Quien lo abra se queda con este perfil.','xfer.time':'Caduca en {t}','xfer.exp':'El código caducó. Crea uno nuevo para mover el perfil.','xfer.exp2':'Este código caducó. Muestra uno nuevo en el dispositivo anterior.','xfer.done':'Listo: el perfil ya está en el nuevo dispositivo. Este dispositivo empieza un perfil nuevo.','xfer.ask':'¿Mover el perfil {name} ({rec}) a este dispositivo? Reemplaza el perfil de este dispositivo.','xfer.go':'Mover aquí','xfer.ok':'Perfil movido a este dispositivo','xfer.err':'No se pudo mover el perfil: {e}','xfer.off':'Para mover un perfil hace falta conexión con el servidor del juego.','xfer.same':'Este perfil ya está en este dispositivo.','xfer.qr':'Código QR para mover el perfil','xfer.moved':'Tu perfil se movió a otro dispositivo. Este dispositivo tiene un perfil nuevo.'
 },
 pt:{
 'a.back':'Voltar','a.profile':'Perfil','a.menu':'Menu da partida','a.steps':'Etapas da conexão','a.board':'Tabuleiro de damas',
@@ -697,7 +707,8 @@ pt:{
 'stats':'{w}V {l}D {d}E','stats.w':'V','stats.l':'D','stats.d':'E','badge.unverified':'não verificado',
 'sig.setName':'Defina seu nome para ter um perfil verificado','sig.signing':'Assinando o resultado com o adversário...',
 'sig.noReply':'Resultado não assinado - o adversário não respondeu','sig.oppUnverified':'O perfil do adversário não é verificado - resultado não assinado',
-'sig.ok':'Resultado assinado pelo servidor - {s}','sig.fail':'Resultado não assinado: {e}'
+'sig.ok':'Resultado assinado pelo servidor - {s}','sig.fail':'Resultado não assinado: {e}',
+'xfer.btn':'Mover para outro aparelho','xfer.ttl':'Mover perfil para outro aparelho','xfer.show':'No novo aparelho, escaneie este código com a câmera ou abra o link copiado. Funciona uma vez, por {m} minutos. Quem abrir fica com este perfil.','xfer.time':'Expira em {t}','xfer.exp':'O código expirou. Gere um novo para mover o perfil.','xfer.exp2':'Este código expirou. Mostre um novo no aparelho antigo.','xfer.done':'Pronto - o perfil agora está no novo aparelho. Este aparelho começa um perfil novo.','xfer.ask':'Mover o perfil {name} ({rec}) para este aparelho? Ele substitui o perfil deste aparelho.','xfer.go':'Mover para cá','xfer.ok':'Perfil movido para este aparelho','xfer.err':'Não foi possível mover o perfil: {e}','xfer.off':'Mover um perfil precisa de conexão com o servidor do jogo.','xfer.same':'Este perfil já está neste aparelho.','xfer.qr':'Código QR para mover o perfil','xfer.moved':'Seu perfil foi movido para outro aparelho. Este aparelho tem um perfil novo.'
 },
 ru:{
 'a.back':'Назад','a.profile':'Профиль','a.menu':'Меню партии','a.steps':'Этапы подключения','a.board':'Доска для шашек',
@@ -796,7 +807,8 @@ ru:{
 'stats':'{w}В {l}П {d}Н','stats.w':'В','stats.l':'П','stats.d':'Н','badge.unverified':'не подтверждён',
 'sig.setName':'Укажите имя, чтобы получить подтверждённый профиль','sig.signing':'Подписываем результат с соперником...',
 'sig.noReply':'Результат не подписан - соперник не ответил','sig.oppUnverified':'Профиль соперника не подтверждён - результат не подписан',
-'sig.ok':'Результат подписан сервером - {s}','sig.fail':'Результат не подписан: {e}'
+'sig.ok':'Результат подписан сервером - {s}','sig.fail':'Результат не подписан: {e}',
+'xfer.btn':'Перенести на другое устройство','xfer.ttl':'Перенос профиля на другое устройство','xfer.show':'На новом устройстве отсканируйте этот код камерой или откройте скопированную ссылку. Код работает один раз, {m} минут. Кто его откроет, получит этот профиль.','xfer.time':'Истекает через {t}','xfer.exp':'Срок кода истёк. Создайте новый, чтобы перенести профиль.','xfer.exp2':'Срок этого кода истёк. Покажите новый на старом устройстве.','xfer.done':'Готово - профиль теперь на новом устройстве. На этом устройстве начинается новый профиль.','xfer.ask':'Перенести профиль {name} ({rec}) на это устройство? Он заменит профиль на этом устройстве.','xfer.go':'Перенести сюда','xfer.ok':'Профиль перенесён на это устройство','xfer.err':'Не удалось перенести профиль: {e}','xfer.off':'Для переноса профиля нужно соединение с сервером игры.','xfer.same':'Этот профиль уже на этом устройстве.','xfer.qr':'QR-код для переноса профиля','xfer.moved':'Ваш профиль перенесён на другое устройство. На этом устройстве новый профиль.'
 },
 fr:{
 'a.back':'Retour','a.profile':'Profil','a.menu':'Menu de la partie','a.steps':'Étapes de la connexion','a.board':'Damier',
@@ -895,7 +907,8 @@ fr:{
 'stats':'{w}V {l}D {d}N','stats.w':'V','stats.l':'D','stats.d':'N','badge.unverified':'non vérifié',
 'sig.setName':'Choisissez votre nom pour obtenir un profil vérifié','sig.signing':'Signature du résultat avec l\'adversaire...',
 'sig.noReply':'Résultat non signé - l\'adversaire n\'a pas répondu','sig.oppUnverified':'Le profil de l\'adversaire n\'est pas vérifié - résultat non signé',
-'sig.ok':'Résultat signé par le serveur - {s}','sig.fail':'Résultat non signé : {e}'
+'sig.ok':'Résultat signé par le serveur - {s}','sig.fail':'Résultat non signé : {e}',
+'xfer.btn':'Transférer vers un autre appareil','xfer.ttl':'Transférer le profil vers un autre appareil','xfer.show':'Sur le nouvel appareil, scanne ce code avec l\'appareil photo ou ouvre le lien copié. Il ne sert qu\'une fois, pendant {m} minutes. Celui qui l\'ouvre récupère ce profil.','xfer.time':'Expire dans {t}','xfer.exp':'Le code a expiré. Crées-en un nouveau pour transférer le profil.','xfer.exp2':'Ce code a expiré. Affiche-en un nouveau sur l\'ancien appareil.','xfer.done':'C\'est fait - le profil est maintenant sur le nouvel appareil. Cet appareil commence un nouveau profil.','xfer.ask':'Transférer le profil {name} ({rec}) sur cet appareil ? Il remplace le profil de cet appareil.','xfer.go':'Transférer ici','xfer.ok':'Profil transféré sur cet appareil','xfer.err':'Impossible de transférer le profil : {e}','xfer.off':'Le transfert d\'un profil nécessite une connexion au serveur du jeu.','xfer.same':'Ce profil est déjà sur cet appareil.','xfer.qr':'Code QR de transfert du profil','xfer.moved':'Ton profil a été transféré sur un autre appareil. Cet appareil a un nouveau profil.'
 },
 tr:{
 'a.back':'Geri','a.profile':'Profil','a.menu':'Oyun menüsü','a.steps':'Bağlantı adımları','a.board':'Dama tahtası',
@@ -994,7 +1007,8 @@ tr:{
 'stats':'{w}G {l}M {d}B','stats.w':'G','stats.l':'M','stats.d':'B','badge.unverified':'doğrulanmamış',
 'sig.setName':'Doğrulanmış profil için isminizi belirleyin','sig.signing':'Sonuç rakiple imzalanıyor...',
 'sig.noReply':'Sonuç imzalanmadı - rakip yanıt vermedi','sig.oppUnverified':'Rakibin profili doğrulanmamış - sonuç imzalanmadı',
-'sig.ok':'Sonuç sunucu tarafından imzalandı - {s}','sig.fail':'Sonuç imzalanmadı: {e}'
+'sig.ok':'Sonuç sunucu tarafından imzalandı - {s}','sig.fail':'Sonuç imzalanmadı: {e}',
+'xfer.btn':'Başka bir cihaza taşı','xfer.ttl':'Profili başka bir cihaza taşı','xfer.show':'Yeni cihazda bu kodu kamerayla tara veya kopyalanan bağlantıyı aç. Kod bir kez ve {m} dakika boyunca çalışır. Onu açan bu profili alır.','xfer.time':'{t} içinde sona erer','xfer.exp':'Kodun süresi doldu. Profili taşımak için yeni bir kod oluştur.','xfer.exp2':'Bu kodun süresi doldu. Eski cihazda yeni bir kod göster.','xfer.done':'Tamam - profil artık yeni cihazda. Bu cihaz yeni bir profille başlıyor.','xfer.ask':'{name} ({rec}) profili bu cihaza taşınsın mı? Bu cihazdaki profilin yerine geçer.','xfer.go':'Buraya taşı','xfer.ok':'Profil bu cihaza taşındı','xfer.err':'Profil taşınamadı: {e}','xfer.off':'Profil taşımak için oyun sunucusuna bağlantı gerekir.','xfer.same':'Bu profil zaten bu cihazda.','xfer.qr':'Profil taşıma QR kodu','xfer.moved':'Profilin başka bir cihaza taşındı. Bu cihazda yeni bir profil var.'
 },
 uk:{
 'a.back':'Назад','a.profile':'Профіль','a.menu':'Меню партії','a.steps':'Етапи підключення','a.board':'Шашкова дошка',
@@ -1093,7 +1107,8 @@ uk:{
 'stats':'{w}В {l}П {d}Н','stats.w':'В','stats.l':'П','stats.d':'Н','badge.unverified':'не підтверджено',
 'sig.setName':'Вкажіть ім\'я, щоб отримати підтверджений профіль','sig.signing':'Підписуємо результат із суперником...',
 'sig.noReply':'Результат не підписано - суперник не відповів','sig.oppUnverified':'Профіль суперника не підтверджено - результат не підписано',
-'sig.ok':'Результат підписано сервером - {s}','sig.fail':'Результат не підписано: {e}'
+'sig.ok':'Результат підписано сервером - {s}','sig.fail':'Результат не підписано: {e}',
+'xfer.btn':'Перенести на інший пристрій','xfer.ttl':'Перенесення профілю на інший пристрій','xfer.show':'На новому пристрої відскануйте цей код камерою або відкрийте скопійоване посилання. Код працює один раз, {m} хвилин. Хто його відкриє, отримає цей профіль.','xfer.time':'Спливає через {t}','xfer.exp':'Термін коду сплив. Створіть новий, щоб перенести профіль.','xfer.exp2':'Термін цього коду сплив. Покажіть новий на старому пристрої.','xfer.done':'Готово - профіль тепер на новому пристрої. На цьому пристрої починається новий профіль.','xfer.ask':'Перенести профіль {name} ({rec}) на цей пристрій? Він замінить профіль на цьому пристрої.','xfer.go':'Перенести сюди','xfer.ok':'Профіль перенесено на цей пристрій','xfer.err':'Не вдалося перенести профіль: {e}','xfer.off':'Для перенесення профілю потрібне з\'єднання із сервером гри.','xfer.same':'Цей профіль уже на цьому пристрої.','xfer.qr':'QR-код для перенесення профілю','xfer.moved':'Ваш профіль перенесено на інший пристрій. На цьому пристрої новий профіль.'
 },
 it:{
 'a.back':'Indietro','a.profile':'Profilo','a.menu':'Menu della partita','a.steps':'Passaggi della connessione','a.board':'Damiera',
@@ -1192,7 +1207,8 @@ it:{
 'stats':'{w}V {l}S {d}P','stats.w':'V','stats.l':'S','stats.d':'P','badge.unverified':'non verificato',
 'sig.setName':'Scegli il tuo nome per avere un profilo verificato','sig.signing':'Firma del risultato con l\'avversario...',
 'sig.noReply':'Risultato non firmato - l\'avversario non ha risposto','sig.oppUnverified':'Il profilo dell\'avversario non è verificato - risultato non firmato',
-'sig.ok':'Risultato firmato dal server - {s}','sig.fail':'Risultato non firmato: {e}'
+'sig.ok':'Risultato firmato dal server - {s}','sig.fail':'Risultato non firmato: {e}',
+'xfer.btn':'Sposta su un altro dispositivo','xfer.ttl':'Sposta il profilo su un altro dispositivo','xfer.show':'Sul nuovo dispositivo, inquadra questo codice con la fotocamera o apri il link copiato. Funziona una volta, per {m} minuti. Chi lo apre riceve questo profilo.','xfer.time':'Scade tra {t}','xfer.exp':'Il codice è scaduto. Creane uno nuovo per spostare il profilo.','xfer.exp2':'Questo codice è scaduto. Mostrane uno nuovo sul vecchio dispositivo.','xfer.done':'Fatto - il profilo ora è sul nuovo dispositivo. Questo dispositivo inizia un nuovo profilo.','xfer.ask':'Spostare il profilo {name} ({rec}) su questo dispositivo? Sostituisce il profilo di questo dispositivo.','xfer.go':'Sposta qui','xfer.ok':'Profilo spostato su questo dispositivo','xfer.err':'Impossibile spostare il profilo: {e}','xfer.off':'Per spostare un profilo serve la connessione al server del gioco.','xfer.same':'Questo profilo è già su questo dispositivo.','xfer.qr':'Codice QR per spostare il profilo','xfer.moved':'Il tuo profilo è stato spostato su un altro dispositivo. Questo dispositivo ha un nuovo profilo.'
 },
 nl:{
 'a.back':'Terug','a.profile':'Profiel','a.menu':'Spelmenu','a.steps':'Verbindingsstappen','a.board':'Dambord',
@@ -1291,7 +1307,8 @@ nl:{
 'stats':'{w}G {l}V {d}R','stats.w':'G','stats.l':'V','stats.d':'R','badge.unverified':'niet geverifieerd',
 'sig.setName':'Kies je naam voor een geverifieerd profiel','sig.signing':'Uitslag ondertekenen met tegenstander...',
 'sig.noReply':'Uitslag niet ondertekend - tegenstander reageerde niet','sig.oppUnverified':'Profiel van tegenstander is niet geverifieerd - uitslag niet ondertekend',
-'sig.ok':'Uitslag ondertekend door de server - {s}','sig.fail':'Uitslag niet ondertekend: {e}'
+'sig.ok':'Uitslag ondertekend door de server - {s}','sig.fail':'Uitslag niet ondertekend: {e}',
+'xfer.btn':'Naar ander apparaat verplaatsen','xfer.ttl':'Profiel naar ander apparaat verplaatsen','xfer.show':'Scan deze code op het nieuwe apparaat met de camera of open de gekopieerde link. Hij werkt één keer, {m} minuten lang. Wie hem opent, krijgt dit profiel.','xfer.time':'Verloopt over {t}','xfer.exp':'De code is verlopen. Maak een nieuwe om het profiel te verplaatsen.','xfer.exp2':'Deze code is verlopen. Toon een nieuwe op het oude apparaat.','xfer.done':'Klaar - het profiel staat nu op het nieuwe apparaat. Dit apparaat begint een nieuw profiel.','xfer.ask':'Profiel {name} ({rec}) naar dit apparaat verplaatsen? Het vervangt het profiel op dit apparaat.','xfer.go':'Hierheen verplaatsen','xfer.ok':'Profiel naar dit apparaat verplaatst','xfer.err':'Profiel verplaatsen mislukt: {e}','xfer.off':'Voor het verplaatsen van een profiel is verbinding met de spelserver nodig.','xfer.same':'Dit profiel staat al op dit apparaat.','xfer.qr':'QR-code om het profiel te verplaatsen','xfer.moved':'Je profiel is naar een ander apparaat verplaatst. Dit apparaat heeft een nieuw profiel.'
 },
 pl:{
 'a.back':'Wstecz','a.profile':'Profil','a.menu':'Menu gry','a.steps':'Etapy połączenia','a.board':'Plansza do warcabów',
@@ -1390,7 +1407,8 @@ pl:{
 'stats':'{w}W {l}P {d}R','stats.w':'W','stats.l':'P','stats.d':'R','badge.unverified':'niezweryfikowany',
 'sig.setName':'Ustaw imię, aby mieć zweryfikowany profil','sig.signing':'Podpisuję wynik z przeciwnikiem...',
 'sig.noReply':'Wynik niepodpisany - przeciwnik nie odpowiedział','sig.oppUnverified':'Profil przeciwnika nie jest zweryfikowany - wynik niepodpisany',
-'sig.ok':'Wynik podpisany przez serwer - {s}','sig.fail':'Wynik niepodpisany: {e}'
+'sig.ok':'Wynik podpisany przez serwer - {s}','sig.fail':'Wynik niepodpisany: {e}',
+'xfer.btn':'Przenieś na inne urządzenie','xfer.ttl':'Przenieś profil na inne urządzenie','xfer.show':'Na nowym urządzeniu zeskanuj ten kod aparatem albo otwórz skopiowany link. Działa raz, przez {m} minut. Kto go otworzy, dostanie ten profil.','xfer.time':'Wygasa za {t}','xfer.exp':'Kod wygasł. Utwórz nowy, aby przenieść profil.','xfer.exp2':'Ten kod wygasł. Pokaż nowy na starym urządzeniu.','xfer.done':'Gotowe - profil jest teraz na nowym urządzeniu. To urządzenie zaczyna nowy profil.','xfer.ask':'Przenieść profil {name} ({rec}) na to urządzenie? Zastąpi on profil na tym urządzeniu.','xfer.go':'Przenieś tutaj','xfer.ok':'Profil przeniesiony na to urządzenie','xfer.err':'Nie udało się przenieść profilu: {e}','xfer.off':'Przeniesienie profilu wymaga połączenia z serwerem gry.','xfer.same':'Ten profil jest już na tym urządzeniu.','xfer.qr':'Kod QR do przeniesienia profilu','xfer.moved':'Twój profil przeniesiono na inne urządzenie. To urządzenie ma nowy profil.'
 },
 cs:{
 'a.back':'Zpět','a.profile':'Profil','a.menu':'Herní menu','a.steps':'Kroky připojení','a.board':'Herní deska',
@@ -1489,7 +1507,8 @@ cs:{
 'stats':'{w}V {l}P {d}R','stats.w':'V','stats.l':'P','stats.d':'R','badge.unverified':'neověřeno',
 'sig.setName':'Nastav si jméno a získej ověřený profil','sig.signing':'Podepisuji výsledek se soupeřem...',
 'sig.noReply':'Výsledek nepodepsán - soupeř neodpověděl','sig.oppUnverified':'Profil soupeře není ověřený - výsledek nepodepsán',
-'sig.ok':'Výsledek podepsán serverem - {s}','sig.fail':'Výsledek nepodepsán: {e}'
+'sig.ok':'Výsledek podepsán serverem - {s}','sig.fail':'Výsledek nepodepsán: {e}',
+'xfer.btn':'Přesunout na jiné zařízení','xfer.ttl':'Přesunout profil na jiné zařízení','xfer.show':'Na novém zařízení naskenuj tento kód fotoaparátem nebo otevři zkopírovaný odkaz. Funguje jednou, po dobu {m} minut. Kdo ho otevře, získá tento profil.','xfer.time':'Vyprší za {t}','xfer.exp':'Platnost kódu vypršela. Vytvoř nový a profil přesuň.','xfer.exp2':'Platnost tohoto kódu vypršela. Zobraz nový na starém zařízení.','xfer.done':'Hotovo - profil je teď na novém zařízení. Toto zařízení začíná s novým profilem.','xfer.ask':'Přesunout profil {name} ({rec}) na toto zařízení? Nahradí profil na tomto zařízení.','xfer.go':'Přesunout sem','xfer.ok':'Profil přesunut na toto zařízení','xfer.err':'Profil se nepodařilo přesunout: {e}','xfer.off':'Přesun profilu potřebuje připojení k hernímu serveru.','xfer.same':'Tento profil už je na tomto zařízení.','xfer.qr':'QR kód pro přesun profilu','xfer.moved':'Tvůj profil byl přesunut na jiné zařízení. Toto zařízení má nový profil.'
 },
 fil:{
 'a.back':'Bumalik','a.profile':'Profile','a.menu':'Menu ng laro','a.steps':'Mga hakbang ng koneksyon','a.board':'Board ng dama',
@@ -1588,7 +1607,8 @@ fil:{
 'stats':'{w}W {l}L {d}D','stats.w':'panalo','stats.l':'talo','stats.d':'tabla','badge.unverified':'hindi beripikado',
 'sig.setName':'Ilagay ang pangalan mo para sa beripikadong profile','sig.signing':'Pinipirmahan ang resulta kasama ang kalaban...',
 'sig.noReply':'Hindi napirmahan ang resulta - hindi sumagot ang kalaban','sig.oppUnverified':'Hindi beripikado ang profile ng kalaban - hindi napirmahan ang resulta',
-'sig.ok':'Pinirmahan ng server ang resulta - {s}','sig.fail':'Hindi napirmahan ang resulta: {e}'
+'sig.ok':'Pinirmahan ng server ang resulta - {s}','sig.fail':'Hindi napirmahan ang resulta: {e}',
+'xfer.btn':'Ilipat sa ibang device','xfer.ttl':'Ilipat ang profile sa ibang device','xfer.show':'Sa bagong device, i-scan ang code na ito gamit ang camera o buksan ang kinopyang link. Isang beses lang ito gagana, sa loob ng {m} minuto. Kung sino ang magbukas, mapupunta sa kanya ang profile na ito.','xfer.time':'Mag-e-expire sa {t}','xfer.exp':'Nag-expire na ang code. Gumawa ng bago para ilipat ang profile.','xfer.exp2':'Nag-expire na ang code na ito. Magpakita ng bago sa lumang device.','xfer.done':'Tapos na - nasa bagong device na ang profile. Bagong profile ang sisimulan ng device na ito.','xfer.ask':'Ilipat ang profile na {name} ({rec}) sa device na ito? Papalitan nito ang profile sa device na ito.','xfer.go':'Ilipat dito','xfer.ok':'Nailipat ang profile sa device na ito','xfer.err':'Hindi mailipat ang profile: {e}','xfer.off':'Kailangan ng koneksyon sa game server para ilipat ang profile.','xfer.same':'Nasa device na ito na ang profile na ito.','xfer.qr':'QR code para ilipat ang profile','xfer.moved':'Nailipat ang profile mo sa ibang device. May bagong profile ang device na ito.'
 }
 };
 let LANG='en';
@@ -1852,6 +1872,7 @@ function parseRoute(hash){
   const h=String(hash||'').replace(/^#/,'');
   if(h.startsWith('join='))return{screen:'setup-online',join:h.slice(5),room:null};
   if(/^r=/i.test(h))return{screen:'setup-online',join:null,room:roomCode(h.slice(2))||''};
+  if(h.startsWith('xfer='))return{screen:'home',join:null,room:null,xfer:h.slice(5)}; // profile transfer (T5.3)
   return{screen:SCREENS.includes(h)?h:'home',join:null,room:null};
 }
 // Where the in-page back button goes (the phone back button uses history instead).
@@ -2502,6 +2523,8 @@ function leaveGame(){
 }
 function route(){
   const r=parseRoute(location.hash);
+  // A transfer link opens a dialog over whatever screen is showing (home on a fresh start).
+  if(r.xfer!==undefined){xferPending=r.xfer;history.replaceState(null,'','#'+(screen||'home'));if(svReady)svReady.then(openXferIn);if(screen)return;r.screen='home';}
   if(r.room!==null){
     if(!(peer&&peer.live&&started)){if(r.room)openMatch('join',r.room);else lobby('failed',{role:null,via:'room',owner:false,reason:'noroom',failedAt:0});}
     history.replaceState(null,'','#setup-online');
@@ -2567,7 +2590,8 @@ function profileTexts(){
   const vb=$('vBox');
   if(!SV.on)vb.textContent=t('v.local');
   else if(SV.cert){const b=SV.cert.body;vb.innerHTML=`<b style="color:var(--ok)">${esc(t('v.ok'))}</b> · id ${esc(b.id.slice(0,8))} · ${esc(t('v.version'))} ${b.seq}<br>${esc(t('v.record'))} <b>${b.stats.w}</b> ${esc(t('stats.w'))} · <b>${b.stats.l}</b> ${esc(t('stats.l'))} · <b>${b.stats.d}</b> ${esc(t('stats.d'))}`+
-    `<br>${esc(t('v.rating'))} `+(Object.keys(b.rating||{}).length?Object.keys(b.rating):['english']).map(id=>`${esc(t('var.'+id))} <b>${ratingIn(b,id)}</b>`).join(' · ');}
+    `<br>${esc(t('v.rating'))} `+(Object.keys(b.rating||{}).length?Object.keys(b.rating):['english']).map(id=>`${esc(t('var.'+id))} <b>${ratingIn(b,id)}</b>`).join(' · ')+
+    (SV.kv?`<br><button type="button" class="b g" id="xferBtn" style="margin-top:8px">${esc(t('xfer.btn'))}</button>`:'');}
   else vb.textContent=SV.err?t('v.err',{e:SV.err}):t('v.save');
   $('pStore').textContent=t(storeOk?'store.ok':'store.no');
 }
@@ -2669,7 +2693,8 @@ async function api(path,body){
 }
 async function verifyCert(c){return !!(SV.on&&c&&c.body&&c.body.kid===SV.kid&&typeof c.sig==='string'&&await verifyObj(SV.pubKey,c.body,c.sig));}
 function setCert(c){SV.cert=c;try{localStorage.setItem(CERT_KEY,JSON.stringify(c));}catch(e){}renderChip();}
-async function initServer(){
+function initServer(){return initServerSteps().finally(()=>svDone&&svDone());}
+async function initServerSteps(){
   if(!/^https?:$/.test(location.protocol)||!crypto.subtle)return;
   try{
     const ctl=new AbortController();setTimeout(()=>ctl.abort(),4000);
@@ -2678,14 +2703,16 @@ async function initServer(){
   }catch(e){return;}
   let c=null;try{c=JSON.parse(localStorage.getItem(CERT_KEY));}catch(e){}
   const dk=await deviceKey();
+  let moved=false;
   if(c&&await verifyCert(c)&&c.body.pub.x===dk.pub.x){
     SV.cert=c;
-    if(SV.kv){try{const latest=await api('profile?id='+encodeURIComponent(c.body.id));if(await verifyCert(latest)&&latest.body.seq>c.body.seq)c=latest;}catch(e){}}
-    setCert(c);
+    if(SV.kv){try{const latest=await api('profile?id='+encodeURIComponent(c.body.id));if(await verifyCert(latest)&&latest.body.seq>c.body.seq){c=latest;moved=latest.body.pub.x!==dk.pub.x;}}catch(e){}}
+    if(moved)await leaveMovedProfile();else setCert(c);
   }
   await countryReady;
   if(prof.name)await syncServerProfile();
   renderChip();render();
+  if(moved)banner(t('xfer.moved'));
 }
 async function syncServerProfile(){
   if(!SV.on||!prof.name)return;
@@ -2703,6 +2730,88 @@ async function syncServerProfile(){
     SV.err='';
   }catch(e){SV.err=e.message;}
 }
+/*XFER*/
+// Profile transfer (T5.3): the old device shows <origin>/#xfer=<base64url JSON {req, sig}>, where
+// req = {op:'transfer', id, seq, exp} is signed by its device key. Pure helpers (tested in node).
+function xferPack(o){return b64u(new TextEncoder().encode(JSON.stringify({req:o.req,sig:o.sig})));}
+function xferUnpack(s){
+  try{
+    const code=String(s||'').trim().replace(/^.*#xfer=/,'');if(!/^[A-Za-z0-9_-]{20,600}$/.test(code))return null;
+    const o=JSON.parse(new TextDecoder().decode(unb64u(code))),r=o&&o.req;
+    if(!r||r.op!=='transfer'||typeof r.id!=='string'||!Number.isInteger(r.seq)||!Number.isInteger(r.exp)||typeof o.sig!=='string')return null;
+    return{req:{op:'transfer',id:r.id,seq:r.seq,exp:r.exp},sig:o.sig};
+  }catch(e){return null;}
+}
+function xferLink(base,code){return base+'#xfer='+code;}
+function xferLeft(req,nowSec){return Math.max(0,req.exp-nowSec);}
+/*END XFER*/
+const XFER_TTL=600; // seconds, as TRANSFER_TTL in shared/server.js
+let svReady=null,svDone=null,xferPending=null,xfer=null;
+// This device's profile now lives on another device: forget its cert and key, start a new profile.
+async function leaveMovedProfile(){
+  SV.cert=null;try{localStorage.removeItem(CERT_KEY);}catch(e){}
+  devMem=null;try{await idbDo('readwrite',st=>st.delete('device'));}catch(e){}
+  prof.name=genName(rand);saveProfile();renderChip();
+}
+function xferStop(){if(!xfer)return;clearInterval(xfer.tick);clearInterval(xfer.poll);xfer=null;}
+function xferUi(msg,{qr=null,time='',go=null,copy=false}={}){
+  $('xferMsg').textContent=msg;$('xferMsg').classList.remove('bad');
+  const box=$('xferQr');box.hidden=!qr;if(qr){try{box.innerHTML=QR.toSVG(QR.encode(qr,{ecl:'L'}),{label:t('xfer.qr')});}catch(e){box.hidden=true;}}
+  $('xferTime').textContent=time;$('xferCopy').hidden=!copy;
+  $('xferGo').hidden=!go;if(go)$('xferGo').textContent=go;
+}
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+// Old device: sign a request, show it as a QR link, watch for the new device to claim it.
+async function openXferOut(){
+  xferStop();if(!SV.cert||!SV.kv||!window.QR)return;
+  const dk=await deviceKey(),b=SV.cert.body;
+  const req={op:'transfer',id:b.id,seq:b.seq,exp:Math.floor(Date.now()/1000)+XFER_TTL};
+  const link=xferLink(location.origin+location.pathname,xferPack({req,sig:await signObj(dk.priv,req)}));
+  const x=xfer={out:true,req,link,tick:0,poll:0};
+  const left=()=>xferLeft(req,Math.floor(Date.now()/1000));
+  const draw=()=>{if(xfer!==x)return;const s=left();
+    if(s>0)xferUi(t('xfer.show',{m:XFER_TTL/60}),{qr:link,time:t('xfer.time',{t:mmss(s)}),copy:true});
+    else{xferStop();xferUi(t('xfer.exp'),{go:t('btn.retry')});}};
+  draw();x.tick=setInterval(()=>{if(left()<=0||!$('xferTime').textContent)draw();else $('xferTime').textContent=t('xfer.time',{t:mmss(left())});},1000);
+  x.poll=setInterval(async()=>{
+    try{const c=await api('profile?id='+encodeURIComponent(b.id));
+      if(xfer!==x||!(await verifyCert(c))||c.body.pub.x===dk.pub.x)return;
+      xferStop();xferUi(t('xfer.done'));await leaveMovedProfile();await syncServerProfile();renderChip();if($('profDlg').open){$('pName').value=prof.name;profileTexts();}
+    }catch(e){}
+  },3000);
+  if(!$('xferDlg').open)$('xferDlg').showModal();
+}
+// New device: opened from the QR link. Show whose profile it is and ask before replacing this one.
+async function openXferIn(){
+  const code=xferPending;xferPending=null;if(code===null)return;
+  xferStop();const p=xferUnpack(code);
+  if(!$('xferDlg').open)$('xferDlg').showModal();
+  if(!p){xferUi(t('xfer.err',{e:'bad code'}));return;}
+  if(!SV.on||!SV.kv){xferUi(t('xfer.off'));return;}
+  if(!xferLeft(p.req,Math.floor(Date.now()/1000))){xferUi(t('xfer.exp2'));return;}
+  if(SV.cert&&SV.cert.body.id===p.req.id){xferUi(t('xfer.same'));return;}
+  let who=null;try{who=await api('profile?id='+encodeURIComponent(p.req.id));if(!(await verifyCert(who)))who=null;}catch(e){}
+  if(!who){xferUi(t('xfer.err',{e:'unknown player'}));return;}
+  xfer={out:false,p,tick:0,poll:0};
+  xferUi(t('xfer.ask',{name:withFlag(who.body.name,who.body.country),rec:fmtStats(who.body.stats)}),{go:t('xfer.go')});
+}
+async function claimXfer(){
+  const x=xfer;if(!x||x.out)return;
+  $('xferGo').disabled=true;
+  try{
+    const dk=await deviceKey(),ts=Date.now(),{req,sig}=x.p;
+    const c=await api('transfer',{req,sig,pub:dk.pub,ts,proof:await signObj(dk.priv,{op:'claim',id:req.id,seq:req.seq,pub:dk.pub,ts})});
+    if(!(await verifyCert(c))||c.body.pub.x!==dk.pub.x)throw new Error('bad cert');
+    setCert(c);prof.name=c.body.name;prof.country=c.body.country||'';saveProfile();renderChip();
+    xferStop();$('xferDlg').close();banner(t('xfer.ok'));
+  }catch(e){xferUi(t('xfer.err',{e:e.message}));$('xferMsg').classList.add('bad');}
+  finally{$('xferGo').disabled=false;}
+}
+$('xferGo').onclick=()=>{if(xfer&&!xfer.out)claimXfer();else openXferOut();};
+$('xferCopy').onclick=e=>{if(xfer&&xfer.link)copy(xfer.link,e.target);};
+$('xferClose').onclick=()=>$('xferDlg').close();
+$('xferDlg').addEventListener('close',xferStop);
+$('vBox').addEventListener('click',e=>{if(e.target.closest('#xferBtn'))openXferOut();});
 const fmtStats=s=>t('stats',s);
 // Elo (T5.2): the server keeps one rating per rule variant in the signed cert; unplayed = 1200.
 const ratingIn=(b,vid)=>b&&b.rating&&Number.isInteger(b.rating[vid])?b.rating[vid]:1200;
@@ -3316,6 +3425,7 @@ renderChip();G=freshGame();renderLobby();
 if(!location.hash)history.replaceState(null,'','#home');
 route();
 const countryReady=resolveCountry();
+svReady=new Promise(r=>svDone=r);svReady.then(()=>openXferIn());
 initServer();
 loadBeacon();
 // Debug mode: inspect the connection from the console (checkersDebug.lobby(), .peer(), .drop()).
