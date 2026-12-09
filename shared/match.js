@@ -4,7 +4,8 @@
 // WebRTC offer / answer; the game itself runs peer-to-peer and the clients close the
 // socket once connected. Nothing is stored: state lives in memory while sockets are open.
 //
-// GET /api/match?a=queue            join the random-opponent queue
+// GET /api/match?a=queue[&v=russian] join the random-opponent queue for that rule variant
+//                                   (missing = english); only players of the same variant are paired
 // GET /api/match?a=room             create a room, server replies {t:'room', code, exp}
 // GET /api/match?a=join&code=ABCDE  join that room
 // GET /api/match?a=rejoin&gid=G&side=1|-1&host=1|0
@@ -42,6 +43,10 @@ export function roomCode(s) {
   return ROOM_RE.test(c) ? c : null;
 }
 
+// Queue key of a rule variant id: a short lower-case id, anything else means English.
+// Ids are not checked against the engine so a newer page's variant only meets newer pages.
+export const queueVariant = (v) => (/^[a-z]{1,16}$/.test(String(v || '')) ? String(v) : 'english');
+
 export function newRoomCode(rnd = Math.random) {
   let s = '';
   for (let i = 0; i < ROOM_LEN; i++) s += ROOM_ALPHABET[Math.floor(rnd() * ROOM_ALPHABET.length)];
@@ -55,6 +60,7 @@ export class Matchmaker {
   constructor({ now = () => Date.now(), rnd = Math.random } = {}) {
     this.now = now; this.rnd = rnd;
     this.queue = [];            // sockets waiting for a random opponent (oldest first)
+    this.queueVar = new Map();  // queued socket -> rule variant it wants
     this.rooms = new Map();     // code -> {owner, exp}
     this.partner = new Map();   // socket -> paired socket
     this.roomOf = new Map();    // owner socket -> code
@@ -108,13 +114,14 @@ export class Matchmaker {
   }
 
   // action: 'queue' | 'room' | 'join' | 'rejoin' (code = rejoinParams(...) for rejoin)
-  connect(sock, action, code) {
+  // variant: rule variant id for the queue (see queueVariant)
+  connect(sock, action, code, variant) {
     this.sweep();
     if (action === 'rejoin') { this.rejoin(sock, code); return; }
     if (action === 'queue') {
-      const other = this.queue.shift();
-      if (other) this.pair(other, sock);
-      else { this.queue.push(sock); send(sock, { t: 'queued' }); }
+      const v = queueVariant(variant), i = this.queue.findIndex((s) => this.queueVar.get(s) === v);
+      if (i >= 0) { const [other] = this.queue.splice(i, 1); this.queueVar.delete(other); this.pair(other, sock); }
+      else { this.queue.push(sock); this.queueVar.set(sock, v); send(sock, { t: 'queued' }); }
       return;
     }
     if (action === 'room') {
@@ -145,6 +152,7 @@ export class Matchmaker {
   close(sock) {
     const i = this.queue.indexOf(sock);
     if (i >= 0) this.queue.splice(i, 1);
+    this.queueVar.delete(sock);
     const c = this.roomOf.get(sock);
     if (c) { this.rooms.delete(c); this.roomOf.delete(sock); }
     const g = this.rejoinOf.get(sock);

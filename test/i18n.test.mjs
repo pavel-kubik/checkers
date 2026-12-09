@@ -548,12 +548,12 @@ test('switching language mid-game redraws texts and keeps position, turn, move l
   const store = {};
   const fn = new Function('L', '$', 'G', 'peer', 'localStorage', 'log', I18N + `
     const applyLang=()=>log.push('applyLang'),renderChip=()=>log.push('chip'),renderPwa=()=>{},renderVer=()=>{},
-      renderLobby=()=>log.push('lobby'),render=()=>log.push('render'),showOver=()=>log.push('over'),profileTexts=()=>log.push('prof');
+      renderLobby=()=>log.push('lobby'),render=()=>log.push('render'),showOver=()=>log.push('over'),profileTexts=()=>log.push('prof'),renderVar=()=>log.push('var');
     ${src}; switchLang(L); return LANG;`);
   const lang = fn('ru', $, G, peer, { setItem: (k, v) => { store[k] = v; } }, calls);
   assert.equal(lang, 'ru');
   assert.equal(store['checkers.lang'], 'ru', 'remembered on this device');
-  assert.deepEqual(calls, ['applyLang', 'chip', 'lobby', 'render', 'over'], 'redraws the open screen and game-over dialog');
+  assert.deepEqual(calls, ['applyLang', 'chip', 'lobby', 'render', 'over', 'var'], 'redraws the open screen, game-over dialog and rules picker');
   assert.equal(JSON.stringify({ G, peer }), before, 'game and connection untouched');
   L.setLang('ru');
   assert.equal(els.scanMsg.textContent, L.t('scan.point'), 'idle scanner hint follows the language');

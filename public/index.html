@@ -29,6 +29,9 @@ header{gap:8px}
 .langbtn svg{width:20px;height:20px;flex:none}
 #langList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px;margin-bottom:4px}
 #langList .mi{gap:8px;min-height:48px;padding:0 12px}
+.big.varbtn{min-height:64px;padding:10px 14px;margin-bottom:10px}.varbtn .ic{width:40px;height:40px}.varbtn .ic svg{width:24px;height:24px}.big.varbtn b{font-size:16px}.varbtn .grow{flex:1;min-width:0}
+#varList .mi{gap:10px;padding:10px 12px;align-items:flex-start}#varList .mi .grow{flex:1;min-width:0}#varList .mi .small{display:block;font-weight:400;margin-top:3px}#varList .mi .tick{width:22px;height:22px;flex:none;color:var(--acc);margin-top:2px}
+.varln{margin:4px 0 0}
 #langList .mi .grow{flex:1;min-width:0}
 #langList .mi .tick{width:22px;height:22px;flex:none;color:var(--acc)}
 #langList .mi[aria-current=true]{background:#ffffff10}
@@ -208,6 +211,7 @@ details.code textarea{margin-bottom:10px}
   <button class="big" id="goFriend"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3z"/></svg></span><span><b data-i18n="on.friend">Play a friend</b><span class="small" id="friendSub">Send a link or show a QR code</span></span></button>
   <button class="big" id="goOffline" aria-expanded="false" aria-controls="offBox"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7.5 1.5h9a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-17a2 2 0 0 1 2-2zm.5 3v14h8v-14zM11 19.5h2v1.5h-2z"/></svg></span><span class="grow"><b data-i18n="home.offline">Play offline</b><span class="small" data-i18n="home.offlineSub">Computer or 2 players</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div id="offBox" class="offbox" hidden>
+    <button class="big sm varbtn" type="button" id="varHome" aria-haspopup="dialog"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 3h18v18H3zm2 2v4h4V5zm8 0v4h4V5zm-4 4v4h4V9zm8 0v4h2V9zM5 13v4h4v-4zm8 0v4h4v-4zm-4 4v2h4v-2zm8 0v2h2v-2z"/></svg></span><span class="grow"><span class="small" data-i18n="var.ttl">Rules</span><b class="vn"></b><span class="small vw"></span></span></button>
     <button class="big sm" id="goAI"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><rect x="11" y="3" width="2" height="4"/><circle cx="9" cy="13" r="1.6" fill="#f2b33d"/><circle cx="15" cy="13" r="1.6" fill="#f2b33d"/></svg></span><span><b data-i18n="home.ai">Play the computer</b><span class="small" data-i18n="home.aiSub">Easy, normal or hard</span></span></button>
     <button class="big sm" id="goLocal"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3.2"/><circle cx="16" cy="9" r="3.2"/><path d="M2.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5zM10.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5z"/></svg></span><span><b data-i18n="home.local">2 players on this device</b><span class="small" data-i18n="home.localSub">Pass the phone between moves</span></span></button>
   </div>
@@ -219,11 +223,12 @@ details.code textarea{margin-bottom:10px}
 </section>
 
 <section id="scrAI" class="screen narrow" hidden>
+  <button class="big sm varbtn" type="button" id="varAI" aria-haspopup="dialog"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 3h18v18H3zm2 2v4h4V5zm8 0v4h4V5zm-4 4v4h4V9zm8 0v4h2V9zM5 13v4h4v-4zm8 0v4h4v-4zm-4 4v2h4v-2zm8 0v2h2v-2z"/></svg></span><span class="grow"><span class="small" data-i18n="var.ttl">Rules</span><b class="vn"></b><span class="small vw"></span></span></button>
   <div class="card">
     <p class="small" style="margin:0 0 6px" id="lvlLbl" data-i18n="ai.level">Difficulty</p>
     <div class="seg" id="lvlSeg" role="radiogroup" aria-labelledby="lvlLbl"><button role="radio" data-v="2" data-i18n="lvl.2">Easy</button><button role="radio" data-v="4" data-i18n="lvl.4">Normal</button><button role="radio" data-v="6" data-i18n="lvl.6">Hard</button></div>
     <p class="small" style="margin:14px 0 6px" id="sideLbl" data-i18n="ai.colour">Your colour</p>
-    <div class="seg" id="sideSeg" role="radiogroup" aria-labelledby="sideLbl"><button role="radio" data-v="1"><span class="dot r"></span><span data-i18n="ai.redFirst">Red - moves first</span></button><button role="radio" data-v="-1"><span class="dot w"></span><span data-i18n="side.w">White</span></button></div>
+    <div class="seg" id="sideSeg" role="radiogroup" aria-labelledby="sideLbl"><button role="radio" data-v="1"><span class="dot r"></span><span id="sideRTxt" data-i18n="ai.redFirst">Red - moves first</span></button><button role="radio" data-v="-1"><span class="dot w"></span><span id="sideWTxt" data-i18n="side.w">White</span></button></div>
   </div>
   <button class="b" id="startAI" style="width:100%;min-height:52px;font-size:17px" data-i18n="btn.start">Start game</button>
 </section>
@@ -241,6 +246,7 @@ details.code textarea{margin-bottom:10px}
         <div class="row"><button class="b" id="resGo" data-i18n="btn.reconnect">Reconnect</button><button class="b g" id="resDrop" data-i18n="btn.discard">Discard game</button></div>
       </div>
       <div id="onStart">
+        <button class="big sm varbtn" type="button" id="varOn" aria-haspopup="dialog"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 3h18v18H3zm2 2v4h4V5zm8 0v4h4V5zm-4 4v4h4V9zm8 0v4h2V9zM5 13v4h4v-4zm8 0v4h4v-4zm-4 4v2h4v-2zm8 0v2h2v-2z"/></svg></span><span class="grow"><span class="small" data-i18n="var.ttl">Rules</span><b class="vn"></b><span class="small vw"></span></span></button>
         <div id="quickBox" hidden>
           <button class="b" id="quickBtn" style="width:100%;min-height:52px;font-size:17px" data-i18n="on.quick">Play a random opponent</button>
           <button class="b g" id="friendBtn" style="width:100%;margin-top:8px" data-i18n="on.friend">Play a friend</button>
@@ -292,6 +298,7 @@ details.code textarea{margin-bottom:10px}
   <div class="boardwrap"><div id="board" role="grid" aria-label="Checkers board" data-i18n-aria="a.board"></div></div>
   <div class="pbar" id="barBot"><span class="dot"></span><span class="pn"></span><span class="vf"></span><span class="tm" hidden data-i18n="game.toMove">To move</span><span class="cnt"></span></div>
   <div class="info">
+    <p class="small varln" id="varLine" hidden></p>
     <div class="row" style="flex-wrap:nowrap;justify-content:space-between">
       <div class="st" id="status" aria-live="polite"></div>
       <div class="row" style="flex-wrap:nowrap;flex:none">
@@ -320,6 +327,11 @@ details.code textarea{margin-bottom:10px}
   <button class="mi" id="langClose" style="color:var(--mut)" data-i18n="menu.close">Close</button>
 </dialog>
 
+<dialog id="varDlg" class="sheet" aria-labelledby="varTtl">
+  <h2 id="varTtl" class="dlgttl" style="padding:4px 14px 0" data-i18n="var.ttl">Rules</h2>
+  <div id="varList"></div>
+  <button class="mi" id="varClose" style="color:var(--mut)" data-i18n="menu.close">Close</button>
+</dialog>
 <dialog id="overDlg" aria-labelledby="overTtl">
   <p class="small" style="margin:0" data-i18n="over.head">Game over</p>
   <h2 id="overTtl"></h2>
@@ -399,7 +411,7 @@ en:{
 'pwa.prompt':'Install Checkers on this device: it opens from your home screen and plays offline against the computer or a friend on the same device.',
 'pwa.ios':'Install Checkers: tap the Share button, then Add to Home Screen. It then opens full screen and plays offline.',
 'ai.level':'Difficulty','lvl.2':'Easy','lvl.4':'Normal','lvl.6':'Hard','ai.colour':'Your colour','ai.redFirst':'Red - moves first',
-'side.r':'Red','side.w':'White','btn.start':'Start game',
+'side.r':'Red','side.w':'White','btn.start':'Start game','var.ttl':'Rules','var.english':'English checkers','var.englishWhere':'USA, UK, Ireland, Australia','var.englishSum':'8x8, red moves first. Men capture forwards only; kings move one square. Any capture may be chosen.','var.russian':'Russian draughts','var.russianWhere':'Russia, Ukraine, Belarus, Kazakhstan','var.russianSum':'8x8, white moves first. Men also capture backwards; kings fly any distance. A man crowned mid-capture keeps capturing as a king.','ai.whiteFirst':'White - moves first','var.line':'Rules: {name}',
 'on.offline':'You are offline. Online play needs an internet connection - games on this device and against the computer still work.',
 'on.quick':'Play a random opponent','on.friend':'Play a friend','on.manual':'Or swap codes by hand (works without the server):',
 'on.host':'Host game','on.join':'Join game','on.roomCode':'Room code','on.share':'Share link','on.copy':'Copy link','on.copied':'Copied',
@@ -498,7 +510,7 @@ es:{
 'pwa.prompt':'Instala Damas en este dispositivo: se abre desde tu pantalla de inicio y funciona sin conexión contra la computadora o con un amigo en el mismo dispositivo.',
 'pwa.ios':'Instala Damas: toca el botón Compartir y luego Agregar a inicio. Se abrirá en pantalla completa y funcionará sin conexión.',
 'ai.level':'Dificultad','lvl.2':'Fácil','lvl.4':'Normal','lvl.6':'Difícil','ai.colour':'Tu color','ai.redFirst':'Rojo - mueve primero',
-'side.r':'Rojo','side.w':'Blanco','btn.start':'Empezar partida',
+'side.r':'Rojo','side.w':'Blanco','btn.start':'Empezar partida','var.ttl':'Reglas','var.english':'Damas inglesas','var.englishWhere':'EE. UU., Reino Unido, Irlanda, Australia','var.englishSum':'8x8, empiezan las rojas. Las piezas solo capturan hacia delante; las damas avanzan una casilla. Se puede elegir cualquier captura.','var.russian':'Damas rusas','var.russianWhere':'Rusia, Ucrania, Bielorrusia, Kazajistán','var.russianSum':'8x8, empiezan las blancas. Las piezas también capturan hacia atrás; las damas recorren toda la diagonal. Una pieza coronada en plena captura sigue capturando como dama.','ai.whiteFirst':'Blanco - mueve primero','var.line':'Reglas: {name}',
 'on.offline':'No tienes conexión. Jugar en línea necesita internet; las partidas en este dispositivo y contra la computadora siguen funcionando.',
 'on.quick':'Jugar contra un rival al azar','on.friend':'Jugar con un amigo','on.manual':'O intercambien códigos a mano (funciona sin el servidor):',
 'on.host':'Crear partida','on.join':'Unirse a partida','on.roomCode':'Código de sala','on.share':'Compartir enlace','on.copy':'Copiar enlace','on.copied':'Copiado',
@@ -597,7 +609,7 @@ pt:{
 'pwa.prompt':'Instale o Damas neste aparelho: ele abre na sua tela inicial e funciona offline contra o computador ou com um amigo no mesmo aparelho.',
 'pwa.ios':'Instale o Damas: toque no botão Compartilhar e depois em Adicionar à Tela de Início. Ele abre em tela cheia e funciona offline.',
 'ai.level':'Dificuldade','lvl.2':'Fácil','lvl.4':'Normal','lvl.6':'Difícil','ai.colour':'Sua cor','ai.redFirst':'Vermelho - começa',
-'side.r':'Vermelho','side.w':'Branco','btn.start':'Começar partida',
+'side.r':'Vermelho','side.w':'Branco','btn.start':'Começar partida','var.ttl':'Regras','var.english':'Damas inglesas','var.englishWhere':'EUA, Reino Unido, Irlanda, Austrália','var.englishSum':'8x8, as vermelhas começam. As pedras só capturam para frente; as damas andam uma casa. Pode-se escolher qualquer captura.','var.russian':'Damas russas','var.russianWhere':'Rússia, Ucrânia, Belarus, Cazaquistão','var.russianSum':'8x8, as brancas começam. As pedras também capturam para trás; as damas andam a diagonal inteira. Uma pedra coroada no meio da captura continua capturando como dama.','ai.whiteFirst':'Branco - começa','var.line':'Regras: {name}',
 'on.offline':'Você está offline. Jogar online precisa de internet - partidas neste aparelho e contra o computador continuam funcionando.',
 'on.quick':'Jogar contra um adversário aleatório','on.friend':'Jogar com um amigo','on.manual':'Ou troquem códigos manualmente (funciona sem o servidor):',
 'on.host':'Criar partida','on.join':'Entrar na partida','on.roomCode':'Código da sala','on.share':'Compartilhar link','on.copy':'Copiar link','on.copied':'Copiado',
@@ -696,7 +708,7 @@ ru:{
 'pwa.prompt':'Установите Шашки на это устройство: игра открывается с главного экрана и работает без интернета против компьютера или с другом на одном устройстве.',
 'pwa.ios':'Установите Шашки: нажмите «Поделиться», затем «На экран Домой». Игра откроется на весь экран и будет работать без интернета.',
 'ai.level':'Сложность','lvl.2':'Легко','lvl.4':'Средне','lvl.6':'Сложно','ai.colour':'Ваш цвет','ai.redFirst':'Красные - первый ход',
-'side.r':'Красные','side.w':'Белые','btn.start':'Начать партию',
+'side.r':'Красные','side.w':'Белые','btn.start':'Начать партию','var.ttl':'Правила','var.english':'Английские шашки','var.englishWhere':'США, Великобритания, Ирландия, Австралия','var.englishSum':'8x8, первыми ходят красные. Простые бьют только вперёд, дамка ходит на одно поле. Можно выбрать любое взятие.','var.russian':'Русские шашки','var.russianWhere':'Россия, Украина, Беларусь, Казахстан','var.russianSum':'8x8, первыми ходят белые. Простые бьют и назад, дамка ходит на любое расстояние. Простая, ставшая дамкой во время взятия, продолжает бить как дамка.','ai.whiteFirst':'Белые - первый ход','var.line':'Правила: {name}',
 'on.offline':'Вы не в сети. Для игры онлайн нужен интернет - игра на этом устройстве и против компьютера работает и так.',
 'on.quick':'Играть со случайным соперником','on.friend':'Играть с другом','on.manual':'Или обменяйтесь кодами вручную (работает без сервера):',
 'on.host':'Создать партию','on.join':'Присоединиться','on.roomCode':'Код комнаты','on.share':'Поделиться ссылкой','on.copy':'Копировать ссылку','on.copied':'Скопировано',
@@ -795,7 +807,7 @@ fr:{
 'pwa.prompt':'Installez Dames sur cet appareil : l\'app s\'ouvre depuis l\'écran d\'accueil et fonctionne hors ligne contre l\'ordinateur ou avec un ami sur le même appareil.',
 'pwa.ios':'Installez Dames : touchez le bouton Partager, puis Sur l\'écran d\'accueil. L\'app s\'ouvre alors en plein écran et fonctionne hors ligne.',
 'ai.level':'Difficulté','lvl.2':'Facile','lvl.4':'Normal','lvl.6':'Difficile','ai.colour':'Votre couleur','ai.redFirst':'Rouges - jouent en premier',
-'side.r':'Rouges','side.w':'Blancs','btn.start':'Commencer la partie',
+'side.r':'Rouges','side.w':'Blancs','btn.start':'Commencer la partie','var.ttl':'Règles','var.english':'Dames anglaises','var.englishWhere':'États-Unis, Royaume-Uni, Irlande, Australie','var.englishSum':'8x8, les rouges commencent. Les pions ne prennent que vers l\'avant ; les dames avancent d\'une case. Toute prise peut être choisie.','var.russian':'Dames russes','var.russianWhere':'Russie, Ukraine, Biélorussie, Kazakhstan','var.russianSum':'8x8, les blancs commencent. Les pions prennent aussi en arrière ; les dames parcourent toute la diagonale. Un pion promu pendant une prise continue de prendre comme dame.','ai.whiteFirst':'Blanc - commence','var.line':'Règles : {name}',
 'on.offline':'Vous êtes hors ligne. Le jeu en ligne nécessite internet - les parties sur cet appareil et contre l\'ordinateur fonctionnent toujours.',
 'on.quick':'Jouer contre un adversaire au hasard','on.friend':'Jouer avec un ami','on.manual':'Ou échangez des codes à la main (fonctionne sans le serveur) :',
 'on.host':'Créer une partie','on.join':'Rejoindre une partie','on.roomCode':'Code du salon','on.share':'Partager le lien','on.copy':'Copier le lien','on.copied':'Copié',
@@ -894,7 +906,7 @@ tr:{
 'pwa.prompt':'Dama uygulamasını bu cihaza yükleyin: ana ekrandan açılır ve bilgisayara ya da aynı cihazdaki bir arkadaşa karşı çevrim dışı da çalışır.',
 'pwa.ios':'Dama uygulamasını yükleyin: Paylaş düğmesine, ardından Ana Ekrana Ekle\'ye dokunun. Uygulama tam ekran açılır ve çevrim dışı çalışır.',
 'ai.level':'Zorluk','lvl.2':'Kolay','lvl.4':'Normal','lvl.6':'Zor','ai.colour':'Renginiz','ai.redFirst':'Kırmızı - ilk hamleyi yapar',
-'side.r':'Kırmızı','side.w':'Beyaz','btn.start':'Oyunu başlat',
+'side.r':'Kırmızı','side.w':'Beyaz','btn.start':'Oyunu başlat','var.ttl':'Kurallar','var.english':'İngiliz daması','var.englishWhere':'ABD, Birleşik Krallık, İrlanda, Avustralya','var.englishSum':'8x8, kırmızı başlar. Taşlar yalnızca ileri alır; dama bir kare gider. İstenen alış seçilebilir.','var.russian':'Rus daması','var.russianWhere':'Rusya, Ukrayna, Belarus, Kazakistan','var.russianSum':'8x8, beyaz başlar. Taşlar geriye de alır; dama çapraz boyunca uzağa gider. Alış sırasında dama olan taş, dama olarak almaya devam eder.','ai.whiteFirst':'Beyaz - ilk hamle','var.line':'Kurallar: {name}',
 'on.offline':'Çevrim dışısınız. Çevrim içi oyun için internet bağlantısı gerekir - bu cihazdaki ve bilgisayara karşı oyunlar yine de çalışır.',
 'on.quick':'Rastgele bir rakiple oyna','on.friend':'Bir arkadaşla oyna','on.manual':'Ya da kodları elle paylaşın (sunucu olmadan çalışır):',
 'on.host':'Oyun kur','on.join':'Oyuna katıl','on.roomCode':'Oda kodu','on.share':'Bağlantıyı paylaş','on.copy':'Bağlantıyı kopyala','on.copied':'Kopyalandı',
@@ -993,7 +1005,7 @@ uk:{
 'pwa.prompt':'Встановіть Шашки на цей пристрій: гра відкривається з головного екрана і працює без інтернету проти комп\'ютера або з другом на одному пристрої.',
 'pwa.ios':'Встановіть Шашки: натисніть «Поділитися», потім «На початковий екран». Гра відкриється на весь екран і працюватиме без інтернету.',
 'ai.level':'Складність','lvl.2':'Легко','lvl.4':'Середньо','lvl.6':'Складно','ai.colour':'Ваш колір','ai.redFirst':'Червоні - перший хід',
-'side.r':'Червоні','side.w':'Білі','btn.start':'Почати партію',
+'side.r':'Червоні','side.w':'Білі','btn.start':'Почати партію','var.ttl':'Правила','var.english':'Англійські шашки','var.englishWhere':'США, Велика Британія, Ірландія, Австралія','var.englishSum':'8x8, першими ходять червоні. Прості б\'ють лише вперед, дамка ходить на одне поле. Можна вибрати будь-яке взяття.','var.russian':'Російські шашки','var.russianWhere':'Росія, Україна, Білорусь, Казахстан','var.russianSum':'8x8, першими ходять білі. Прості б\'ють і назад, дамка ходить на будь-яку відстань. Проста, що стала дамкою під час взяття, продовжує бити як дамка.','ai.whiteFirst':'Білі - перший хід','var.line':'Правила: {name}',
 'on.offline':'Ви не в мережі. Для гри онлайн потрібен інтернет - гра на цьому пристрої та проти комп\'ютера працює і так.',
 'on.quick':'Грати з випадковим суперником','on.friend':'Грати з другом','on.manual':'Або обміняйтеся кодами вручну (працює без сервера):',
 'on.host':'Створити партію','on.join':'Приєднатися','on.roomCode':'Код кімнати','on.share':'Поділитися посиланням','on.copy':'Копіювати посилання','on.copied':'Скопійовано',
@@ -1092,7 +1104,7 @@ it:{
 'pwa.prompt':'Installa Dama su questo dispositivo: si apre dalla schermata Home e funziona anche offline contro il computer o con un amico sullo stesso dispositivo.',
 'pwa.ios':'Installa Dama: tocca il pulsante Condividi, poi Aggiungi alla schermata Home. L\'app si apre a schermo intero e funziona offline.',
 'ai.level':'Difficoltà','lvl.2':'Facile','lvl.4':'Normale','lvl.6':'Difficile','ai.colour':'Il tuo colore','ai.redFirst':'Rosso - muove per primo',
-'side.r':'Rosso','side.w':'Bianco','btn.start':'Inizia la partita',
+'side.r':'Rosso','side.w':'Bianco','btn.start':'Inizia la partita','var.ttl':'Regole','var.english':'Dama inglese','var.englishWhere':'USA, Regno Unito, Irlanda, Australia','var.englishSum':'8x8, iniziano i rossi. Le pedine catturano solo in avanti; le dame muovono di una casella. Si può scegliere qualsiasi presa.','var.russian':'Dama russa','var.russianWhere':'Russia, Ucraina, Bielorussia, Kazakistan','var.russianSum':'8x8, iniziano i bianchi. Le pedine catturano anche all\'indietro; le dame scorrono su tutta la diagonale. Una pedina promossa durante una presa continua a catturare come dama.','ai.whiteFirst':'Bianco - muove per primo','var.line':'Regole: {name}',
 'on.offline':'Sei offline. Il gioco online richiede internet - le partite su questo dispositivo e contro il computer funzionano comunque.',
 'on.quick':'Gioca contro un avversario a caso','on.friend':'Gioca con un amico','on.manual':'Oppure scambiatevi i codici a mano (funziona senza server):',
 'on.host':'Crea una partita','on.join':'Unisciti a una partita','on.roomCode':'Codice stanza','on.share':'Condividi il link','on.copy':'Copia il link','on.copied':'Copiato',
@@ -1191,7 +1203,7 @@ nl:{
 'pwa.prompt':'Installeer Dammen op dit apparaat: het opent vanaf je beginscherm en werkt offline tegen de computer of met een vriend op hetzelfde apparaat.',
 'pwa.ios':'Installeer Dammen: tik op de knop Deel en dan op Zet op beginscherm. Daarna opent het schermvullend en werkt het offline.',
 'ai.level':'Moeilijkheid','lvl.2':'Makkelijk','lvl.4':'Normaal','lvl.6':'Moeilijk','ai.colour':'Jouw kleur','ai.redFirst':'Rood - begint',
-'side.r':'Rood','side.w':'Wit','btn.start':'Start het spel',
+'side.r':'Rood','side.w':'Wit','btn.start':'Start het spel','var.ttl':'Regels','var.english':'Engels dammen','var.englishWhere':'VS, Verenigd Koninkrijk, Ierland, Australië','var.englishSum':'8x8, rood begint. Schijven slaan alleen vooruit; dammen zetten één veld. Elke slag mag gekozen worden.','var.russian':'Russisch dammen','var.russianWhere':'Rusland, Oekraïne, Belarus, Kazachstan','var.russianSum':'8x8, wit begint. Schijven slaan ook achteruit; dammen vliegen over de hele diagonaal. Een schijf die tijdens een slag dam wordt, slaat door als dam.','ai.whiteFirst':'Wit - begint','var.line':'Regels: {name}',
 'on.offline':'Je bent offline. Online spelen heeft internet nodig - spelen op dit apparaat en tegen de computer werkt nog steeds.',
 'on.quick':'Speel tegen een willekeurige tegenstander','on.friend':'Speel tegen een vriend','on.manual':'Of wissel codes met de hand uit (werkt zonder server):',
 'on.host':'Spel aanmaken','on.join':'Meedoen','on.roomCode':'Kamercode','on.share':'Link delen','on.copy':'Link kopiëren','on.copied':'Gekopieerd',
@@ -1290,7 +1302,7 @@ pl:{
 'pwa.prompt':'Zainstaluj Warcaby na tym urządzeniu: otworzysz je z ekranu głównego i zagrasz offline z komputerem lub ze znajomym na tym samym urządzeniu.',
 'pwa.ios':'Zainstaluj Warcaby: stuknij przycisk Udostępnij, a potem Do ekranu początkowego. Gra otworzy się wtedy na pełnym ekranie i zadziała offline.',
 'ai.level':'Poziom trudności','lvl.2':'Łatwy','lvl.4':'Normalny','lvl.6':'Trudny','ai.colour':'Twój kolor','ai.redFirst':'Czerwone - zaczynają',
-'side.r':'Czerwone','side.w':'Białe','btn.start':'Zacznij grę',
+'side.r':'Czerwone','side.w':'Białe','btn.start':'Zacznij grę','var.ttl':'Zasady','var.english':'Warcaby angielskie','var.englishWhere':'USA, Wielka Brytania, Irlandia, Australia','var.englishSum':'8x8, zaczynają czerwone. Piony biją tylko do przodu; damka chodzi o jedno pole. Można wybrać dowolne bicie.','var.russian':'Warcaby rosyjskie','var.russianWhere':'Rosja, Ukraina, Białoruś, Kazachstan','var.russianSum':'8x8, zaczynają białe. Piony biją też do tyłu; damka porusza się o dowolną liczbę pól. Pion, który zostaje damką w trakcie bicia, bije dalej jako damka.','ai.whiteFirst':'Białe - zaczynają','var.line':'Zasady: {name}',
 'on.offline':'Jesteś offline. Gra online wymaga internetu - gra na tym urządzeniu i z komputerem nadal działa.',
 'on.quick':'Graj z losowym przeciwnikiem','on.friend':'Graj ze znajomym','on.manual':'Albo wymień kody ręcznie (działa bez serwera):',
 'on.host':'Utwórz grę','on.join':'Dołącz do gry','on.roomCode':'Kod pokoju','on.share':'Udostępnij link','on.copy':'Kopiuj link','on.copied':'Skopiowano',
@@ -1389,7 +1401,7 @@ cs:{
 'pwa.prompt':'Nainstaluj si Dámu do tohoto zařízení: otevřeš ji z plochy a offline zahraješ proti počítači nebo s kamarádem na stejném zařízení.',
 'pwa.ios':'Nainstaluj si Dámu: klepni na tlačítko Sdílet a pak na Přidat na plochu. Hra se pak otevře na celou obrazovku a funguje offline.',
 'ai.level':'Obtížnost','lvl.2':'Lehká','lvl.4':'Normální','lvl.6':'Těžká','ai.colour':'Tvoje barva','ai.redFirst':'Červené - táhnou první',
-'side.r':'Červené','side.w':'Bílé','btn.start':'Začít hru',
+'side.r':'Červené','side.w':'Bílé','btn.start':'Začít hru','var.ttl':'Pravidla','var.english':'Anglická dáma','var.englishWhere':'USA, Spojené království, Irsko, Austrálie','var.englishSum':'8x8, začíná červený. Kameny berou jen dopředu; dáma táhne o jedno pole. Lze zvolit jakékoli braní.','var.russian':'Ruská dáma','var.russianWhere':'Rusko, Ukrajina, Bělorusko, Kazachstán','var.russianSum':'8x8, začíná bílý. Kameny berou i dozadu; dáma táhne o libovolný počet polí. Kámen proměněný během braní bere dál jako dáma.','ai.whiteFirst':'Bílý - začíná','var.line':'Pravidla: {name}',
 'on.offline':'Jsi offline. Hra online potřebuje internet - hra na tomto zařízení a proti počítači funguje dál.',
 'on.quick':'Hrát s náhodným soupeřem','on.friend':'Hrát s kamarádem','on.manual':'Nebo si vyměňte kódy ručně (funguje bez serveru):',
 'on.host':'Založit hru','on.join':'Připojit se ke hře','on.roomCode':'Kód místnosti','on.share':'Sdílet odkaz','on.copy':'Kopírovat odkaz','on.copied':'Zkopírováno',
@@ -1488,7 +1500,7 @@ fil:{
 'pwa.prompt':'I-install ang Dama sa device na ito: bubukas ito mula sa home screen at puwedeng laruin offline laban sa kompyuter o sa kaibigan sa parehong device.',
 'pwa.ios':'I-install ang Dama: i-tap ang Share, tapos Add to Home Screen. Bubukas ito nang full screen at puwedeng laruin offline.',
 'ai.level':'Hirap','lvl.2':'Madali','lvl.4':'Normal','lvl.6':'Mahirap','ai.colour':'Kulay mo','ai.redFirst':'Pula - nauuna',
-'side.r':'Pula','side.w':'Puti','btn.start':'Simulan ang laro',
+'side.r':'Pula','side.w':'Puti','btn.start':'Simulan ang laro','var.ttl':'Mga patakaran','var.english':'English checkers','var.englishWhere':'USA, UK, Ireland, Australia','var.englishSum':'8x8, pula ang unang titira. Pasulong lang kumakain ang mga piyesa; isang parisukat lang ang galaw ng dama. Puwedeng piliin ang anumang kain.','var.russian':'Russian draughts','var.russianWhere':'Russia, Ukraine, Belarus, Kazakhstan','var.russianSum':'8x8, puti ang unang titira. Kumakain din paatras ang mga piyesa; malayo ang galaw ng dama sa diagonal. Ang piyesang naging dama habang kumakain ay kakain pa bilang dama.','ai.whiteFirst':'Puti - unang titira','var.line':'Mga patakaran: {name}',
 'on.offline':'Offline ka. Kailangan ng internet para sa online na laro - gumagana pa rin ang laro sa device na ito at laban sa kompyuter.',
 'on.quick':'Random na kalaban','on.friend':'Kalabanin ang kaibigan','on.manual':'O magpalitan ng code nang mano-mano (gumagana kahit walang server):',
 'on.host':'Gumawa ng laro','on.join':'Sumali sa laro','on.roomCode':'Room code','on.share':'I-share ang link','on.copy':'Kopyahin ang link','on.copied':'Nakopya na',
@@ -1646,6 +1658,9 @@ function applyI18n(root){
 //   first       side that moves first (1 = red, the bottom side; -1 = white)
 const VARIANTS=Object.freeze({
   english:Object.freeze({id:'english',size:8,rows:3,flyingKings:false,menBack:false,maxCapture:false,crown:'stop',first:1}),
+  // Russian draughts (shashki): white moves first, men capture backwards, flying kings, any capture
+  // sequence may be chosen (no maximum rule), a man crowned mid-capture goes on capturing as a king.
+  russian:Object.freeze({id:'russian',size:8,rows:3,flyingKings:true,menBack:true,maxCapture:false,crown:'continue',first:-1}),
 });
 const ENGLISH=VARIANTS.english;
 // Known variant by id, or null. Missing id means English (older peers and results).
@@ -2118,8 +2133,26 @@ function clearResume(){RS=null;try{localStorage.removeItem(RESUME_KEY);}catch(e)
 // The side this device plays online: from the live peer, else from the saved game while reconnecting.
 const onlineSide=()=>peer&&peer.mySide||(started&&mode==='online'&&RS?RS.side:0);
 const dropped=()=>mode==='online'&&started&&!!G&&!G.over&&!(peer&&peer.live);
-// Rule variant for new local and computer games (English until setup offers others).
-let VAR=ENGLISH;
+/*VARPICK*/
+// Rule variant picker. Countries whose players expect a variant: browser languages
+// (base tag) and regions that pre-select it when nothing is saved on this device.
+const VAR_KEY='checkers.variant';
+const VAR_LOCALES={russian:{langs:['ru','uk','be','kk','ky','uz','tg','tk','hy','az','ka'],regions:['RU','UA','BY','KZ','KG','UZ','TJ','TM','AM','AZ','GE','MD']}};
+// Saved choice, else the first browser language that names a variant country, else English.
+function pickVariant(saved,langs,vars){
+  if(typeof saved==='string'&&Object.prototype.hasOwnProperty.call(vars,saved))return vars[saved];
+  for(const l of langs||[]){
+    const [base,reg]=String(l||'').split(/[-_]/),b=base.toLowerCase(),r=(reg||'').toUpperCase();
+    for(const id of Object.keys(VAR_LOCALES))if(vars[id]&&(VAR_LOCALES[id].langs.includes(b)||VAR_LOCALES[id].regions.includes(r)))return vars[id];
+    if(b&&b!=='en'||r)break; // the first real preference decides; plain English looks further
+  }
+  return vars.english;
+}
+// Rows for the picker sheet: every variant once, the current one marked.
+const varRows=(cur,vars)=>Object.keys(vars).map(id=>({id,name:'var.'+id,where:'var.'+id+'Where',sum:'var.'+id+'Sum',on:id===cur}));
+/*END VARPICK*/
+// Rule variant for new local, computer and hosted online games (picked in setup, saved on this device).
+let VAR=pickVariant((()=>{try{return localStorage.getItem(VAR_KEY);}catch(e){return null;}})(),navigator.languages||[navigator.language],VARIANTS);
 const freshGame=(v=VAR)=>({variant:v.id,board:initBoard(v),turn:v.first,quiet:0,log:[],last:null,over:null});
 // Rule variant of the running game.
 const GV=()=>G&&variantOf(G.variant)||ENGLISH;
@@ -2201,6 +2234,7 @@ function maybeAI(){
 // ---------- rendering ----------
 const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-1.6-10-4.6 4.4L12 5l-2.8 7.4L4.6 8z"/></svg>';
 function render(){
+  {const v=GV(),l=$('varLine');l.hidden=v.id==='english';if(!l.hidden)l.textContent=t('var.line',{name:t('var.'+v.id)});}
   const flip=viewSide()===-1,v=GV(),n=v.size,N=n*n;
   const ms=G.over?[]:genMoves(G.board,G.turn,v);
   const ctl=canControl(G.turn);
@@ -2413,7 +2447,7 @@ function profileTexts(){
 function applyLang(){
   document.documentElement.lang=LANG;applyI18n(document);
   if(screen)$('title').textContent=t(screen==='game'?TITLE_GAME[mode]:TITLES[screen]);
-  renderLangBtn();
+  renderLangBtn();if(typeof renderVar==='function')renderVar();
 }
 function renderLangBtn(){const b=langBtnText();$('langCode').textContent=b.code;$('langBtn').setAttribute('aria-label',b.label);}
 /*LANGSWITCH*/
@@ -2424,6 +2458,7 @@ function switchLang(l){
   applyLang();renderChip();renderPwa();renderVer();renderLobby();if(G)render();if($('overDlg').open)showOver();
   if(!$('scanDlg').open)$('scanMsg').textContent=t('scan.point');
   if($('profDlg').open)profileTexts();
+  renderVar();
 }
 /*END LANGSWITCH*/
 const TICK='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -2439,6 +2474,22 @@ $('langDlg').addEventListener('click',e=>{ // a tap on the backdrop closes the s
   const r=$('langDlg').getBoundingClientRect();
   if(e.target===$('langDlg')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeLang();
 });
+// Rules picker (home offline box, computer setup, online screen): one choice for new games.
+function renderVar(){
+  for(const id of ['varHome','varAI','varOn']){const b=$(id);b.querySelector('.vn').textContent=t('var.'+VAR.id);b.querySelector('.vw').textContent=t('var.'+VAR.id+'Where');b.setAttribute('aria-label',t('var.line',{name:t('var.'+VAR.id)}));}
+  const r=$('sideRTxt'),w=$('sideWTxt');r.dataset.i18n=VAR.first===1?'ai.redFirst':'side.r';w.dataset.i18n=VAR.first===-1?'ai.whiteFirst':'side.w';
+  r.textContent=t(r.dataset.i18n);w.textContent=t(w.dataset.i18n);
+}
+function openVarSheet(){
+  $('varList').innerHTML=varRows(VAR.id,VARIANTS).map(r=>`<button type="button" class="mi" data-var="${r.id}"${r.on?' aria-current="true"':''}><span class="grow">${esc(t(r.name))}<span class="small">${esc(t(r.where))}</span><span class="small">${esc(t(r.sum))}</span></span>${r.on?TICK:''}</button>`).join('');
+  $('varDlg').showModal();
+}
+const closeVar=()=>{if($('varDlg').open)$('varDlg').close();};
+for(const id of ['varHome','varAI','varOn'])$(id).onclick=openVarSheet;
+$('varClose').onclick=closeVar;
+$('varList').onclick=e=>{const b=e.target.closest('[data-var]');if(!b)return;closeVar();const v=variantOf(b.dataset.var);if(!v)return;VAR=v;try{localStorage.setItem(VAR_KEY,v.id);}catch(x){}renderVar();};
+$('varDlg').addEventListener('click',e=>{const r=$('varDlg').getBoundingClientRect();if(e.target===$('varDlg')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeVar();});
+renderVar();
 let CLIST=null;
 function renderCountries(){
   if(!CLIST||CLIST.lang!==LANG){CLIST=COUNTRIES.map(code=>({code,name:countryName(code,LANG)})).sort((a,b)=>a.name.localeCompare(b.name,LANG));CLIST.lang=LANG;}
@@ -2833,7 +2884,7 @@ function openMatch(a,code){
   const rj=a==='rejoin',via=rj?'rejoin':a==='queue'?'match':'room';
   lobby(a==='queue'||rj?'search':'invite',{role:null,via,owner:a==='room',reason:'',opp:false,slow:false,resume:rj,side:0});
   if(!canMatch()||!window.RTCPeerConnection){lobbyFail(window.RTCPeerConnection?'nomatch':'nortc',window.RTCPeerConnection?'No WebSocket support or not served over http(s)':'RTCPeerConnection missing');return;}
-  const q='a='+a+(rj?'&gid='+encodeURIComponent(RS.gid)+'&side='+RS.side+'&host='+(RS.host?1:0):code?'&code='+encodeURIComponent(code):'');
+  const q='a='+a+(a==='queue'&&VAR.id!=='english'?'&v='+VAR.id:'')+(rj?'&gid='+encodeURIComponent(RS.gid)+'&side='+RS.side+'&host='+(RS.host?1:0):code?'&code='+encodeURIComponent(code):'');
   let ws;try{ws=new WebSocket(matchUrl(q));}catch(e){lobbyFail('nomatch','new WebSocket() threw: '+e);return;}
   MS=ws;sigDone=false;let got=0,sockError=false;dlog('match socket open',matchUrl(q));
   ws.onerror=()=>{sockError=true;dlog('match socket error');};

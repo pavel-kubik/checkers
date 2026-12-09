@@ -93,6 +93,6 @@ server.on('upgrade', (req, socket) => {
   if (url.pathname !== '/api/match' || !['queue', 'room', 'join', 'rejoin'].includes(a) || (a === 'join' && !roomCode(q.get('code'))) || (a === 'rejoin' && !rj)) {
     socket.end('HTTP/1.1 400 Bad Request\r\n\r\n'); return;
   }
-  mm.connect(wsAccept(req, socket), a, a === 'rejoin' ? rj : q.get('code'));
+  mm.connect(wsAccept(req, socket), a, a === 'rejoin' ? rj : q.get('code'), q.get('v'));
 });
 server.listen(port, () => console.log(`Checkers dev server on http://localhost:${port}`));
