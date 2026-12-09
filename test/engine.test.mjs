@@ -22,11 +22,11 @@ test('inline engine in index.html is byte-identical to shared/engine.js', () => 
 });
 
 test('English is the default variant', () => {
-  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian', 'international']);
+  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian', 'international', 'pool']);
   assert.deepEqual({ ...E.ENGLISH }, { id: 'english', size: 8, rows: 3, flyingKings: false, menBack: false, maxCapture: false, crown: 'stop', first: 1 });
   assert.ok(Object.isFrozen(E.VARIANTS) && Object.isFrozen(E.ENGLISH));
   for (const id of [undefined, null, '', 'english']) assert.equal(E.variantOf(id), E.ENGLISH);
-  for (const id of ['Russian', 'pool', '__proto__', 'toString', 'constructor', 7, {}]) assert.equal(E.variantOf(id), null, String(id));
+  for (const id of ['Russian', 'shogi', '__proto__', 'toString', 'constructor', 7, {}]) assert.equal(E.variantOf(id), null, String(id));
   assert.deepEqual(E.genMoves(E.initBoard(), 1), E.genMoves(E.initBoard(E.ENGLISH), 1, E.ENGLISH));
 });
 
@@ -334,4 +334,70 @@ test('International draughts: with no node budget left the computer still plays 
   // a forced single move is returned at once
   const f = empty(10); f[63] = 1; f[54] = -1;
   assert.deepEqual(E.aiPick(f, 1, 6, INT, 0), { path: [63, 45], caps: [54] });
+});
+
+// T4.5 Pool checkers (APCA): flying kings and backward captures on 8x8, red moves first, free choice of capture
+const POOL = E.VARIANTS.pool;
+
+test('Pool checkers: definition, 12 men each, red moves first', () => {
+  assert.deepEqual({ ...POOL }, { id: 'pool', size: 8, rows: 3, flyingKings: true, menBack: true, maxCapture: false, crown: 'pass', first: 1 });
+  assert.equal(E.variantOf('pool'), POOL);
+  assert.ok(Object.isFrozen(POOL));
+  const b = E.initBoard(POOL);
+  assert.equal(b.filter((x) => x === 1).length, 12);
+  assert.equal(b.filter((x) => x === -1).length, 12);
+  const eng = { ...E }, w = E.genMoves(b, -1, POOL)[0].path, r = E.genMoves(b, 1, POOL)[0].path;
+  assert.equal(R.replayMoves([r], eng, POOL).turn, -1, 'red opens, then white');
+  assert.equal(R.replayMoves([w], eng, POOL), null, 'white may not open');
+});
+
+test('Pool checkers: men capture backwards but only step forwards', () => {
+  const b = empty(); b[28] = 1; b[37] = -1;
+  assert.deepEqual(E.genMoves(b, 1, POOL), [{ path: [28, 46], caps: [37] }]);
+  const q = empty(); q[28] = 1;
+  assert.deepEqual(paths(E.genMoves(q, 1, POOL)), [[28, 19], [28, 21]]);
+});
+
+test('Pool checkers: capturing is compulsory but any sequence may be chosen (no maximum rule)', () => {
+  const b = empty(); b[42] = 1; b[35] = -1; b[21] = -1; b[40] = 1; b[33] = -1; b[47] = 1;
+  const ms = E.genMoves(b, 1, POOL);
+  assert.ok(ms.length > 0 && ms.every((m) => m.caps.length > 0), 'no plain moves while a capture exists');
+  assert.ok(ms.some((m) => m.caps.length === 1) && ms.some((m) => m.caps.length === 2), 'the shorter capture is allowed');
+  assert.ok(E.genMoves(b, 1, BR).every((m) => m.caps.length === 2), 'Brazilian rules would force the longer one');
+});
+
+test('Pool checkers: a chosen capture must be completed', () => {
+  const b = empty(); b[42] = 1; b[35] = -1; b[21] = -1;
+  assert.deepEqual(E.genMoves(b, 1, POOL), [{ path: [42, 28, 14], caps: [35, 21] }]);
+});
+
+test('Pool checkers: a man passing the far row mid-capture goes on as a man and is not crowned', () => {
+  const b = empty(); b[17] = 1; b[10] = -1; b[12] = -1;
+  const ms = E.genMoves(b, 1, POOL);
+  assert.deepEqual(ms, [{ path: [17, 3, 21], caps: [10, 12] }], 'one landing square: it captures like a man, not a flying king');
+  assert.equal(E.applyMove(b, ms[0], POOL)[21], 1, 'no crown');
+  const b2 = empty(); b2[17] = 1; b2[10] = -1;
+  assert.equal(E.applyMove(b2, E.genMoves(b2, 1, POOL)[0], POOL)[3], 2, 'crowned when the capture ends there');
+  // Russian rules crown it at once and it flies on as a king
+  assert.ok(E.genMoves(b, 1, RU).length > 1);
+});
+
+test('Pool checkers: kings fly and must land where the capture goes on', () => {
+  const b = empty(); b[56] = 2; b[35] = -1;
+  assert.deepEqual(E.genMoves(b, 1, POOL), [28, 21, 14, 7].map((l) => ({ path: [56, l], caps: [35] })));
+  b[12] = -1;
+  assert.deepEqual(E.genMoves(b, 1, POOL), [{ path: [56, 21, 3], caps: [35, 12] }]);
+  const q = empty(); q[56] = 2;
+  assert.equal(E.genMoves(q, 1, POOL).length, 7, 'a king slides any distance');
+});
+
+test('Pool checkers: computer self-play finishes and only takes opponent pieces', () => {
+  let b = E.initBoard(POOL), side = POOL.first, n = 0;
+  while (n < 200 && E.genMoves(b, side, POOL).length) {
+    const m = E.aiPick(b, side, 3, POOL);
+    assert.ok(ok(b, side, m, POOL), 'legal move');
+    assert.ok(m.caps.every((c) => Math.sign(b[c]) === -side));
+    b = E.applyMove(b, m, POOL); side = -side; n++;
+  }
+  assert.ok(n > 10);
 });

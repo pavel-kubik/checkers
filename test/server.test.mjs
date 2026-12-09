@@ -107,3 +107,12 @@ test('result variant: English leaves it out, other ids must be known variants', 
     await assert.rejects(S.result(env, { cert: ca, opp: cb, result: R, sigs }), /bad variant/, String(variant));
   }
 });
+
+test('result variant: a pool checkers result is accepted', async () => {
+  const env = await makeEnv(); const a = await device(), b = await device();
+  const ca = await reg(env, a, 'Alice'), cb = await reg(env, b, 'Bob');
+  const R = { ...(await game(ca, cb, 'red')), variant: 'pool' };
+  const sigs = { red: await sign(a.priv, R), white: await sign(b.priv, R) };
+  const n = await S.result(env, { cert: ca, opp: cb, result: R, sigs });
+  assert.deepEqual(n.body.stats, { w: 1, l: 0, d: 0 });
+});
