@@ -23,6 +23,7 @@
 // Optional fields (absent = off):
 //   mirror      the board is turned so the bottom-right square is dark (Italian, Spanish draughts)
 //   kingSafe    men may not capture kings; only a king can take a king
+//   kingFirst   when a king can capture, the capture must be made with a king (Czech draughts)
 const VARIANTS=Object.freeze({
   english:Object.freeze({id:'english',size:8,rows:3,flyingKings:false,menBack:false,maxCapture:false,crown:'stop',first:1}),
   // Russian draughts (shashki): white moves first, men capture backwards, flying kings, any capture
@@ -49,6 +50,10 @@ const VARIANTS=Object.freeze({
   // white moves first, men move and capture forwards only, flying kings, capturing the most pieces is
   // mandatory, then the most kings; a man reaching the far row during a capture is crowned and stops.
   spanish:Object.freeze({id:'spanish',size:8,rows:3,flyingKings:true,menBack:false,maxCapture:'spanish',crown:'stop',first:-1,mirror:true}),
+  // Czech draughts (česká dáma): white moves first, men move and capture forwards only, flying kings,
+  // capturing is compulsory but any sequence may be chosen - except that a king must capture when it
+  // can; a man reaching the far row during a capture is crowned and the move ends.
+  czech:Object.freeze({id:'czech',size:8,rows:3,flyingKings:true,menBack:false,maxCapture:false,crown:'stop',first:-1,kingFirst:true}),
 });
 const ENGLISH=VARIANTS.english;
 // Known variant by id, or null. Missing id means English (older peers and results).
@@ -99,6 +104,7 @@ function genMoves(b,side,v=ENGLISH){
       for(let r=Math.floor(i/n)+dr,c=i%n+dc;r>=0&&r<n&&c>=0&&c<n&&!b[r*n+c];r+=dr,c+=dc){simple.push({path:[i,r*n+c],caps:[]});if(!fly)break;}
     }
   }
+  if(v.kingFirst&&caps.some(m=>Math.abs(b[m.path[0]])===2))caps=caps.filter(m=>Math.abs(b[m.path[0]])===2);
   if(caps.length&&v.maxCapture){const mx=Math.max(...caps.map(m=>m.caps.length));caps=caps.filter(m=>m.caps.length===mx);}
   if(caps.length>1&&v.maxCapture==='italian')caps=italianPick(b,caps);
   if(caps.length>1&&v.maxCapture==='spanish'){const k=m=>m.caps.filter(c=>Math.abs(b[c])===2).length,mx=Math.max(...caps.map(k));caps=caps.filter(m=>k(m)===mx);}
