@@ -11,6 +11,7 @@
 
 import { importPriv, importPub, sign, verify, playerId } from './crypto.js';
 import { variantOf } from './engine.js';
+import { moveObj, resignObj, headerId, replay, MAX_PLIES } from './replay.js';
 
 export class ApiError extends Error {
   constructor(status, msg) { super(msg); this.status = status; }
@@ -157,6 +158,72 @@ export async function result(env, req) {
   return issue(env, k, { ...pick(me), stats, seq: me.seq + 1, last: R.gid });
 }
 
+// POST {cert, opp, game, moves:[{path, sig}], resign?:{n, side, sig}} (T5.1)
+// game = gameHeader() from shared/replay.js: {v:1, op:'game', gid, red:{id,seq}, white:{id,seq}, variant?}.
+// Every move is signed by its mover over moveObj(sha(canon(game)), n, path); a resignation by the
+// resigning side over resignObj(..., n, side). The server checks every signature, replays the moves
+// with shared/engine.js and counts the result when the game ended on the board or by resignation,
+// so the winner's result counts even if the loser never signs it.
+// The submitter's cert must be at exactly the seq named in the header (one step per game, as in
+// /api/result). With KV the opponent's stored cert gets the result too - only if it is still at
+// the header's seq, so a game already counted through /api/result is never counted twice.
+const SIDES = ['red', 'white'];
+export async function replayResult(env, req) {
+  const k = await keys(env);
+  const { cert, opp, game: H, moves, resign } = req || {};
+  const me = await checkCert(k, cert);
+  const op = await checkCert(k, opp, 'opponent cert');
+  await checkLatest(env, me);
+
+  if (!H || typeof H !== 'object' || H.v !== 1 || H.op !== 'game' || typeof H.gid !== 'string' || !B64U.test(H.gid)) bad(400, 'bad game');
+  if (Object.keys(H).some((x) => !['v', 'op', 'gid', 'red', 'white', 'variant'].includes(x))) bad(400, 'bad game');
+  if ('variant' in H && !(typeof H.variant === 'string' && H.variant && H.variant !== 'english' && variantOf(H.variant))) bad(400, 'bad variant');
+  const v = variantOf(H.variant);
+  for (const c of SIDES) {
+    if (!H[c] || typeof H[c].id !== 'string' || !Number.isInteger(H[c].seq) || Object.keys(H[c]).length !== 2) bad(400, 'bad seat');
+  }
+  const color = H.red.id === me.id ? 'red' : H.white.id === me.id ? 'white' : bad(403, 'not a player in this game');
+  const other = color === 'red' ? 'white' : 'red';
+  if (me.id === op.id || H.red.id === H.white.id) bad(403, 'cannot play against yourself');
+  if (H[other].id !== op.id) bad(403, 'opponent cert does not match game');
+  if (H[color].seq !== me.seq) bad(409, 'game is for another version of this profile');
+
+  const cells = v.size * v.size;
+  const okPath = (p) => Array.isArray(p) && p.length >= 2 && p.length <= 40 && p.every((x) => Number.isInteger(x) && x >= 0 && x < cells);
+  if (!Array.isArray(moves) || moves.length > MAX_PLIES || !moves.every((m) => m && okPath(m.path) && typeof m.sig === 'string')) bad(400, 'bad moves');
+  if (resign !== undefined && (!resign || !SIDES.includes(resign.side) || !Number.isInteger(resign.n) ||
+    resign.n < 0 || resign.n > moves.length || typeof resign.sig !== 'string')) bad(400, 'bad resignation');
+  // A resignation ends the game where it was made; moves sent after it do not count.
+  const played = resign ? moves.slice(0, resign.n) : moves;
+
+  const hid = await headerId(H);
+  const pubs = { [color]: await importPub(me.pub), [other]: await importPub(op.pub) };
+  let turn = v.first;
+  for (let n = 0; n < played.length; n++, turn = -turn) {
+    if (!(await verify(pubs[turn === 1 ? 'red' : 'white'], moveObj(hid, n, played[n].path), played[n].sig))) bad(401, `move ${n + 1} signature invalid`);
+  }
+  const r = replay(played.map((m) => m.path), v);
+  if (!r.ok) bad(400, `illegal move ${r.at + 1}`);
+  let winner;
+  if (r.over) winner = r.over.winner;
+  else if (resign) {
+    if (!(await verify(pubs[resign.side], resignObj(hid, resign.n, resign.side), resign.sig))) bad(401, 'resignation signature invalid');
+    winner = resign.side === 'red' ? -1 : 1;
+  } else bad(409, 'game not finished');
+
+  const outcome = (c) => winner === 0 ? 'd' : (winner === 1) === (c === 'red') ? 'w' : 'l';
+  if (env.PROFILES) {
+    const cur = await env.PROFILES.get('p:' + op.id, 'json');
+    const base = cur && cur.body && cur.body.id === op.id ? cur.body : op;
+    if (base.seq === H[other].seq) {
+      const st = { ...base.stats }; st[outcome(other)]++;
+      await issue(env, k, { ...pick(base), stats: st, seq: base.seq + 1, last: H.gid });
+    }
+  }
+  const stats = { ...me.stats }; stats[outcome(color)]++;
+  return issue(env, k, { ...pick(me), stats, seq: me.seq + 1, last: H.gid });
+}
+
 // ---------- TURN relay credentials ----------
 // Players behind symmetric NAT can't connect with STUN alone. GET /api/turn mints
 // short-lived Cloudflare Realtime TURN credentials; the long-term key never leaves
@@ -227,11 +294,12 @@ export async function handle(request, env) {
     if (request.method === 'GET' && path === 'whoami') return json(whoami(request, env));
     if (request.method === 'GET' && path === 'turn') return json(await turn(env, request.headers.get('cf-connecting-ip')));
     if (request.method === 'GET' && path === 'profile') return json(await getProfile(env, url.searchParams.get('id')));
-    if (request.method === 'POST' && ['register', 'rename', 'result'].includes(path)) {
+    if (request.method === 'POST' && ['register', 'rename', 'result', 'replay'].includes(path)) {
       const text = await request.text();
-      if (text.length > 16384) bad(413, 'body too large');
+      // A signed move list is about 120 bytes per move.
+      if (text.length > (path === 'replay' ? 196608 : 16384)) bad(413, 'body too large');
       let body; try { body = JSON.parse(text); } catch { bad(400, 'bad json'); }
-      const fn = { register, rename, result }[path];
+      const fn = { register, rename, result, replay: replayResult }[path];
       return json(await fn(env, body));
     }
     return json({ error: 'not found' }, 404);
