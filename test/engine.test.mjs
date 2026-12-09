@@ -22,7 +22,7 @@ test('inline engine in index.html is byte-identical to shared/engine.js', () => 
 });
 
 test('English is the default variant', () => {
-  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian', 'international', 'pool', 'italian', 'spanish']);
+  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian', 'international', 'pool', 'italian', 'spanish', 'czech']);
   assert.deepEqual({ ...E.ENGLISH }, { id: 'english', size: 8, rows: 3, flyingKings: false, menBack: false, maxCapture: false, crown: 'stop', first: 1 });
   assert.ok(Object.isFrozen(E.VARIANTS) && Object.isFrozen(E.ENGLISH));
   for (const id of [undefined, null, '', 'english']) assert.equal(E.variantOf(id), E.ENGLISH);
@@ -539,6 +539,67 @@ test('Spanish draughts: computer self-play finishes with legal moves only', () =
     assert.ok(ok(b, side, m, ES), 'legal move');
     assert.ok(m.caps.every((c) => Math.sign(b[c]) === -side));
     b = E.applyMove(b, m, ES); side = -side; n++;
+  }
+  assert.ok(n > 10);
+});
+
+// T4.8 Czech draughts: white first, men forwards only, flying kings, free choice of capture except
+// that a king must capture when it can; a man crowned during a capture stops there.
+const CZ = E.VARIANTS.czech;
+
+test('Czech draughts: definition, 12 men each on the usual board, white moves first', () => {
+  assert.deepEqual({ ...CZ }, { id: 'czech', size: 8, rows: 3, flyingKings: true, menBack: false, maxCapture: false, crown: 'stop', first: -1, kingFirst: true });
+  assert.equal(E.variantOf('czech'), CZ);
+  assert.ok(Object.isFrozen(CZ));
+  const b = E.initBoard(CZ);
+  assert.equal(b.filter((x) => x === 1).length, 12);
+  assert.equal(b.filter((x) => x === -1).length, 12);
+  assert.ok(b[56] === 1 && b[63] === 0, 'the left-hand corner is a playing square');
+  const eng = { ...E }, w = E.genMoves(b, -1, CZ)[0].path, r = E.genMoves(b, 1, CZ)[0].path;
+  assert.equal(E.genMoves(b, -1, CZ).length, 7);
+  assert.equal(R.replayMoves([w], eng, CZ).turn, 1, 'white opens, then red');
+  assert.equal(R.replayMoves([r], eng, CZ), null, 'red may not open');
+});
+
+test('Czech draughts: kings fly and capture from a distance, landing on any square beyond', () => {
+  assert.equal(E.genMoves(iboard({ 37: 2 }), 1, CZ).length, 11, 'a king runs along the whole diagonal');
+  const ms = E.genMoves(iboard({ 37: 2, 19: -1 }), 1, CZ);
+  assert.deepEqual(paths(ms).sort(), [[37, 1], [37, 10]]);
+  assert.ok(ms.every((m) => m.caps.join() === '19'));
+});
+
+test('Czech draughts: men move and capture forwards only, and may take kings', () => {
+  assert.deepEqual(paths(E.genMoves(iboard({ 37: 1, 46: -1 }), 1, CZ)), [[37, 28], [37, 30]], 'no backward capture');
+  assert.deepEqual(E.genMoves(iboard({ 37: 1, 28: -2 }), 1, CZ), [{ path: [37, 19], caps: [28] }], 'a man takes a king');
+});
+
+test('Czech draughts: when a king can capture, it must - even if a man could take more', () => {
+  const b = iboard({ 37: 1, 28: -1, 12: -1, 58: 2, 51: -1 });
+  assert.deepEqual(E.genMoves(b, 1, CZ), [{ path: [58, 44], caps: [51] }]);
+  assert.equal(E.genMoves(b, 1, V({ flyingKings: true })).length, 2, 'without the rule the man may capture too');
+  assert.deepEqual(E.genMoves(iboard({ 37: 1, 28: -1, 58: 2 }), 1, CZ), [{ path: [37, 19], caps: [28] }], 'a man captures when no king can');
+});
+
+test('Czech draughts: capturing is compulsory but a shorter capture may be chosen', () => {
+  const ms = E.genMoves(iboard({ 37: 1, 28: -1, 12: -1, 35: 1, 26: -1 }), 1, CZ);
+  assert.ok(ms.length >= 2 && ms.every((m) => m.caps.length));
+  assert.ok(ms.some((m) => m.caps.length === 1) && ms.some((m) => m.caps.length === 2), 'one or two pieces');
+});
+
+test('Czech draughts: a man reaching the far row during a capture is crowned and the move ends', () => {
+  const b = iboard({ 17: 1, 10: -1, 12: -1 });
+  const ms = E.genMoves(b, 1, CZ);
+  assert.deepEqual(ms, [{ path: [17, 3], caps: [10] }]);
+  assert.equal(E.applyMove(b, ms[0], CZ)[3], 2);
+});
+
+test('Czech draughts: computer self-play finishes with legal moves only', () => {
+  let b = E.initBoard(CZ), side = CZ.first, n = 0;
+  while (n < 200 && E.genMoves(b, side, CZ).length) {
+    const m = E.aiPick(b, side, 3, CZ);
+    assert.ok(ok(b, side, m, CZ), 'legal move');
+    assert.ok(m.caps.every((c) => Math.sign(b[c]) === -side));
+    b = E.applyMove(b, m, CZ); side = -side; n++;
   }
   assert.ok(n > 10);
 });
