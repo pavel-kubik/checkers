@@ -22,7 +22,7 @@ test('inline engine in index.html is byte-identical to shared/engine.js', () => 
 });
 
 test('English is the default variant', () => {
-  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian', 'international', 'pool', 'italian']);
+  assert.deepEqual(Object.keys(E.VARIANTS), ['english', 'russian', 'brazilian', 'international', 'pool', 'italian', 'spanish']);
   assert.deepEqual({ ...E.ENGLISH }, { id: 'english', size: 8, rows: 3, flyingKings: false, menBack: false, maxCapture: false, crown: 'stop', first: 1 });
   assert.ok(Object.isFrozen(E.VARIANTS) && Object.isFrozen(E.ENGLISH));
   for (const id of [undefined, null, '', 'english']) assert.equal(E.variantOf(id), E.ENGLISH);
@@ -478,6 +478,67 @@ test('Italian draughts: computer self-play finishes, men never take kings', () =
     assert.ok(m.caps.every((c) => Math.sign(b[c]) === -side));
     if (Math.abs(b[m.path[0]]) === 1) assert.ok(m.caps.every((c) => Math.abs(b[c]) === 1), 'a man took a king');
     b = E.applyMove(b, m, IT); side = -side; n++;
+  }
+  assert.ok(n > 10);
+});
+
+// T4.7 Spanish draughts: main diagonal from the right-hand corner, white first, men forwards only,
+// flying kings, the most pieces then the most kings must be taken.
+const ES = E.VARIANTS.spanish;
+
+test('Spanish draughts: definition, turned board, 12 men each, white moves first', () => {
+  assert.deepEqual({ ...ES }, { id: 'spanish', size: 8, rows: 3, flyingKings: true, menBack: false, maxCapture: 'spanish', crown: 'stop', first: -1, mirror: true });
+  assert.equal(E.variantOf('spanish'), ES);
+  assert.ok(Object.isFrozen(ES));
+  const b = E.initBoard(ES);
+  assert.equal(b.filter((x) => x === 1).length, 12);
+  assert.equal(b.filter((x) => x === -1).length, 12);
+  assert.ok(b[63] === 1 && b[56] === 0, 'the right-hand corner is a playing square');
+  const eng = { ...E }, w = E.genMoves(b, -1, ES)[0].path, r = E.genMoves(b, 1, ES)[0].path;
+  assert.equal(E.genMoves(b, -1, ES).length, 7);
+  assert.equal(R.replayMoves([w], eng, ES).turn, 1, 'white opens, then red');
+  assert.equal(R.replayMoves([r], eng, ES), null, 'red may not open');
+});
+
+test('Spanish draughts: kings fly and capture from a distance, landing on any square beyond', () => {
+  assert.equal(E.genMoves(iboard({ 36: 2 }), 1, ES).length, 13, 'a king runs along the whole diagonal');
+  const ms = E.genMoves(iboard({ 36: 2, 18: -1 }), 1, ES);
+  assert.deepEqual(paths(ms).sort(), [[36, 0], [36, 9]]);
+  assert.ok(ms.every((m) => m.caps.join() === '18'));
+});
+
+test('Spanish draughts: men move and capture forwards only, and may take kings', () => {
+  assert.deepEqual(paths(E.genMoves(iboard({ 36: 1, 45: -1 }), 1, ES)), [[36, 27], [36, 29]], 'no backward capture');
+  assert.deepEqual(E.genMoves(iboard({ 36: 1, 27: -2 }), 1, ES), [{ path: [36, 18], caps: [27] }], 'a man takes a king');
+});
+
+test('Spanish draughts: the capture taking the most pieces is compulsory, even over a king', () => {
+  const b = iboard({ 54: 1, 45: -1, 27: -1, 50: 1, 41: -2 });
+  assert.deepEqual(E.genMoves(b, 1, ES), [{ path: [54, 36, 18], caps: [45, 27] }]);
+});
+
+test('Spanish draughts: equal captures - the one taking the most kings is compulsory', () => {
+  const b = iboard({ 36: 1, 27: -2, 29: -1 });
+  assert.deepEqual(E.genMoves(b, 1, ES), [{ path: [36, 18], caps: [27] }]);
+  assert.equal(E.genMoves(b, 1, V({ maxCapture: true, mirror: true })).length, 2, 'the plain maximum rule allows both');
+  const k = iboard({ 36: 1, 27: -1, 29: -1 });
+  assert.equal(E.genMoves(k, 1, ES).length, 2, 'free choice when the kings are equal too');
+});
+
+test('Spanish draughts: a man reaching the far row during a capture is crowned and the move ends', () => {
+  const b = iboard({ 16: 1, 9: -1, 11: -1 });
+  const ms = E.genMoves(b, 1, ES);
+  assert.deepEqual(ms, [{ path: [16, 2], caps: [9] }]);
+  assert.equal(E.applyMove(b, ms[0], ES)[2], 2);
+});
+
+test('Spanish draughts: computer self-play finishes with legal moves only', () => {
+  let b = E.initBoard(ES), side = ES.first, n = 0;
+  while (n < 200 && E.genMoves(b, side, ES).length) {
+    const m = E.aiPick(b, side, 3, ES);
+    assert.ok(ok(b, side, m, ES), 'legal move');
+    assert.ok(m.caps.every((c) => Math.sign(b[c]) === -side));
+    b = E.applyMove(b, m, ES); side = -side; n++;
   }
   assert.ok(n > 10);
 });
