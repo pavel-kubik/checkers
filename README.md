@@ -168,3 +168,7 @@ test/                      node --test suites
 - Without the TURN secrets (below) players behind symmetric NAT can't connect; from `file://` the game is always STUN-only.
 - The host's invite is a QR code of the invite link (`public/vendor/qr.js`, a small dependency-free encoder), a link to share or copy, or a code to paste. With quick match or a room link no answer has to go back; with the manual swap the guest's answer goes back by QR scan or copy and paste.
 - Server key rotation keeps one previous key at a time; rotate again only after the grace period ended.
+
+## Store listing kit
+
+`store/` holds the store texts (`listing.json`, English and Spanish), the feature graphic source and the suggested console answers; `node scripts/store-screenshots.mjs` renders phone and tablet screenshots for Google Play and the App Store with Playwright (see `store/README.md`). The privacy policy is `public/privacy.html`, linked at the bottom of every screen.

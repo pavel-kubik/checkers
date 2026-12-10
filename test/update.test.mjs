@@ -68,7 +68,7 @@ test('version at the bottom: short fingerprint, local file label, hidden in a ga
   const V = new Function(block('/*UPDATE*/', '/*END UPDATE*/') + 'return {shortVer};')();
   assert.equal(V.shortVer('57670c4ae867babd'), '57670c4');
   assert.equal(V.shortVer(''), '');
-  assert.match(html, /<footer class="ver" id="appVer"><\/footer>/);
+  assert.match(html, /<footer class="ver"><span id="appVer"><\/span> · <a href="privacy.html" data-i18n="privacy">Privacy<\/a><\/footer>/);
   assert.match(html, /body\.ingame \.ver\{display:none\}/);
   assert.match(script, /function renderVer\(\)\{\$\('appVer'\)\.textContent=t\('ver',\{v:APP_FP\?shortVer\(APP_FP\):t\('ver\.local'\)\}\);\}/);
   assert.match(script, /applyLang\(\);renderChip\(\);renderPwa\(\);renderVer\(\);/, 'follows a language switch');

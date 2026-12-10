@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy policy - Checkers</title>
+<meta name="description" content="What the Checkers game stores, what it sends and why.">
+<meta name="theme-color" content="#123528">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+:root{--felt:#123528;--felt2:#0c271d;--ink:#f1ead9;--mut:#a9b8ad;--acc:#f2b33d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at top,var(--felt),var(--felt2)) fixed;background-color:var(--felt2);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:12px 16px calc(32px + env(safe-area-inset-bottom,0px))}
+h1{font-size:26px;line-height:1.25;margin:8px 0 4px}
+h2{font-size:19px;margin:28px 0 6px;color:var(--acc)}
+p,li{overflow-wrap:anywhere}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+a{color:var(--acc)}
+.mut{color:var(--mut);font-size:14px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-weight:600;text-decoration:none}
+.card{background:#0003;border-radius:12px;padding:12px 14px;margin:12px 0}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html" id="back">&#8592; Back to the game</a>
+<h1>Privacy policy</h1>
+<p class="mut">Checkers (website https://checkers.kubiklabs.eu and its Android and iOS apps). Last updated 10 December 2026.</p>
+
+<div class="card">
+<p style="margin:0"><b>In short:</b> no account, no email, no ads, no tracking cookies, nothing sold. Your profile is a generated nickname that lives in your browser. To play online the game keeps a small signed record of that nickname's results, and during an online game your device connects directly to your opponent's.</p>
+</div>
+
+<h2>Who is responsible</h2>
+<p>Checkers is made by Pavel Kubik (Kubik Labs). Questions, requests and complaints: open an issue at <a href="https://github.com/pavel-kubik/checkers/issues">github.com/pavel-kubik/checkers</a>. The source code of the game and its server is public there, so every statement below can be checked.</p>
+
+<h2>Stored only on your device</h2>
+<ul>
+<li>Your profile: nickname, colour, country flag, language and rules choice.</li>
+<li>Your results on this device and a list of recent games.</li>
+<li>A running online game (moves and opponent nickname) for up to 6 hours, so you can reconnect.</li>
+<li>A device key for signing your online results. The private part cannot be read out, not even by the game.</li>
+</ul>
+<p>This lives in your browser storage (or the app's storage) and never leaves the device unless listed below. Clearing the site data or uninstalling the app deletes it.</p>
+
+<h2>Sent to our server when you play online</h2>
+<p>The server is a Cloudflare Worker at checkers.kubiklabs.eu. It is only used on the hosted game and in the apps, never when you open the game as a local file.</p>
+<ul>
+<li><b>Your online record</b>: a random player id (derived from your device key), nickname, country flag, wins, losses, draws and rating per rule variant, signed by the server. The latest record is stored so results cannot be rolled back. It is kept while the game runs, or until you ask us to delete it.</li>
+<li><b>Game results and signed moves</b> are checked to update both records. The moves are not stored. To limit rating farming, the ids of two players who played each other, the variant and the game ids are kept for 2 days.</li>
+<li><b>Country guess</b>: on first start the server returns the 2-letter country of your IP address (Cloudflare's lookup) to preselect a flag. Nothing is stored; you can change or hide the flag.</li>
+<li><b>Matchmaking</b>: while you wait for an opponent or a room, the server holds your connection in memory only and passes the connection codes between the two players. Nothing is written to storage.</li>
+<li><b>Abuse limits</b>: for some requests (matchmaking, relay credentials) the server counts requests per IP address. Only a hash of the address is stored, for 20 minutes.</li>
+<li><b>Moving your profile</b> to another device sends a one-time signed request; the new device key replaces the old one in your record.</li>
+</ul>
+
+<h2>What your opponent sees</h2>
+<ul>
+<li>Your nickname, colour, flag, verified online record and ratings.</li>
+<li>Online games run peer-to-peer (WebRTC): the two devices connect directly, so each side can technically see the other's IP address. To avoid that, turn on <b>Hide my IP address</b> on the <i>Play online</i> screen: the connection then goes through a Cloudflare relay and neither player sees the other's address.</li>
+<li>To find a route between the devices, the browser asks public STUN servers of Google and Cloudflare for its own public address. They see your IP address for that request.</li>
+</ul>
+
+<h2>Statistics</h2>
+<ul>
+<li>Anonymous daily counters of how many games were played per mode and how many online connections worked or failed. They contain no id, no IP address and nothing about you, and are kept 90 days.</li>
+<li>Cloudflare Web Analytics (if enabled): page views, country and device type, without cookies and without identifying you.</li>
+<li>Cloudflare, our hosting provider, processes the network requests and keeps short-lived technical logs (for example IP address and browser type) for security and error analysis, for a few days.</li>
+</ul>
+
+<h2>Camera</h2>
+<p>The camera is only used when you tap <i>Scan answer</i> (or scan a QR code) to read a QR code from another device. Images are processed on your device and never sent anywhere.</p>
+
+<h2>Children</h2>
+<p>The game is suitable for all ages and has no chat, no ads and no purchases. It asks for no personal information: the nickname is generated, and we recommend not replacing it with a real name.</p>
+
+<h2>Your rights</h2>
+<p>You can see and change everything about your profile in the game. You can ask for a copy of your online record, or for its deletion, through the contact above (tell us the nickname shown in your profile). If you are in the EU you also have the right to complain to the data protection authority of your country. The legal basis for processing the online record is providing the game you asked for (GDPR art. 6(1)(b)); for abuse limits and logs it is our legitimate interest in a working, secure service (art. 6(1)(f)).</p>
+
+<h2>Changes</h2>
+<p>When this policy changes, the date at the top changes too. Significant changes will be noted in the game.</p>
+</main>
+<script>/* Back goes to the previous page when there is one, so the game keeps its state. */
+document.getElementById('back').addEventListener('click',e=>{if(history.length>1&&document.referrer){e.preventDefault();history.back();}});</script>
+</body>
+</html>
