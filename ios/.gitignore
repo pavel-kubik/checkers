@@ -1,0 +1,12 @@
+# Only the Capacitor config, these notes and package.json are tracked. The Xcode project
+# (native/), the web bundle (www/), generated icons (assets/) and node_modules are created
+# locally by the steps in README.md. Never commit certificates, profiles or API keys.
+/*
+!/.gitignore
+!/README.md
+!/capacitor.config.json
+!/package.json
+*.p12
+*.p8
+*.cer
+*.mobileprovision

@@ -8,7 +8,8 @@
     "dev": "node scripts/dev-server.mjs",
     "dev:wrangler": "wrangler dev",
     "test": "node --test",
-    "gen-key": "node scripts/gen-key.mjs"
+    "gen-key": "node scripts/gen-key.mjs",
+    "ios:bundle": "node scripts/ios-bundle.mjs"
   },
   "engines": { "node": ">=20" },
   "devDependencies": { "wrangler": "^4.0.0" }

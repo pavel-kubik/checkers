@@ -1,0 +1,15 @@
+{
+  "appId": "eu.kubiklabs.checkers",
+  "appName": "Checkers",
+  "webDir": "www",
+  "backgroundColor": "#0c271d",
+  "loggingBehavior": "none",
+  "ios": {
+    "path": "native",
+    "scheme": "Checkers",
+    "contentInset": "always",
+    "backgroundColor": "#0c271d",
+    "allowsLinkPreview": false,
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

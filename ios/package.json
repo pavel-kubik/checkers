@@ -1,0 +1,19 @@
+{
+  "name": "checkers-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capacitor wrapper for the iOS app (build tooling only, not part of the game)",
+  "scripts": {
+    "bundle": "node ../scripts/ios-bundle.mjs",
+    "sync": "node ../scripts/ios-bundle.mjs && npx cap sync ios",
+    "open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.5.0",
+    "@capacitor/ios": "^8.5.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.5.0"
+  }
+}
