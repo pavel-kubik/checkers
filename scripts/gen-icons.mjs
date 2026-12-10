@@ -37,7 +37,8 @@ function crown(x, y) {
 }
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
-function render(size, rounded) {
+// RGBA pixels of the icon art at size x size.
+export function pixels(size, rounded) {
   const S = 4, px = Buffer.alloc(size * size * 4);
   for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
     let r = 0, g = 0, b = 0, a = 0;
@@ -49,8 +50,9 @@ function render(size, rounded) {
     if (a) { px[o] = Math.round(r / a); px[o + 1] = Math.round(g / a); px[o + 2] = Math.round(b / a); }
     px[o + 3] = Math.round(255 * a / (S * S));
   }
-  return png(size, size, px);
+  return px;
 }
+export const render = (size, rounded) => png(size, size, pixels(size, rounded));
 
 const CRC = new Int32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });
 function crc32(buf) { let c = -1; for (const b of buf) c = CRC[(c ^ b) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
@@ -60,11 +62,12 @@ function chunk(type, data) {
   const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td));
   return Buffer.concat([len, td, crc]);
 }
-export function png(w, h, rgba) {
+// PNG from 8-bit pixels: 4 channels = RGBA, 3 = RGB (no alpha channel, e.g. the App Store icon).
+export function png(w, h, data, ch = 4) {
   const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6; // 8-bit RGBA
-  const raw = Buffer.alloc((w * 4 + 1) * h);
-  for (let y = 0; y < h; y++) rgba.copy(raw, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4);
+  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = ch === 3 ? 2 : 6;
+  const raw = Buffer.alloc((w * ch + 1) * h);
+  for (let y = 0; y < h; y++) data.copy(raw, y * (w * ch + 1) + 1, y * w * ch, (y + 1) * w * ch);
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 

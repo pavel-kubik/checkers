@@ -108,6 +108,7 @@ Deploys run only through **Cloudflare Workers Builds**: every push to `main` bui
 
 - `/api/*` runs `src/worker.js`; everything else is served from `public/`
 - Android app (T6.1): `/.well-known/assetlinks.json` is answered by the Worker (`shared/assetlinks.js`) from the secret `ANDROID_CERT_SHA256` (SHA-256 certificate fingerprints, comma separated: the upload key and the Play App Signing key); 404 until it is set. Build steps in [android/README.md](android/README.md)
+- iOS app (T6.2): Capacitor wrapper with an offline copy of `public/` (no Worker changes); it needs a new App Store release for every update. Build steps in [ios/README.md](ios/README.md)
 - KV `CHECKERS_PROFILES` is bound as `PROFILES`
 - Durable Object `MatchLobby` (SQLite-backed class, migration `v1`) is bound as `MATCH` for quick match and rooms (instance `lobby`) and the usage counters (instance `stats`)
 - Optional Web Analytics: the secret `CF_BEACON_TOKEN` turns on the Cloudflare Web Analytics beacon (see Analytics)
@@ -145,6 +146,8 @@ public/vendor/qr-scan.js   QR code decoder for the in-app answer scanner (fallba
 src/worker.js              Worker entry - /api/match to the matchmaking Durable Object, /api/* to the signing service, rest to assets
 shared/assetlinks.js       Digital Asset Links for the Android app (T6.1)
 android/                   Trusted Web Activity config (twa-manifest.json) and build steps, Bubblewrap (T6.1)
+ios/                       Capacitor config and build steps for the iOS app, offline bundle of public/ (T6.2)
+scripts/ios-bundle.mjs     copies public/ to ios/www, writes the App Store icon, patches Info.plist (T6.2)
 shared/stats.js            daily usage counters and /api/count, /api/stats, /api/config (T3.2)
 shared/match.js            matchmaking queue, room codes and rate limit (Durable Object logic)
 shared/server.js           profile signing service (register, rename, result, replay, transfer, refresh) + TURN credentials
