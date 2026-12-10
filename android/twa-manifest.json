@@ -1,0 +1,42 @@
+{
+  "packageId": "eu.kubiklabs.checkers",
+  "host": "checkers.kubiklabs.eu",
+  "name": "Checkers",
+  "launcherName": "Checkers",
+  "display": "standalone",
+  "orientation": "default",
+  "themeColor": "#123528",
+  "themeColorDark": "#123528",
+  "navigationColor": "#0c271d",
+  "navigationColorDark": "#0c271d",
+  "navigationDividerColor": "#0c271d",
+  "navigationDividerColorDark": "#0c271d",
+  "backgroundColor": "#0c271d",
+  "enableNotifications": false,
+  "startUrl": "/#home",
+  "iconUrl": "https://checkers.kubiklabs.eu/icons/icon-512.png",
+  "maskableIconUrl": "https://checkers.kubiklabs.eu/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "checkers"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://checkers.kubiklabs.eu/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://checkers.kubiklabs.eu/",
+  "minSdkVersion": 21,
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}

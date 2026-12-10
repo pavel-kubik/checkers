@@ -13,6 +13,7 @@ import { createHash } from 'node:crypto';
 import { handle } from '../shared/server.js';
 import { Matchmaker, roomCode, rejoinParams } from '../shared/match.js';
 import { Counter, isStatsPath, statsRoute } from '../shared/stats.js';
+import { ASSETLINKS_PATH, assetLinksRoute } from '../shared/assetlinks.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const varsPath = join(root, '.dev.vars');
@@ -75,6 +76,11 @@ function wsAccept(req, socket) {
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${port}`);
+  if (url.pathname === ASSETLINKS_PATH) { // ANDROID_CERT_SHA256 in .dev.vars, like the Worker secret
+    const r = assetLinksRoute(new Request(url, { method: req.method }), env);
+    res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer()));
+    return;
+  }
   if (url.pathname.startsWith('/api/')) {
     const chunks = []; for await (const c of req) chunks.push(c);
     const r = await (isStatsPath(url.pathname) ? (rq) => statsRoute(rq, env, counter) : (rq) => handle(rq, env))(new Request(url, { method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) }));
