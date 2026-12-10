@@ -76,7 +76,7 @@ test('patchInfoPlist adds the camera text and encryption flag once, keeps existi
   assert.equal(out2.match(/NSCameraUsageDescription/g).length, 1);
   assert.throws(() => patchInfoPlist('<plist/>'), /dict/);
   assert.equal(PLIST_KEYS.NSCameraUsageDescription, CAMERA_TEXT);
-  assert.doesNotMatch(CAMERA_TEXT, /[–—]/);
+  assert.doesNotMatch(CAMERA_TEXT, /[\u2013\u2014]/);
 });
 
 test('App Store icon is a 1024x1024 RGB PNG without alpha channel', () => {
