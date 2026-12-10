@@ -1,13 +1,16 @@
 // Cloudflare Worker entry: /api/* goes to the profile signing service,
 // /api/match to the matchmaking Durable Object, /api/count, /api/stats and
-// /api/config to the usage counters, everything else is served from static assets (public/).
+// /api/config to the usage counters, /.well-known/assetlinks.json to the Android app
+// Digital Asset Links (no such file in public/, so it reaches the Worker), everything else is served from static assets (public/).
 import { handle } from '../shared/server.js';
 import { Matchmaker, matchRoute, rejoinParams } from '../shared/match.js';
 import { Counter, isStatsPath, statsRoute } from '../shared/stats.js';
+import { ASSETLINKS_PATH, assetLinksRoute } from '../shared/assetlinks.js';
 
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
+    if (pathname === ASSETLINKS_PATH) return assetLinksRoute(request, env);
     if (pathname === '/api/match') return matchRoute(request, env);
     if (isStatsPath(pathname)) return statsRoute(request, env);
     if (pathname === '/api' || pathname.startsWith('/api/')) return handle(request, env);
