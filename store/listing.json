@@ -1,0 +1,32 @@
+{
+  "privacyUrl": "https://checkers.kubiklabs.eu/privacy.html",
+  "website": "https://checkers.kubiklabs.eu",
+  "en": {
+    "play": {
+      "title": "Checkers: Online & Offline",
+      "short": "Play checkers with friends or the computer. 10 rule variants, no ads, no signup.",
+      "full": "Classic checkers, made simple. Play a friend on the same phone, challenge the computer, or play online against someone anywhere in the world - with no account, no signup and no ads.\n\nPLAY ONLINE IN ONE TAP\n- Play a random opponent, or send a friend a link or QR code\n- Games run directly between the two devices (peer-to-peer)\n- Lost the connection? Reconnect and continue the same game\n- Optional: hide your IP address by connecting through a relay\n\nPLAY OFFLINE\n- 2 players on one device: pass the phone between moves\n- Play the computer: easy, normal or hard\n- Works without an internet connection\n\nTHE RULES YOU GREW UP WITH\nEnglish checkers is the default. Switch to the rules of your country:\n- Russian draughts (shashki)\n- Brazilian draughts\n- International draughts (10x10)\n- Pool checkers\n- Italian draughts\n- Spanish draughts\n- Czech draughts (dama)\n- Turkish draughts (dama)\n- Filipino dama\n\nFAIR ONLINE RECORD\nYour wins, losses and Elo rating per rule variant are signed by the server, so nobody can edit them. Move your profile to a new phone with a QR code.\n\nIN YOUR LANGUAGE\nEnglish, Spanish, Portuguese, Russian, French, Turkish, Ukrainian, Italian, Dutch, Polish, Czech and Filipino.\n\nPRIVACY FIRST\nNo account, no email, no tracking cookies, no ads. Your profile is a generated nickname that stays on your device."
+    },
+    "ios": {
+      "name": "Checkers: Online & Offline",
+      "subtitle": "Draughts with friends or AI",
+      "promo": "Play checkers with a friend by link or QR code, against the computer, or a random opponent. 10 rule variants from around the world. No ads, no signup.",
+      "keywords": "draughts,dama,shashki,board game,2 player,multiplayer,offline,strategy,classic,damas",
+      "description": "@play.full"
+    }
+  },
+  "es": {
+    "play": {
+      "title": "Damas: online y sin conexión",
+      "short": "Juega a las damas con amigos o contra la máquina. 10 reglas, sin anuncios.",
+      "full": "Las damas de siempre, fáciles de jugar. Juega con un amigo en el mismo teléfono, contra la máquina o en línea contra alguien de cualquier parte del mundo, sin cuenta, sin registro y sin anuncios.\n\nJUEGA EN LÍNEA CON UN TOQUE\n- Juega contra un rival al azar o envía a un amigo un enlace o un código QR\n- Las partidas van directamente entre los dos dispositivos (peer-to-peer)\n- ¿Se cortó la conexión? Reconecta y sigue la misma partida\n- Opcional: oculta tu dirección IP conectando a través de un servidor de retransmisión\n\nJUEGA SIN CONEXIÓN\n- 2 jugadores en un dispositivo: pasa el teléfono en cada jugada\n- Juega contra la máquina: fácil, normal o difícil\n- Funciona sin conexión a internet\n\nLAS REGLAS CON LAS QUE CRECISTE\nLas damas inglesas son las predeterminadas. Elige las reglas de tu país:\n- Damas españolas\n- Damas brasileñas\n- Damas internacionales (10x10)\n- Damas rusas (shashki)\n- Damas pool\n- Damas italianas\n- Damas checas\n- Damas turcas\n- Damas filipinas\n\nRÉCORD ONLINE JUSTO\nTus victorias, derrotas y tu Elo por variante los firma el servidor, así que nadie puede modificarlos. Pasa tu perfil a un teléfono nuevo con un código QR.\n\nEN TU IDIOMA\nEspañol, inglés, portugués, ruso, francés, turco, ucraniano, italiano, neerlandés, polaco, checo y filipino.\n\nPRIVACIDAD PRIMERO\nSin cuenta, sin correo, sin cookies de seguimiento, sin anuncios. Tu perfil es un apodo generado que se queda en tu dispositivo."
+    },
+    "ios": {
+      "name": "Damas: online y sin conexión",
+      "subtitle": "Con amigos o contra la máquina",
+      "promo": "Juega a las damas con un amigo por enlace o código QR, contra la máquina o contra un rival al azar. 10 variantes de reglas. Sin anuncios ni registro.",
+      "keywords": "damas,damas españolas,juego de mesa,2 jugadores,multijugador,sin conexión,estrategia,clásico",
+      "description": "@play.full"
+    }
+  }
+}
